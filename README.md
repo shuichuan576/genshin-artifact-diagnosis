@@ -1,0 +1,113 @@
+# 圣遗物诊断台 · Genshin Artifact Diagnosis
+
+绑定 UID 后自动读取「角色展柜」中全部角色的武器 / 等级 / 突破 / 命座 / 五件圣遗物，自动计算站街面板并与游戏服务器实测值（fightPropMap）逐项核对，按 miao-plugin 同口径评分、判定毕业档位、给出发展方向。
+
+纯前端单文件 + Python 标准库本地服务：无第三方依赖、无需账号凭据、不上传任何数据。
+
+## 功能特性
+
+- **UID 全自动分析**：绑定一次（存本机 localStorage），每次打开自动读取展柜全部角色并完成分析；支持「重新读取 / 解绑」。
+- **面板零误差**：副词条按强化 roll ID 精确还原（与 miao-plugin 同一张精确值表），主词条取 Enka 服务器精确值，等级 / 突破用 Enka 显式 promote，补齐角色静态被动与全部 2 件套效果；每个角色的面板与 fightPropMap 逐项核对并在卡片上给出 ✓/✗。
+- **miao 同口径评分**：逐行移植 miao-plugin 的 `ArtisMark.js` / `ArtisMarkCfg.js`（含同分排序 tie-break），单件 0–70、五件满分 350；随角色白值、武器精炼、套装条件（绝缘 4、西风系列、绿剑 / 护摩 / 薙刀 / 猎人之径等）与 78 份角色自定义规则动态变化。
+- **毕业判定**：统一按 miao 总评 —— 175 及格 / 210 小毕业 / 245 大毕业 / 280 极限；双暴分与有效词条仅作参考指标，诊断区点名拖累部位与距下一档差距。
+- **miao 深色面板 UI**：角色名 / UID / 等级 / 命座头部、双列站街面板（含绿色加成值）、总分 + 评级 + 毕业判定条、武器行、五件部件卡（单件分 / 评级 / 强化等级 / 主词条 / 副词条含 roll 次数）。
+- **展柜多角色单独查看**：下拉按 miao 总评排序（选项带分数与毕业档），一次只看一个角色。
+- **Enka 精确载入**：点「载入手动微调」把游戏真实数据载入手动诊断台，结果与自动分析完全一致；修改任意输入后转为手动估算口径。
+- **手动模式**：125 名角色（含旅行者 7 元素）离线可用，自选武器 / 精炼 / 命座 / 套装 / 词条，实时面板 + 评分 + 毕业 + 提升方向。
+- **显示与游戏一致**：词条显示值采用游戏内同款舍入（百分比 1 位小数、整数取整、四舍五入），悬浮查看服务器精确值；面板与评分内部始终按精确值计算。
+
+## 快速开始
+
+需要 Python 3（仅标准库）。
+
+| 平台 | 操作 |
+| --- | --- |
+| Windows | 双击 `启动服务.bat`，自动打开 http://127.0.0.1:8765/ |
+| macOS / Linux | `python3 server.py`，浏览器打开 http://127.0.0.1:8765/ |
+
+在 00 区输入 9 位 UID →「绑定并自动分析」。
+
+> 直接双击 `圣遗物诊断台.html` 也能用手动诊断，但 UID 查询需要本地服务转发 Enka 请求（浏览器跨域限制），页面会给出提示。
+> 服务只监听 127.0.0.1、只转发 enka.network；UID 只存在本机浏览器，不上传。
+
+### 展柜限制（重要）
+
+Enka.Network 只返回游戏内「角色展柜」展示的角色（最多 8 人），并非账号全部角色。展柜外的角色：在游戏内「资料 → 角色展示」放进展柜后点「重新读取」（可分批更换），或在 01 手动选择录入。角色详情需设为公开。
+
+## 评分与毕业口径
+
+- **单件分**：0–70，五件相加满分 350。
+- **圣遗物评级**（按五件平均分）：D<7 · C<14 · B<21 · A<28 · S<35 · SS<42 · SSS<49 · ACE<56 · MAX。
+- **毕业档位**（按 miao 总评）：<175 未毕业 · 175 及格 · 210 小毕业 · 245 大毕业 · 280 极限毕业。
+- **参考指标**：双暴分（面板暴击×2+爆伤，180/200/240/260）、有效词条（权重>0 的副词条折算，18/24/30/35，上限 45）。
+- 面板含 2 件套静态与角色静态被动；触发型特效 / 队友 Buff 不进站街面板。
+
+## 数据为什么准
+
+1. 副词条不用 Enka 的四舍五入显示值，而是按 `appendPropIdList` 的 roll ID 查精确值表还原（如精通 18.65 而非 19）。
+2. 主词条直接取 Enka 服务器精确值（比 miao 本体的近似公式更准）。
+3. 等级 / 突破边界按 miao `calcPromote` 区间语义（Lv80 → 5 突），并使用 Enka 显式 promote。
+4. 套装名用套装索引（itemId//1000）全覆盖识别；低星套装 2 件套效果完整（冒险家生命+1000、战狂暴击+12、教官精通+80 等）。
+5. 面板 = 角色成长 + 武器 + 圣遗物 + 2 件套 + 静态被动，与 fightPropMap 逐项核对；真实 UID 验证最大偏差 <0.04（仅来自 miao 成长表两位小数舍入）。
+
+## 从源码构建
+
+仓库已包含生成好的 `data.json` / `rules.js` / `loc.json` 与成品 `圣遗物诊断台.html`，克隆后可直接运行，无需重新构建。如需更新数据（例如 miao-plugin 新增角色 / 武器）：
+
+```bash
+# 1. 准备 miao-plugin 源码（AxiuCN fork，含最新角色数据）
+git clone https://github.com/AxiuCN/miao-plugin.git miao-plugin
+
+# 2. 抽取静态数据 -> data.json / rules.js（默认读 ./miao-plugin，可用 MIAO_REPO 环境变量指定）
+python extract.py
+
+# 3. 拼装单文件 HTML（缺省输出到当前目录，第一个参数可指定输出目录）
+python build.py
+```
+
+## 验证脚本（Node.js ≥ 22.15）
+
+oracle 对照需要 miao-plugin 源码（`./miao-plugin` 或 `MIAO_REPO` 环境变量）：
+
+```bash
+# 9 组 oracle 用例（与原版 ArtisMark 数值逐件一致）+ 131 组全角色/元素冒烟
+node verify/compare.mjs
+
+# 真实 Enka 数据端到端：面板 vs fightPropMap 零误差 + 评分 vs 原版 ArtisMark
+node verify/enka_check.mjs <9位UID>
+
+# 独立复刻面板算法的交叉核对
+node verify/panel_check.mjs <9位UID>
+```
+
+`enka_check` / `panel_check` 也接受本地 Enka JSON 文件路径代替 UID（离线复现）。
+
+## 目录结构
+
+```
+圣遗物诊断台.html      成品单文件页面（样式/数据/算法内嵌，离线可用）
+server.py             本地服务：静态托管 + /api/enka 转发（仅标准库）
+启动服务.bat           Windows 一键启动
+使用说明.txt           面向使用者的详细说明
+app.template.html     页面模板（UI + 面板/评分/Enka 解析全部逻辑）
+build.py              模板 + 数据 -> 单文件 HTML
+extract.py            从 miao-plugin 抽取静态数据
+data.json             角色/武器/套装/精确值表/权重等静态数据（生成物）
+rules.js              78 份角色评分规则（生成物，源自 miao-plugin artis.js）
+loc.json              套装名等本地化映射（生成物）
+verify/               oracle 对照与真实数据验证脚本
+```
+
+## 数据来源与致谢
+
+- [miao-plugin](https://github.com/TimeBubbles/miao-plugin)（MIT，Copyright (c) 2023 Yoimiya）及 [AxiuCN fork](https://github.com/AxiuCN/miao-plugin)（对齐 commit `285c22e`，2026-12-23）：角色 / 武器 / 圣遗物数据、精确值表、评分算法与角色规则。原始许可证文本见 [NOTICE](NOTICE)。
+- [Enka.Network](https://enka.network)：UID 公开展柜数据 API。
+- 《原神》为米哈游（HoYoverse）旗下产品。本项目为非官方粉丝工具，与米哈游无关。
+
+## 许可证
+
+[MIT](LICENSE)。衍生自 miao-plugin 的数据与算法遵循其 MIT 许可（见 NOTICE）。
+
+## 免责声明
+
+本项目仅读取玩家自愿公开的展柜数据，不涉及账号凭据、不修改游戏数据、不与游戏服务器交互。评分与毕业档位为社区参考口径，不构成任何官方标准。

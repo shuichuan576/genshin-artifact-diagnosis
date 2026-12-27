@@ -1,0 +1,2079 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圣遗物诊断台 · 全角色 miao 评分与毕业分析</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f3f0e8;
+  --card:#ffffff;
+  --ink:#1d232c;
+  --ink2:#586170;
+  --ink3:#8b93a1;
+  --line:#e7e2d6;
+  --line2:#f0ece2;
+  --teal:#1b6770;
+  --teal-d:#114a52;
+  --teal-l:#e6f2f3;
+  --gold:#a87a30;
+  --gold-l:#f7efdf;
+  --ok:#1c7a55;
+  --ok-l:#e6f4ee;
+  --warn:#b1602b;
+  --warn-l:#fbeee3;
+  --bad:#b23a30;
+  --bad-l:#fceae7;
+  --r:14px;
+  --shadow:0 10px 28px rgba(24,34,44,.07);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:14px;line-height:1.6;
+  background:
+    radial-gradient(1100px 520px at 88% -8%, #dcecee 0%, transparent 60%),
+    radial-gradient(820px 480px at -8% 6%, #f3e6cf 0%, transparent 55%),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{position:relative;overflow:hidden;color:#f3fafa;padding:34px 0 30px;
+  background:linear-gradient(135deg,#0d3840 0%,#15555e 48%,#1d6c74 100%)}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(620px 240px at 10% -10%, rgba(255,255,255,.18), transparent 60%),
+             radial-gradient(520px 240px at 92% 110%, rgba(255,208,140,.20), transparent 60%)}
+header .wrap{position:relative;z-index:1}
+.kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#a8d6d8;font-weight:700}
+h1{margin:6px 0 8px;font-size:30px;letter-spacing:.02em;font-weight:800}
+header p{margin:0;color:#cfe6e7;max-width:760px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#e7f5f5}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0 0 16px;font-size:18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:800}
+.card h2 em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--teal);padding:2px 8px;border-radius:6px;transform:translateY(-1px)}
+.card h2 small{font-weight:500;font-size:12.5px;color:var(--ink3)}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--ink)}
+
+/* ---------- 00 查询 ---------- */
+.qbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:110px}
+.field label{font-size:12px;color:var(--ink2);font-weight:600}
+input[type=text],input[type=number],select{
+  height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:14px;font-family:inherit;outline:none;min-width:0}
+input[type=number]{width:92px}
+select{padding-right:26px}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,103,112,.12)}
+.btn{height:36px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{height:32px;font-size:13px;padding:0 12px}
+.btn.ghost{background:transparent;color:var(--ink2)}
+.qhint{margin-top:12px;font-size:13px;color:var(--ink2);background:var(--line2);border-radius:10px;padding:9px 12px}
+.qhint.ok{background:var(--ok-l);color:var(--ok)}
+.qhint.err{background:var(--bad-l);color:var(--bad)}
+.qpanel{margin-top:14px}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.qhead b{font-size:16px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--line2);color:var(--ink2)}
+.chip.teal{background:var(--teal-l);color:var(--teal)}
+.chip.gold{background:var(--gold-l);color:var(--gold)}
+.qrule{margin:8px 0 0;font-size:12.5px;color:var(--ink2)}
+.qrule code{background:var(--line2);padding:1px 6px;border-radius:5px;font-size:12px}
+.qstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:8px;margin:12px 0}
+.qstat{background:var(--line2);border-radius:10px;padding:8px 10px}
+.qstat .k{font-size:11.5px;color:var(--ink3)}
+.qstat .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.qtable{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.qtable th{text-align:left;font-size:12px;color:var(--ink3);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.qtable td{padding:8px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+.qtable tr:last-child td{border-bottom:none}
+.qtable .qmark{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.subtag{display:inline-block;margin:1px 4px 1px 0;padding:0 6px;border-radius:6px;background:var(--line2);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.subtag.waste{background:#f6ece9;color:#a4523f;text-decoration:line-through}
+.grade{display:inline-block;min-width:38px;text-align:center;padding:0 6px;border-radius:6px;font-size:12px;font-weight:800;background:var(--line2);color:var(--ink2)}
+.grade.g-hi{background:var(--teal-l);color:var(--teal)}
+.grade.g-top{background:var(--gold-l);color:var(--gold)}
+.grade.g-low{background:#f4e9e5;color:#9a513f}
+.qsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;padding:12px 14px;background:var(--line2);border-radius:12px}
+.qsum .big{font-size:22px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
+.qsum small{color:var(--ink3)}
+.qscroll{overflow-x:auto}
+/* 自动分析卡片 */
+.asum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 4px;padding:10px 14px;background:var(--teal-l);border-radius:12px;font-size:13.5px;color:var(--ink)}
+.pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.pickrow label{font-size:13px;font-weight:700;color:var(--ink2)}
+.pickrow select{min-width:280px;max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px;color:var(--ink)}
+.asum .ok{color:var(--ok);font-weight:800}
+.asum .bad{color:var(--bad);font-weight:800}
+.asum-note{font-size:12px;color:var(--ink3);width:100%}
+.acard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
+/* ---- miao-plugin 面板风格（深色） ---- */
+.mp{margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid #1e3a5f;background:linear-gradient(160deg,#0a1626 0%,#0e2236 45%,#123049 100%);color:#e6f1ff;box-shadow:0 8px 30px rgba(4,16,30,.45)}
+.mp-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px;background:radial-gradient(120% 90% at 85% 0%,rgba(56,189,248,.28),transparent 60%),linear-gradient(90deg,#0b1c30,#123a5c)}
+.mp-name{font-size:24px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 0 14px rgba(125,211,252,.6)}
+.mp-uid{margin-top:4px;font-size:12.5px;color:#9fc3e8}
+.mp-apply{background:rgba(125,211,252,.15);border:1px solid #38bdf8;color:#bae6fd}
+.mp-panel{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;padding:12px 18px}
+.mp-row{display:flex;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(125,211,252,.15)}
+.mp-k{flex:0 0 74px;font-size:13px;color:#9fc3e8}
+.mp-v{flex:1;text-align:right;font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.mp-g{flex:0 0 70px;text-align:right;font-size:12px;color:#86efac;font-variant-numeric:tabular-nums}
+.mp-scorebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:6px 18px;padding:12px 16px;border-radius:12px;background:rgba(8,20,36,.7);border:1px solid #1e3a5f}
+.mp-total span,.mp-grade span,.mp-grad span{display:block;font-size:11.5px;color:#9fc3e8}
+.mp-total b{font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.mp-grade b{font-size:30px;font-weight:900;color:#7dd3fc}
+.mp-grade b.mp-g-g-top{color:#fbbf24}
+.mp-grade b.mp-g-g-hi{color:#a78bfa}
+.mp-grad b{font-size:20px;font-weight:800;color:#86efac}
+.mp-rule{width:100%;font-size:12px;color:#9fc3e8}
+.mp-weapon{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:10px 18px;padding:9px 14px;border-radius:10px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:13px}
+.mp-weapon b{color:#fff;font-size:14px}
+.mp-wref{color:#9fc3e8;font-size:12px}
+.mp-wstat{color:#86efac;font-size:12.5px}
+.mp-pieces{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 18px 12px}
+.mp-piece{border:1px solid #1e3a5f;border-radius:12px;padding:10px 12px;background:rgba(8,20,36,.6)}
+.mp-phead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mp-pname{flex:1;font-size:12.5px;font-weight:700;color:#bae6fd}
+.mp-pscore{font-size:13px;font-weight:800;color:#fbbf24}
+.mp-plv{font-size:11px;color:#86efac}
+.mp-pmain{margin:6px 0 4px;font-size:13.5px;font-weight:800;color:#fff}
+.mp-psubs{display:flex;flex-direction:column;gap:2px}
+.mp-sub{display:flex;align-items:baseline;gap:7px;font-size:12.5px;color:#cfe3f7}
+.mp-sub i{flex:0 0 26px;font-style:normal;font-size:11px;color:#7dd3fc;font-variant-numeric:tabular-nums}
+.mp-sub span{flex:1}
+.mp-sub b{color:#fff;font-variant-numeric:tabular-nums}
+.mp-sub.waste{opacity:.5}
+.mp-sub.waste b{text-decoration:line-through}
+.mp-verify{margin:4px 18px;padding:8px 12px;border-radius:10px;font-size:12.5px}
+.mp-verify.ok{background:rgba(134,239,172,.12);color:#86efac;border:1px solid rgba(134,239,172,.35)}
+.mp-verify.bad{background:rgba(248,113,113,.12);color:#fca5a5;border:1px solid rgba(248,113,113,.4)}
+.mp-ref{margin:6px 18px;font-size:11.5px;color:#7ea6cc}
+.mp-adv{padding:6px 18px 16px}
+.mp-adv .adv-title{color:#bae6fd}
+.mp-adv .adv-mini{color:#cfe3f7}
+.mp-adv .adv-mini b{color:#fff}
+@media (max-width:760px){.mp-panel,.mp-pieces{grid-template-columns:1fr}}
+.acard .qhead{margin-bottom:4px}
+.btn.mini{height:26px;padding:0 10px;font-size:12px;border-radius:7px;margin-left:auto}
+.vline{margin:8px 0 2px;font-size:12.5px;font-weight:700;border-radius:8px;padding:6px 10px}
+.vline.ok{background:var(--ok-l);color:var(--ok)}
+.vline.bad{background:var(--bad-l);color:var(--bad)}
+.qstat .g{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.qstat.bad{background:var(--bad-l)}
+.qstat.bad .k,.qstat.bad .v{color:var(--bad)}
+.mini-note{font-size:11px;color:var(--ink3)}
+.adv-title{margin:12px 0 4px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.adv-mini{margin:0;padding-left:20px;font-size:13px;color:var(--ink2)}
+.adv-mini li{margin:3px 0}
+
+/* ---------- 01 角色与武器 ---------- */
+.setup-grid{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+.setup-grid .field.wide{flex:1 1 220px}
+.setup-grid .field.wide select,.setup-grid .field.wide input{width:100%}
+.metastrip{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:12.5px;color:var(--ink2)}
+.metastrip .tag{background:var(--line2);border-radius:8px;padding:4px 10px}
+.metastrip .tag b{color:var(--ink)}
+.metastrip .wtag{background:var(--teal-l);color:var(--teal-d)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer;user-select:none;height:36px}
+.chk input{width:16px;height:16px;accent-color:var(--teal)}
+.setline{margin-top:12px;font-size:13px;color:var(--ink2);background:var(--line2);border-radius:10px;padding:9px 12px}
+.setline b{color:var(--ink)}
+.setline .on{color:var(--ok);font-weight:700}
+.setline .off{color:var(--warn);font-weight:700}
+
+/* ---------- 02 圣遗物 ---------- */
+.arts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.art{display:flex;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fdfcf9}
+.art-l{flex:0 0 156px;display:flex;flex-direction:column;gap:6px}
+.art-name{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px}
+.art-name .sym{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--teal);color:#fff;font-size:12px;font-weight:800}
+.art-l select.main{width:100%;height:32px;font-size:12.5px}
+.art-l select.main:disabled{background:var(--line2);color:var(--ink2);border-style:dashed}
+.art-score{font-size:12px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums;line-height:1.35}
+.art-score small{display:block;font-weight:600;color:var(--ink3);font-size:11.5px}
+.art-r{flex:1 1 auto;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 10px}
+.fields label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--ink2);font-weight:600}
+.fields input{width:100%;height:32px;font-size:13px;padding:0 8px}
+.fields input:not(:placeholder-shown),.fields input.filled{border-color:#cfd8d2;background:#fbfefc}
+.extra{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.extra summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;outline:none}
+.extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 12px;margin-top:10px}
+.extra-grid label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--ink2);font-weight:600}
+.extra-grid input{width:100%;height:32px;font-size:13px}
+.art-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- 03 结果 ---------- */
+.verdict{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:14px;padding:16px 18px;background:linear-gradient(120deg,#f5f1e7,#eef4f4);border:1px solid var(--line);position:relative;overflow:hidden}
+.verdict.v0{background:linear-gradient(120deg,#f5efea,#f1f0ec)}
+.verdict.v1{background:linear-gradient(120deg,#f7f0e2,#f2efe4)}
+.verdict.v2{background:linear-gradient(120deg,#e8f2ec,#eef4ef)}
+.verdict.v3{background:linear-gradient(120deg,#e2f0f1,#eaf4f2)}
+.verdict.v4{background:linear-gradient(120deg,#f6ead2,#eef3ea)}
+.v-badge{flex:0 0 auto;min-width:96px;text-align:center;font-size:20px;font-weight:800;letter-spacing:.04em;padding:10px 14px;border-radius:12px;color:#fff;background:#7b8494}
+.verdict.v1 .v-badge{background:#b0803a}
+.verdict.v2 .v-badge{background:#2c7f6c}
+.verdict.v3 .v-badge{background:#1b6a74}
+.verdict.v4 .v-badge{background:linear-gradient(135deg,#a87a30,#1b6770)}
+.v-info{flex:1 1 320px;min-width:0}
+.v-title{font-size:17px;font-weight:800}
+.v-sub{font-size:13px;color:var(--ink2);margin-top:2px}
+.v-bar{flex:1 0 100%;height:8px;border-radius:99px;background:rgba(0,0,0,.07);overflow:hidden}
+.v-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2c7f6c,#1b6770);transition:width .25s}
+.refpanel{margin-top:10px;font-size:12.5px;color:var(--ink2);background:var(--gold-l);border:1px solid #ebdcbf;border-radius:10px;padding:8px 12px}
+.refpanel b{color:#7d5a1d}
+.kpi-title{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--ink3);margin:18px 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.kpi{background:var(--line2);border-radius:11px;padding:9px 12px;border:1px solid transparent}
+.kpi .k{font-size:11.5px;color:var(--ink3);font-weight:600}
+.kpi .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .v small{font-size:12px;font-weight:700;color:var(--ink3);margin-left:2px}
+.kpi .s{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hi{background:var(--teal-l);border-color:#cfe3e5}
+.kpi.hi .v{color:var(--teal-d)}
+.kpi.gold{background:var(--gold-l);border-color:#ecdfc4}
+.kpi.gold .v{color:#7d5a1d}
+.kpi.ok{background:var(--ok-l);border-color:#cfe7db}
+.kpi.warn{background:var(--warn-l);border-color:#f0d9c6}
+.ruleline{margin-top:8px;font-size:12.5px;color:var(--ink2);background:#fbfaf6;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}
+.ruleline b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.box{background:#fbfaf6;border:1px solid var(--line2);border-radius:12px;padding:14px 16px}
+.box + .box{margin-top:14px}
+.grid2 .box + .box{margin-top:0}
+ul.diag,ol.adv{margin:0;padding-left:18px;font-size:13px}
+ul.diag li,ol.adv li{margin:6px 0;padding-left:2px}
+ul.diag li::marker{content:"• ";color:var(--ink3)}
+ul.diag li.ok::marker{color:var(--ok)}
+ul.diag li.warn::marker{color:var(--warn)}
+ul.diag li.bad::marker{color:var(--bad)}
+ol.adv li::marker{color:var(--teal);font-weight:800}
+ul.diag b,ol.adv b{color:var(--ink)}
+.srow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.srow .sn{flex:0 0 56px;color:var(--ink2)}
+.srow .sb{flex:1 1 auto;height:8px;border-radius:99px;background:var(--line2);overflow:hidden}
+.srow .sb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2c7f6c,#1b6770)}
+.srow.low .sb i{background:linear-gradient(90deg,#c98a52,#b1602b)}
+.srow .sv{flex:0 0 76px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.srow .sv small{font-weight:700;color:var(--ink3);font-size:11.5px}
+.srow .sr{flex:0 0 76px;text-align:right;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+/* ---------- 规则 ---------- */
+details.card > summary{cursor:pointer;font-size:17px;font-weight:800;outline:none;list-style:none;display:flex;align-items:center;gap:8px}
+details.card > summary::-webkit-details-marker{display:none}
+details.card > summary::before{content:"＋";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--teal-l);color:var(--teal);font-size:14px}
+details.card[open] > summary::before{content:"－"}
+details.card > summary small{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink3)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.rule{background:#fbfaf6;border:1px solid var(--line2);border-radius:11px;padding:12px 14px}
+.rule h4{margin:0 0 6px;font-size:13.5px;color:var(--teal-d)}
+.rule p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.65}
+.rule code{background:var(--line2);padding:0 5px;border-radius:4px;font-size:12px;color:var(--ink)}
+.rule ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2)}
+.credit{margin:14px 0 0;font-size:12px;color:var(--ink3)}
+footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
+
+@media (max-width:860px){
+  .grid2{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
+  .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .art{flex-direction:column;gap:10px}
+  .art-l{flex:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px}
+  .art-l select.main{width:auto;flex:1 1 140px}
+  .art-score{flex:1 0 100%}
+  .art-score small{display:inline;margin-left:6px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 12px}
+  h1{font-size:24px}
+  .card{padding:16px 14px}
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field.wide{flex-basis:100%}
+  .v-badge{min-width:78px;font-size:17px;padding:8px 10px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+  body{background:#fff}
+  header{background:#15555e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card{box-shadow:none;break-inside:avoid}
+  .art-foot,.qbar .btn{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Genshin Impact · Artifact Lab</div>
+    <h1>圣遗物诊断台</h1>
+    <p>绑定 UID 自动读取角色展柜：武器、等级、命座、五件圣遗物全部自动分析，面板与游戏实测逐项核对；miao-plugin 同口径评分、毕业档位与刷取方向。也支持全角色手动录入。</p>
+    <div class="meta">
+      <span id="metaChars">全角色</span>
+      <span id="metaMiao">评分算法：AxiuCN/miao-plugin</span>
+      <span>离线单文件</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card" id="queryCard">
+    <h2><em>00</em>UID 绑定 · 自动读取分析<small>绑定一次 → 自动读取展柜全部角色的武器 / 等级 / 圣遗物 → 自动评分与毕业判定，面板与游戏实测逐项核对</small></h2>
+    <div class="qbar">
+      <div class="field">
+        <label for="uid">游戏 UID</label>
+        <input type="text" id="uid" inputmode="numeric" maxlength="9" placeholder="9 位数字" style="width:170px">
+      </div>
+      <button class="btn primary" id="btnBind" type="button">绑定并自动分析</button>
+      <button class="btn" id="btnRefresh" type="button" style="display:none">重新读取</button>
+      <button class="btn" id="btnUnbind" type="button" style="display:none">解绑</button>
+      <span class="chip" id="bindState">未绑定</span>
+    </div>
+    <div class="qhint" id="qmsg">绑定后每次打开本页都会自动读取展柜角色并完成分析。数据来自 Enka.Network（游戏服务器实测）：副词条按强化 roll ID 精确还原、主词条取精确值，面板与 fightPropMap 逐项核对。请通过「启动服务.bat」打开本页。</div>
+    <div class="pickrow" id="charPickWrap" style="display:none">
+      <label for="charPick">单独查看角色</label>
+      <select id="charPick"></select>
+      <span class="mini-note" id="charPickCount"></span>
+    </div>
+    <div id="autoWrap"></div>
+  </section>
+
+  <section class="card" id="setupCard">
+    <h2><em>01</em>角色与武器<small>角色、等级与武器决定基础面板，也决定 miao 的评分权重</small></h2>
+    <div class="setup-grid">
+      <div class="field wide">
+        <label for="charSel">角色</label>
+        <select id="charSel"></select>
+      </div>
+      <div class="field">
+        <label for="charLv">角色等级</label>
+        <input type="number" id="charLv" min="1" max="90" step="1" value="80">
+      </div>
+      <div class="field">
+        <label for="consSel">命之座</label>
+        <select id="consSel">
+          <option value="0">0 命</option><option value="1">1 命</option><option value="2">2 命</option>
+          <option value="3">3 命</option><option value="4">4 命</option><option value="5">5 命</option><option value="6">6 命</option>
+        </select>
+      </div>
+      <div class="field" id="elemWrap" style="display:none">
+        <label for="elemSel">旅行者元素</label>
+        <select id="elemSel">
+          <option value="anemo">风</option><option value="geo">岩</option><option value="electro">雷</option>
+          <option value="dendro">草</option><option value="hydro">水</option><option value="pyro">火</option><option value="cryo">冰</option>
+        </select>
+      </div>
+      <div class="field wide">
+        <label for="weaponSel">武器</label>
+        <select id="weaponSel"></select>
+      </div>
+      <div class="field">
+        <label for="wepLv">武器等级</label>
+        <input type="number" id="wepLv" min="1" max="90" step="1" value="80">
+      </div>
+      <div class="field">
+        <label for="refine">精炼</label>
+        <select id="refine">
+          <option value="1">精 1</option><option value="2">精 2</option><option value="3">精 3</option>
+          <option value="4">精 4</option><option value="5">精 5</option>
+        </select>
+      </div>
+    </div>
+    <div class="metastrip" id="charMeta"></div>
+  </section>
+
+  <section class="card" id="artCard">
+    <h2><em>02</em>圣遗物<small>套装名称与件数 + 五件主副词条，逐件按 miao-plugin 规则计分</small></h2>
+    <div class="setup-grid">
+      <div class="field wide">
+        <label for="setName">圣遗物套装</label>
+        <input type="text" id="setName" list="setList" placeholder="输入或选择套装名，如：影中沉凝的幻灭" value="影中沉凝的幻灭">
+        <datalist id="setList"></datalist>
+      </div>
+      <div class="field">
+        <label for="setCount">套装件数</label>
+        <select id="setCount">
+          <option value="0">0 件（散件）</option><option value="1">1 件</option><option value="2">2 件</option>
+          <option value="3">3 件</option><option value="4">4 件</option><option value="5">5 件</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>4 件进战效果</label>
+        <label class="chk" id="fourPcWrap" style="display:none"><input type="checkbox" id="fourPc"> <span id="fourPcTxt">—</span></label>
+        <div id="fourPcNone" style="font-size:12px;color:var(--ink3);line-height:36px">—</div>
+      </div>
+      <div class="field">
+        <label>队伍共鸣</label>
+        <label class="chk"><input type="checkbox" id="dual"> 双冰共鸣（暴击 +15%）</label>
+      </div>
+    </div>
+    <div class="setline" id="setLine">—</div>
+    <div class="arts" id="artList"></div>
+    <details class="extra">
+      <summary>额外加成（可选）· 模拟武器特效 / 队伍 Buff / 环境加成，默认 0</summary>
+      <div class="extra-grid" id="extraList"></div>
+      <p style="margin:8px 0 0;font-size:12px;color:var(--ink3)">游戏内截图里的「进战面板」常含武器特效、队友 Buff 与套装触发效果。这些不自动计入站街面板；需要复现时填在此处（会同时参与面板、评分规则判定与提升方向估算）。</p>
+    </details>
+    <div class="art-foot">
+      <button class="btn small" id="btnPreset" type="button">载入示例：安娜丝塔夏</button>
+      <button class="btn small ghost" id="btnClear" type="button">清空五件副词条</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard">
+    <h2><em>03</em>诊断结果<small>实时计算</small></h2>
+    <div class="verdict" id="verdict">
+      <div class="v-badge" id="vBadge">—</div>
+      <div class="v-info">
+        <div class="v-title" id="vTitle">—</div>
+        <div class="v-sub" id="vSub">—</div>
+      </div>
+      <div class="v-bar"><i id="vBar"></i></div>
+    </div>
+    <div class="refpanel" id="refPanel" style="display:none"></div>
+
+    <div class="kpi-title">面板 · 站街</div>
+    <div class="kpis" id="kpiPanel"></div>
+
+    <div class="kpi-title">评分与毕业判定</div>
+    <div class="kpis" id="kpiScore"></div>
+    <div class="ruleline" id="ruleLine"></div>
+
+    <div class="grid2">
+      <div class="box">
+        <h3>诊断</h3>
+        <ul class="diag" id="diagList"></ul>
+      </div>
+      <div class="box">
+        <h3>提升方向</h3>
+        <ol class="adv" id="advList"></ol>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>五件评分（miao 单件 0–70）与有效词条</h3>
+      <div id="slotBars"></div>
+    </div>
+  </section>
+
+  <details class="card" id="rulesCard">
+    <summary>数据来源、评分算法与毕业标准 <small>点击展开</small></summary>
+    <div class="rules">
+      <div class="rule">
+        <h4>数据与算法来源</h4>
+        <p>数据与算法取自开源仓 <b>AxiuCN/miao-plugin</b>（基于 yoimiya-kokomi/miao-plugin，MIT）：<code>models/artis/ArtisMark.js</code>、<code>ArtisMarkCfg.js</code>、<code>resources/meta-gs/artifact/artis-mark.js</code>、<code>resources/meta-gs/character/*/artis.js</code>（78 份角色自定义规则）、<code>artifact/calc.js</code>、武器 <code>staticStep</code>、<code>artifact/extra.js</code> 的词条精确值表（attrIdMap/mainIdMap）与角色 <code>calc.js</code> 静态被动（行秋水伤 +20、心海暴击 -100/治疗 +25 等）。版本见页首。</p>
+      </div>
+      <div class="rule">
+        <h4>miao 圣遗物评分</h4>
+        <p>单件 0–70，五件相加满分 350；总评等级按五件平均分换算：D&lt;7 · C&lt;14 · B&lt;21 · A&lt;28 · S&lt;35 · SS&lt;42 · SSS&lt;49 · ACE&lt;56 · MAX。每件按该角色的权重、白值（<code>baseAttr</code>）、武器精炼与套装条件（绝缘 4、西风系列、绿剑/护摩/薙刀/猎人之径等）动态计算，与 miao-plugin 一致。</p>
+      </div>
+      <div class="rule">
+        <h4>综合毕业判定（miao 总评口径）</h4>
+        <ul>
+          <li><b>毕业档位</b>：统一按 <b>miao 总评</b>（五件合计 /350）：175 及格 · 210 小毕业 · 245 大毕业 · 280 极限。与 miao-plugin 评分同口径，避免"双暴高但 miao 总分低"被误判大毕业。</li>
+          <li><b>圣遗物评级</b>：按五件平均分 D&lt;7 · C&lt;14 · B&lt;21 · A&lt;28 · S&lt;35 · SS&lt;42 · SSS&lt;49 · ACE&lt;56 · MAX，与总分并列展示。</li>
+          <li><b>双暴分</b>（面板暴击×2 + 爆伤，180/200/240/260）与<b>有效词条</b>（权重&gt;0 副词条，18/24/30/35）：仅作参考指标展示，不再单独决定毕业档。</li>
+          <li><b>距下一档</b>：诊断区给出距下一毕业档还差多少分、以及拖累最明显的部位。</li>
+        </ul>
+        <p>miao 总评与原版 ArtisMark.js 输出一致（已对照校验）。其评分只认角色权重，低权重词条（例如某些角色权重为 0 的增伤杯）不计分，因此总分可能低于双暴观感；毕业判定以该总分为准。双暴分档位来自社区通行标准（米游社 / NGA），仅作参照。</p>
+      </div>
+      <div class="rule">
+        <h4>有效词条</h4>
+        <p>只统计该角色权重 &gt; 0 的副词条，按平均档位（0.85 × 最大档）折算：暴击 3.30 · 爆伤 6.60 · 攻击% 4.95 · 生命% 4.95 · 防御% 6.19 · 精通 19.81 · 充能 5.50 · 小攻击 16.51 · 小生命 253.8 · 小防御 19.81；五件上限 45 条。</p>
+      </div>
+      <div class="rule">
+        <h4>面板怎么算</h4>
+        <p>角色成长（等级/突破插值，与 miao <code>Attr.setCharAttr</code> 一致）＋角色自带属性与 calc.js 静态被动＋武器白值/副属性（等级/突破插值）＋武器无条件静态特效（按精炼）＋圣遗物主副词条＋2 件套静态效果（支持 2+2，元素校验）＋额外加成。UID 自动模式下：副词条按强化 roll ID 还原为游戏精确值（不是 Enka 的四舍五入显示值），主词条取服务器精确值，突破等级取 Enka 的 promoteLevel，算出的面板与 fightPropMap 逐项核对（成长表两位小数舍入带来 &lt;0.1 的微小偏差）。武器/圣遗物触发型特效、队友 Buff 与 4 件套条件效果不进站街面板，其中 4 件套暴击/攻击类条件效果在 02 里可勾选计入“进战”判定。</p>
+      </div>
+      <div class="rule">
+        <h4>提升方向怎么算</h4>
+        <p>按当前面板对 1 条平均副词条做边际估算：<code>伤害 ∝ 主属性 × (1 + 进战暴击 × 爆伤) × (1 + 增伤)</code>，不含反应、抗性与防御乘区；元素精通只影响反应乘区（增幅 <code>2.78·EM/(EM+1400)</code>、剧变/激化 <code>16·EM/(EM+2000)</code>），因此单独列出、不参与排序。它用于比较“下一条词条给谁更划算”，不是绝对伤害值。</p>
+      </div>
+      <div class="rule">
+        <h4>UID 绑定说明</h4>
+        <p>绑定后 UID 保存在本机浏览器（localStorage），每次打开自动读取并分析。Enka.Network 只提供游戏内「角色展柜」里展示的角色（最多 8 人），所以查询到的角色数量取决于展柜里放了多少人，并非账号全部角色。要分析展柜外的角色：在游戏内「资料 → 角色展示」把角色放进展柜（可分批更换后点「重新读取」），或在 01 直接选择该角色手动录入。角色详情需设为公开。点卡片上的「载入手动微调」会把该角色以 <b>Enka 精确模式</b>载入下方诊断台：主词条取游戏实测值、套装按实际件数生效、突破/精炼按服务器值，结果与自动分析完全一致；之后修改 01/02 任意输入即转为手动估算口径。</p>
+      </div>
+      <div class="rule">
+        <h4>口径说明</h4>
+        <p>miao 的评分权重是“圣遗物刷取价值”的社区经验口径（例如部分角色元素伤害杯权重为 0、部分辅助完全不看双暴），不等于伤害计算的绝对结论；本页把权重、规则名与每件得分全部展开，便于核对。</p>
+      </div>
+    </div>
+    <p class="credit" id="creditLine">开源致谢：AxiuCN/miao-plugin、yoimiya-kokomi/miao-plugin（MIT）· 数据源 Enka.Network。</p>
+  </details>
+
+</main>
+<footer>圣遗物诊断台 · 本地单文件工具 · 查询功能需通过「启动服务.bat」运行 server.py 转发 Enka 请求</footer>
+
+<script>/*__DATA_JS__*/</script>
+<script>/*__RULES_JS__*/</script>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+ * 0. 小工具
+ * ============================================================ */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n, d){ d = d || 0; n = Number(n); if (!isFinite(n)) return '—'; return n.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function r1(n){ return Math.round(n*10)/10; }
+
+/* ============================================================
+ * 1. 常量与映射
+ * ============================================================ */
+var SLOTS = ['flower','plume','sands','goblet','circlet'];
+var SLOT_CN = {flower:'生之花', plume:'死之羽', sands:'时之沙', goblet:'空之杯', circlet:'理之冠'};
+var SLOT_SYM = {flower:'花', plume:'羽', sands:'沙', goblet:'杯', circlet:'冠'};
+var ELEM_CN = DATA.elemCN;
+
+var ATTR_CN = {
+  atk:'攻击力%', atkPlus:'小攻击', def:'防御力%', defPlus:'小防御', hp:'生命值%', hpPlus:'小生命',
+  cpct:'暴击率%', cdmg:'暴击伤害%', mastery:'元素精通', recharge:'元素充能%',
+  dmg:'元素伤害%', phy:'物理伤害%', heal:'治疗加成%'
+};
+var WEIGHT_CN = { hp:'生命', atk:'攻击', def:'防御', cpct:'暴击', cdmg:'爆伤', mastery:'精通', dmg:'增伤', phy:'物伤', recharge:'充能', heal:'治疗' };
+
+/* 主词条：槽位 → [key, 满级数值] */
+var MAIN_OPTS = {
+  flower: [['hpPlus', 4780]],
+  plume:  [['atkPlus', 311]],
+  sands:  [['atk', 46.6], ['hp', 46.6], ['def', 58.3], ['mastery', 187], ['recharge', 51.8]],
+  goblet: [['dmg', 46.6], ['atk', 46.6], ['hp', 46.6], ['def', 58.3], ['mastery', 187], ['phy', 58.3]],
+  circlet:[['cpct', 31.1], ['cdmg', 62.2], ['atk', 46.6], ['hp', 46.6], ['def', 58.3], ['mastery', 187], ['heal', 35.9]]
+};
+function mainValue(slot, key){
+  var arr = MAIN_OPTS[slot];
+  for (var i=0;i<arr.length;i++) if (arr[i][0] === key) return arr[i][1];
+  return 0;
+}
+function mainLabel(key, val){
+  var names = {hpPlus:'生命值', atkPlus:'攻击力', atk:'攻击力', hp:'生命值', def:'防御力', mastery:'元素精通', recharge:'元素充能', dmg:'元素伤害', phy:'物理伤害', cpct:'暴击率', cdmg:'暴击伤害', heal:'治疗加成'};
+  var pct = {atk:1, hp:1, def:1, mastery:0, recharge:1, dmg:1, phy:1, cpct:1, cdmg:1, heal:1};
+  return names[key] + ' ' + val + (pct[key] ? '%' : '');
+}
+
+/* 副词条输入字段 */
+var SUB_FIELDS = [
+  {k:'cpct'}, {k:'cdmg'}, {k:'atk'}, {k:'recharge'}, {k:'mastery'},
+  {k:'atkPlus'}, {k:'hp'}, {k:'def'}, {k:'hpPlus'}, {k:'defPlus'}
+];
+var EXTRA_FIELDS = [
+  {k:'atkPct', l:'攻击力%'}, {k:'hpPct', l:'生命值%'}, {k:'defPct', l:'防御力%'},
+  {k:'cpct', l:'暴击率%'}, {k:'cdmg', l:'暴击伤害%'}, {k:'recharge', l:'元素充能%'},
+  {k:'mastery', l:'元素精通'}, {k:'dmg', l:'增伤%'}
+];
+
+/* 角色 / 武器 / 套装索引 */
+var CHARS = DATA.chars;
+var CHARS_BY_ID = {}, CHARS_BY_NAME = {};
+CHARS.forEach(function(c){ CHARS_BY_ID[c.id] = c; CHARS_BY_NAME[c.name] = c; });
+
+var TRAVELER = (function(){
+  var base = CHARS_BY_NAME['空'] || {baseAttr:{hp:11627.14, atk:266.59, def:729.73}, grow:{key:'atkPct', value:24}};
+  return { id:'10000005', name:'旅行者', abbr:'旅', elem:'anemo', weapon:'sword', star:5,
+           baseAttr: base.baseAttr, keys: [], details: {}, grow: base.grow || {key:'atkPct', value:24}, isTraveler:true };
+})();
+var EXCLUDE = {'空':1, '荧':1, '旅行者':1, '奇偶·男性':1, '奇偶·女性':1};
+var CHAR_MANUAL = [TRAVELER].concat(CHARS.filter(function(c){ return !EXCLUDE[c.name]; }));
+CHAR_MANUAL.sort(function(a,b){ return a.name.localeCompare(b.name, 'zh-Hans-CN'); });
+var MANUAL_BY_NAME = {};
+CHAR_MANUAL.forEach(function(c){ MANUAL_BY_NAME[c.name] = c; });
+var CODE_BY_NAME = {};
+CHARS.forEach(function(c){ if (c.name === '旅行者') return; CODE_BY_NAME[c.name] = c.elem; });
+CODE_BY_NAME['旅行者'] = 'anemo';
+
+var WEAPONS = DATA.weapons;
+var WEAPON_BY_NAME = {};
+WEAPONS.forEach(function(w){ if (!WEAPON_BY_NAME[w.name]) WEAPON_BY_NAME[w.name] = w; });
+var DEFAULT_WEAPON = {'安娜丝塔夏':'银昼'};
+
+var SETS = DATA.sets;
+var SET_BY_NAME = {};
+SETS.forEach(function(s){ SET_BY_NAME[s.name] = s; });
+
+/* 4 件套条件效果（仅 7.x 新套装，可在 02 勾选计入“进战”） */
+var P4_LABEL = {
+  '影中沉凝的幻灭': '进战暴击 +16%（需命中超导 / 星超导敌人）',
+  '肇史之遗': '进战暴击 +20%（冰伤与星烁反应）',
+  '血红之证': '进战暴击 +16%（需触发星扩散）',
+  '炉火融炼之心': '进战攻击 +12%（需触发星烁反应）'
+};
+var P4_SHORT = {
+  '影中沉凝的幻灭': {cpct:16},
+  '肇史之遗': {cpct:20},
+  '血红之证': {cpct:16},
+  '炉火融炼之心': {atkPct:12}
+};
+
+function isTravelerChar(c){ return !!(c && (c.isTraveler || c.name === '旅行者' || c.name === '空' || c.name === '荧')); }
+function ruleNameOf(c){ return isTravelerChar(c) ? '旅行者' : c.name; }
+
+/* ============================================================
+ * 2. miao-plugin ArtisMark 移植（与 AxiuCN/miao-plugin 一致）
+ * ============================================================ */
+var MIAO = {
+  BASIC: 3.885,
+  PCT: {atk:1.5, atkPlus:5, def:1.875, defPlus:6, hp:1.5, hpPlus:1.875*41, cpct:1, cdmg:2, mastery:6, recharge:1/0.6, dmg:1.5, phy:1.875, heal:1.5/1.3},
+  BASE: {hpPlus:'hp', atkPlus:'atk', defPlus:'def'},
+  KEYS: ['atk','atkPlus','def','defPlus','hp','hpPlus','cpct','cdmg','mastery','recharge','dmg','phy','heal'],
+  MAIN: {3:['atk','def','hp','mastery','recharge'], 4:['atk','def','hp','mastery','dmg','phy'], 5:['atk','def','hp','mastery','heal','cpct','cdmg']},
+  SUB: ['atk','atkPlus','def','defPlus','hp','hpPlus','mastery','recharge','cpct','cdmg'],
+  WEAPON_CFG: {
+    '磐岩结绿': {attr:'hp', abbr:'绿剑', max:30, min:15},
+    '猎人之径': {attr:'mastery'},
+    '薙草之稻光': {attr:'recharge', abbr:'薙刀'},
+    '护摩之杖': {attr:'hp', abbr:'护摩', max:18, min:10}
+  },
+  WEAPON_LABEL: {atk:'攻击力', atkPlus:'小攻击', def:'防御力', defPlus:'小防御', hp:'生命值', hpPlus:'小生命', cpct:'暴击率', cdmg:'暴击伤害', mastery:'元素精通', recharge:'元素充能', dmg:'元素伤害', phy:'物理伤害', heal:'治疗加成'}
+};
+MIAO.VALUE = {};
+MIAO.KEYS.forEach(function(k){ MIAO.VALUE[k] = MIAO.BASIC * MIAO.PCT[k]; });
+
+function miaoMaxAttr(attrs, list, maxLen, ban){
+  var tmp = [];
+  list.forEach(function(a){
+    if (a === ban) return;
+    if (!attrs[a]) return;
+    tmp.push({attr:a, mark:attrs[a].fixWeight});
+  });
+  // 原版 getMaxAttr：lodash.sortBy 升序（稳定）后 reverse —— 同分时「后入列者」排前，不能直接用降序排序
+  tmp.sort(function(x,y){ return x.mark - y.mark; });
+  tmp.reverse();
+  return tmp.slice(0, maxLen || 1).map(function(x){ return x.attr; });
+}
+
+function miaoGetMaxMark(attrs){
+  var ret = {};
+  for (var idx=1; idx<=5; idx++){
+    var total = 0, mMark = 0, mAttr = '';
+    if (idx === 1) mAttr = 'hpPlus';
+    else if (idx === 2) mAttr = 'atkPlus';
+    else {
+      var cand = miaoMaxAttr(attrs, MIAO.MAIN[idx]);
+      if (cand.length){ mAttr = cand[0]; mMark = attrs[mAttr].fixWeight; total += mMark*2; }
+      else mAttr = MIAO.MAIN[idx][0];
+    }
+    var sAttr = miaoMaxAttr(attrs, MIAO.SUB, 4, mAttr);
+    sAttr.forEach(function(a,i){ total += attrs[a].fixWeight * (i===0 ? 6 : 1); });
+    ret[idx] = total; ret['m'+idx] = mMark;
+  }
+  return ret;
+}
+
+function miaoMainMax(attrs, mainKey){
+  var total = ((attrs[mainKey] && attrs[mainKey].fixWeight) || 0) * 2;
+  var s = miaoMaxAttr(attrs, MIAO.SUB, 4, mainKey);
+  s.forEach(function(a,i){ total += attrs[a].fixWeight * (i===0 ? 6 : 1); });
+  return total;
+}
+
+function miaoMarkClass(mark){
+  var map = [['D',7],['C',14],['B',21],['A',28],['S',35],['SS',42],['SSS',49],['ACE',56],['MAX',70]];
+  for (var i=0;i<map.length;i++) if (mark < map[i][1]) return map[i][0];
+  return 'MAX';
+}
+
+function miaoGetCfg(char, cfgInfo){
+  var attrs = {};
+  var baseAttr = char.baseAttr || {hp:14000, atk:230, def:700};
+  var w = cfgInfo.attrWeight || {};
+  MIAO.KEYS.forEach(function(key){
+    var k = MIAO.BASE[key] || '';
+    var weight = w[k || key];
+    if (!weight) return;
+    var value = MIAO.VALUE[key];
+    var ret = { weight: weight, fixWeight: weight, mark: weight / value, base: k };
+    if (k){
+      var plus = (k === 'atk') ? 520 : 0;
+      ret.mark = weight / MIAO.VALUE[k] / (baseAttr[k] + plus) * 100;
+      ret.fixWeight = weight * value / MIAO.VALUE[k] / (baseAttr[k] + plus) * 100;
+    }
+    attrs[key] = ret;
+  });
+  return { attrs: attrs, title: cfgInfo.title, posMaxMark: miaoGetMaxMark(attrs) };
+}
+
+function miaoPosMax(cfg, idx, mainKey){
+  var p = cfg.posMaxMark[idx];
+  if (idx < 3) return p;
+  return Math.max(p, miaoMainMax(cfg.attrs, mainKey));
+}
+
+function miaoGetMark(cfg, idx, arti){
+  var attrs = cfg.attrs;
+  var mAttr = arti.main || {}, sAttr = arti.subs || [];
+  var key = mAttr.key;
+  if (!key) return 0;
+  var mainKey = key; // 元素伤害杯在数据层已归一为 dmg
+  var ret = 0, fixPct = 1;
+  var pMax = cfg.posMaxMark[idx];
+  if (idx >= 3){
+    if (key !== 'recharge'){
+      var mMax = cfg.posMaxMark['m'+idx] || 0;
+      var aw = (attrs[mainKey] && attrs[mainKey].weight) || 0;
+      fixPct = mMax > 0 ? Math.max(0, Math.min(1, aw / mMax)) : 1;
+      if (['atk','hp','def'].indexOf(mainKey) >= 0 && aw >= 75) fixPct = 1;
+    }
+    ret += ((attrs[mainKey] && attrs[mainKey].mark) || 0) * (mAttr.value || 0) / 4;
+    pMax = miaoPosMax(cfg, idx, mainKey);
+  }
+  sAttr.forEach(function(ds){
+    var a = attrs[ds.key];
+    if (a) ret += a.mark * (ds.value || 0);
+  });
+  return pMax > 0 ? Math.min(ret * (1 + fixPct) / 2 / pMax * 66, 70) : 0;
+}
+
+/* 套装 / 主词条视图（供角色规则里的 artis.is 使用） */
+function makeArtisView(arts, setCounts){
+  var abbrs = [];
+  Object.keys(setCounts || {}).forEach(function(nm){
+    var c = setCounts[nm]; if (!c || c < 2) return;
+    var cnt = c >= 4 ? 4 : 2;
+    var st = SET_BY_NAME[nm];
+    if (st && st.abbr) abbrs.push(st.abbr + cnt);
+    abbrs.push(nm + cnt);
+  });
+  var mainMap = {};
+  arts.forEach(function(a, i){ mainMap[i+1] = a.main ? a.main.key : ''; });
+  return {
+    abbrs: abbrs,
+    is: function(check, pos){
+      var list = String(check).split(',');
+      if (pos){
+        var poses = String(pos).split(/[^\d]+/).filter(Boolean);
+        var ok = true;
+        poses.forEach(function(p){
+          var k = mainMap[p];
+          if (list.indexOf(k) < 0) ok = false;
+        });
+        return ok;
+      }
+      var hit = false;
+      list.forEach(function(s){ if (abbrs.indexOf(s) >= 0) hit = true; });
+      return hit;
+    }
+  };
+}
+
+/* 角色规则（含武器适配 def） */
+function miaoCharArtisCfg(char, ctx){
+  var ruleName = ruleNameOf(char);
+  var defFn = function(attrWeight, title){
+    title = (title || []).slice();
+    var weight = Object.assign({}, attrWeight || DATA.weights[ruleName] || DATA.weights['旅行者'] || {});
+    var weapon = ctx.weapon || {};
+    var affix = weapon.affix || 1;
+
+    var check = function(key, max, maxPlus, isWeapon){
+      max = (max === undefined) ? 75 : max;
+      maxPlus = (maxPlus === undefined) ? 75 : maxPlus;
+      isWeapon = (isWeapon === undefined) ? true : isWeapon;
+      var original = weight[key] || 0;
+      if (original < max){
+        var plus = isWeapon ? maxPlus * (1 + affix / 5) / 2 : maxPlus;
+        weight[key] = Math.min(Math.round(original + plus), max);
+        return true;
+      }
+      return false;
+    };
+    var weaponCheck = function(key, maxAffixAttr, minAffixAttr, max){
+      maxAffixAttr = (maxAffixAttr === undefined) ? 20 : maxAffixAttr;
+      minAffixAttr = (minAffixAttr === undefined) ? 10 : minAffixAttr;
+      max = (max === undefined) ? 100 : max;
+      var original = weight[key] || 0;
+      if (original == max) return false;
+      var plus = minAffixAttr + (maxAffixAttr - minAffixAttr) * (affix - 1) / 4;
+      weight[key] = Math.min(Math.round(original + plus), max);
+      return true;
+    };
+    var wn = weapon.name || '';
+    if (weight.atk > 0 && MIAO.WEAPON_CFG[wn]){
+      var wc = MIAO.WEAPON_CFG[wn];
+      if (weaponCheck(wc.attr, wc.max || 20, wc.min || 10)) title.push(wc.abbr || wn);
+    }
+    var maxWeight = Math.max(weight.atk || 0, weight.hp || 0, weight.def || 0, weight.mastery || 0);
+    if (ctx.artis.is('绝缘4') && check('recharge', maxWeight, 75, false)) title.push('绝缘4');
+    if (/^西风(长枪|大剑|剑|猎弓|秘典)$/.test(wn) && (weight.cpct || 0) < 100){
+      weight.cpct = 100;
+      title.push('西风');
+    }
+    return { title: (char.abbr || char.name) + '-' + (title.length ? title.join('|') : '通用'), attrWeight: weight };
+  };
+  var ruleFn = RULES[ruleName];
+  if (ruleFn){
+    return ruleFn({
+      attr: ctx.attr, elem: ctx.elem, artis: ctx.artis,
+      rule: function(title, attrWeight){ return { title: title, attrWeight: attrWeight }; },
+      def: defFn, weapon: ctx.weapon, cons: ctx.cons || 0
+    });
+  }
+  return defFn(DATA.weights[ruleName] || DATA.weights['旅行者'] || {atk:75, cpct:100, cdmg:100, dmg:100, phy:100});
+}
+
+function evaluateArtifacts(arts, char, weaponCtx, attr, elem, cons, setCounts){
+  var artis = makeArtisView(arts, setCounts);
+  var ctx = { attr: attr, elem: elem, cons: cons, weapon: weaponCtx, artis: artis };
+  var cfgInfo = miaoCharArtisCfg(char, ctx);
+  var cfg = miaoGetCfg(char, cfgInfo);
+  var total = 0, rows = [];
+  arts.forEach(function(a, i){
+    var idx = i + 1;
+    var mark = miaoGetMark(cfg, idx, a);
+    total += mark;
+    rows.push({ mark: mark, cls: miaoMarkClass(mark), pMax: miaoPosMax(cfg, idx, a.main ? a.main.key : '') });
+  });
+  var avg = total / 5; // miao getMarkDetail：总评等级按 totalMark/5
+  return { cfg: cfg, cfgInfo: cfgInfo, rows: rows, total: total, avg: avg, cls: miaoMarkClass(avg), artis: artis };
+}
+
+/* ============================================================
+ * 3. 面板计算（角色成长 + 武器 + 圣遗物 + 2 件套 + 额外）
+ * ============================================================ */
+var CHAR_BUFFS = {};
+(DATA.charBuffs || []).forEach(function(b){ b.ids.forEach(function(id){ CHAR_BUFFS[id] = Object.assign({}, CHAR_BUFFS[id] || {}, b.attrs); }); });
+
+function lvPromote(level, steps){
+  // 与 miao Attr.calcPromote 一致：取「 level 落在 [steps[i], steps[i+1]] 」的 i（边界等级归上一档）
+  for (var i=0;i<steps.length-1;i++){
+    if (level >= steps[i] && level <= steps[i+1]) return i;
+  }
+  return steps.length - 2;
+}
+
+/* 旅行者：按元素取 miao 的精确成长表 */
+function travelerChar(elem){
+  var te = (DATA.travelerElems || {})[elem] || (DATA.travelerElems || {})['anemo'] || {};
+  var base = CHARS_BY_NAME['空'] || {baseAttr:{hp:11627.14, atk:266.59, def:729.73}};
+  return { id:'10000005', name:'旅行者', abbr:'旅', elem:elem, weapon:'sword', star:5,
+           baseAttr: te.baseAttr || base.baseAttr, keys: te.keys || [], details: te.details || {},
+           grow: te.grow || {key:'atkPct', value:24}, isTraveler:true };
+}
+
+/* 角色等级成长：复刻 miao Attr.setCharAttr 的插值（promote 可由 Enka 显式传入） */
+function charBaseStats(c, level, promote){
+  var lvStep = [1,20,40,50,60,70,80,90,100];
+  var det = c.details || {};
+  if (!det || !Object.keys(det).length){
+    // 无成长表时按满级值近似（界面会注明）
+    var k = Math.pow(Math.max(level,1) / 90, 0.9);
+    var b = c.baseAttr || {hp:10000, atk:250, def:700};
+    var g = c.grow || {key:'atkPct', value:24};
+    return { hpBase: b.hp * 0.92 * k, atkBase: b.atk * 0.92 * k, defBase: b.def * 0.92 * k,
+             ascKey: g.key || 'atkPct', asc: (g.value || 0) * (level >= 90 ? 1 : level / 90), approx: true };
+  }
+  if (promote === undefined || promote === null) promote = lvPromote(level, lvStep);
+  var lvLeft = 1, lvRight = 20, curr = 0;
+  for (var idx=0; idx<8; idx++){
+    if (curr === promote && level >= lvStep[idx] && level <= lvStep[idx+1]){ lvLeft = lvStep[idx]; lvRight = lvStep[idx+1]; break; }
+    curr++;
+  }
+  var left = det[lvLeft + '+'] || det[lvLeft] || det[String(lvLeft)] || [];
+  var right = det[lvRight] || det[String(lvRight)] || [];
+  function lin(i){
+    var vl = +(left[i] || 0), vr = +(right[i] || 0);
+    return vl + (vr - vl) * (level - lvLeft) / (lvRight - lvLeft);
+  }
+  function step(i){
+    var vl = +(left[i] || 0), vr = +(right[i] || 0);
+    return vl + (vr - vl) * Math.floor((level - lvLeft) / 5) / Math.round((lvRight - lvLeft) / 5);
+  }
+  return { hpBase: lin(0), atkBase: lin(1), defBase: lin(2), asc: step(3), ascKey: (c.keys && c.keys[3]) || 'atkPct', approx: false };
+}
+
+/* 武器等级属性：复刻 miao Weapon.calcAttr（promote 可由 Enka 显式传入） */
+function weaponStats(w, level, promote){
+  var lvStep = [1,20,40,50,60,70,80,90];
+  if (promote === undefined || promote === null) promote = lvPromote(level, lvStep);
+  var lvLeft = 1, lvRight = 20, curr = 0;
+  for (var idx=0; idx<7; idx++){
+    if (curr === promote && level >= lvStep[idx] && level <= lvStep[idx+1]){ lvLeft = lvStep[idx]; lvRight = lvStep[idx+1]; break; }
+    curr++;
+  }
+  var wa = w.atk || {}, wb = w.bonus || {};
+  var vl = wa[lvLeft + '+'] !== undefined ? wa[lvLeft + '+'] : (wa[lvLeft] || 0);
+  var vr = wa[lvRight] || 0;
+  var atkBase = vl + (vr - vl) * (level - lvLeft) / (lvRight - lvLeft);
+  var bl = wb[lvLeft + '+'] !== undefined ? wb[lvLeft + '+'] : (wb[lvLeft] || 0);
+  var br = wb[lvRight] || 0;
+  var stepCount = Math.ceil((lvRight - lvLeft) / 5);
+  var valueStep = (br - bl) / stepCount;
+  var bonus = bl + (stepCount - Math.ceil((lvRight - level) / 5)) * valueStep;
+  return { atkBase: atkBase, bonus: bonus };
+}
+
+function computePanel(s){
+  var c = s.char, w = s.weapon;
+  var cb = charBaseStats(c, s.level, s.promote);
+  var atkBase = cb.atkBase, hpBase = cb.hpBase, defBase = cb.defBase;
+  var atkPct = 0, hpPct = 0, defPct = 0, atkPlus = 0, hpPlus = 0, defPlus = 0;
+  var cpct = 5, cdmg = 50, recharge = 100, mastery = 0, dmg = 0, phy = 0, heal = 0;
+  var ELEM_KEYS = ['pyro','hydro','cryo','electro','anemo','geo','dendro'];
+
+  function add(key, val){
+    if (!val) return;
+    // 圣遗物大词条 atk/hp/def → 百分比（miao calcArtisAttr）
+    if (key === 'atk') key = 'atkPct';
+    else if (key === 'hp') key = 'hpPct';
+    else if (key === 'def') key = 'defPct';
+    // 元素杯：同元素 → dmg；异色杯不进面板（miao 计 coloringDmg 或忽略）
+    if (ELEM_KEYS.indexOf(key) >= 0){
+      if (key === s.elem) key = 'dmg';
+      else return;
+    }
+    switch (key){
+      case 'atkPct': atkPct += val; break;
+      case 'hpPct': hpPct += val; break;
+      case 'defPct': defPct += val; break;
+      case 'atkPlus': atkPlus += val; break;
+      case 'hpPlus': hpPlus += val; break;
+      case 'defPlus': defPlus += val; break;
+      case 'cpct': cpct += val; break;
+      case 'cdmg': cdmg += val; break;
+      case 'recharge': recharge += val; break;
+      case 'mastery': mastery += val; break;
+      case 'dmg': dmg += val; break;
+      case 'phy': phy += val; break;
+      case 'heal': heal += val; break;
+      case 'hpBase': hpBase += val; break;
+      case 'atkBase': atkBase += val; break;
+      case 'defBase': defBase += val; break;
+    }
+  }
+  // 突破属性（miao：flat hp/atk/def 按 plus，其余按 key 本身）
+  if (cb.ascKey === 'hp' || cb.ascKey === 'atk' || cb.ascKey === 'def') add(cb.ascKey + 'Plus', cb.asc);
+  else add(cb.ascKey, cb.asc);
+  var cbuff = CHAR_BUFFS[c.id] || (isTravelerChar(c) ? CHAR_BUFFS['10000005'] : null);
+  if (cbuff) Object.keys(cbuff).forEach(function(k){ add(k, cbuff[k]); });
+  // 角色 calc.js 静态 buff（行秋被动水伤 +20、心海被动暴击 -100 / 治疗 +25 等）
+  var cstatic = (DATA.charCalcStatic || {})[c.name] || [];
+  cstatic.forEach(function(data){ Object.keys(data).forEach(function(k){ add(k, data[k]); }); });
+
+  if (w){
+    var ws = weaponStats(w, s.wlevel, s.wpromote);
+    atkBase += ws.atkBase;
+    if (w.bonusKey) add(w.bonusKey, ws.bonus);
+    if (w.static){
+      Object.keys(w.static).forEach(function(k){
+        if (k === 'shield') return;
+        var arr = w.static[k];
+        var v = arr[Math.max(0, Math.min(4, (s.affix || 1) - 1))];
+        add(k, v);
+      });
+    }
+  }
+  s.arts.forEach(function(a){
+    if (a.main) add(a.main.key, a.main.value);
+    (a.subs || []).forEach(function(sub){ add(sub.key, sub.value); });
+  });
+  // 2 件套静态（支持多组 2+2；元素校验）
+  var counts = s.setCounts || {};
+  if (!s.setCounts && s.set && s.setCount >= 2) counts[s.set.name] = s.setCount;
+  Object.keys(counts).forEach(function(nm){
+    if (counts[nm] < 2) return;
+    var st = SET_BY_NAME[nm];
+    if (st && st.p2 && (!st.p2.elem || st.p2.elem === (ELEM_CN[s.elem] || ''))) add(st.p2.key, st.p2.val);
+  });
+  var ex = s.extra || {};
+  ['atkPct','hpPct','defPct','cpct','cdmg','recharge','mastery','dmg'].forEach(function(k){ add(k, +ex[k] || 0); });
+
+  var hp = hpBase * (1 + hpPct/100) + hpPlus;
+  var atk = atkBase * (1 + atkPct/100) + atkPlus;
+  var def = defBase * (1 + defPct/100) + defPlus;
+  return { hpBase:hpBase, atkBase:atkBase, defBase:defBase, hp:hp, atk:atk, def:def,
+           cpct:cpct, cdmg:cdmg, recharge:recharge, mastery:mastery, dmg:dmg, phy:phy, heal:heal,
+           atkPct:atkPct, hpPct:hpPct, defPct:defPct, atkPlus:atkPlus, hpPlus:hpPlus, defPlus:defPlus, approx:cb.approx };
+}
+
+/* ============================================================
+ * 4. 有效词条与毕业档位
+ * ============================================================ */
+var ROLL_AVG = {
+  cpct: MIAO.VALUE.cpct * 0.85, cdmg: MIAO.VALUE.cdmg * 0.85,
+  atk: MIAO.VALUE.atk * 0.85, hp: MIAO.VALUE.hp * 0.85, def: MIAO.VALUE.def * 0.85,
+  mastery: MIAO.VALUE.mastery * 0.85, recharge: MIAO.VALUE.recharge * 0.85,
+  atkPlus: MIAO.VALUE.atkPlus * 0.85, hpPlus: MIAO.VALUE.hpPlus * 0.85, defPlus: MIAO.VALUE.defPlus * 0.85
+};
+function subWeightKey(k){ return k === 'atkPlus' ? 'atk' : (k === 'hpPlus' ? 'hp' : (k === 'defPlus' ? 'def' : k)); }
+
+function rollCount(arts, attrWeight){
+  var total = 0, per = {}, wasted = {};
+  arts.forEach(function(a){
+    var r = 0;
+    (a.subs || []).forEach(function(sub){
+      var wk = subWeightKey(sub.key);
+      if ((attrWeight[wk] || 0) > 0 && ROLL_AVG[sub.key]) r += (sub.value || 0) / ROLL_AVG[sub.key];
+      else wasted[sub.key] = (wasted[sub.key] || 0) + 1;
+    });
+    per[a.slot] = r; total += r;
+  });
+  return { total: total, per: per, wasted: wasted };
+}
+
+var TIER_NAMES = ['未毕业','及格','小毕业','大毕业','极限毕业'];
+var DUAL_TIERS = [180, 200, 240, 260];
+var MIAO_TIERS = [175, 210, 245, 280];
+var ROLL_TIERS = [18, 24, 30, 35];
+var ROLL_TIER_NAMES = ['未达标','及格','小毕业','大毕业','极限'];
+function tierOf(val, arr){ var t = 0; for (var i=0;i<arr.length;i++) if (val >= arr[i]) t = i + 1; return t; }
+
+/* ============================================================
+ * 5. 页面 DOM 构建
+ * ============================================================ */
+function buildSelects(){
+  // 角色
+  $('charSel').innerHTML = CHAR_MANUAL.map(function(c){
+    var label = c.isTraveler ? '旅行者（可切换元素）' : c.name;
+    return '<option value="' + esc(c.name) + '">' + esc(label) + '</option>';
+  }).join('');
+  // 套装
+  $('setList').innerHTML = SETS.map(function(s){ return '<option value="' + esc(s.name) + '"></option>'; }).join('');
+  // 额外加成
+  $('extraList').innerHTML = EXTRA_FIELDS.map(function(f){
+    return '<label>' + f.l + '<input type="number" step="0.1" min="0" data-x="' + f.k + '" placeholder="0"></label>';
+  }).join('');
+  // 五件
+  var html = '';
+  SLOTS.forEach(function(slot){
+    var opts = MAIN_OPTS[slot].map(function(m){
+      return '<option value="' + m[0] + '">' + mainLabel(m[0], m[1]) + '</option>';
+    }).join('');
+    var fields = SUB_FIELDS.map(function(f){
+      return '<label>' + ATTR_CN[f.k] + '<input type="number" step="0.1" min="0" data-f="' + f.k + '" placeholder="0"></label>';
+    }).join('');
+    html += '<div class="art" data-slot="' + slot + '">'
+         +   '<div class="art-l">'
+         +     '<div class="art-name"><span class="sym">' + SLOT_SYM[slot] + '</span>' + SLOT_CN[slot] + '</div>'
+         +     '<select class="main" ' + (slot === 'flower' || slot === 'plume' ? 'disabled' : '') + '>' + opts + '</select>'
+         +     '<div class="art-score" data-score>—</div>'
+         +   '</div>'
+         +   '<div class="art-r"><div class="fields">' + fields + '</div></div>'
+         + '</div>';
+  });
+  $('artList').innerHTML = html;
+}
+
+function rebuildWeaponOptions(preferName){
+  var char = MANUAL_BY_NAME[$('charSel').value] || TRAVELER;
+  var wtype = char.weapon || 'sword';
+  var seen = {}, list = [];
+  WEAPONS.filter(function(w){ return w.type === wtype; })
+    .sort(function(a,b){ return (b.star - a.star) || a.name.localeCompare(b.name, 'zh-Hans-CN'); })
+    .forEach(function(w){ if (!seen[w.name]){ seen[w.name] = 1; list.push(w); } });
+  $('weaponSel').innerHTML = list.map(function(w){
+    return '<option value="' + esc(w.name) + '">' + esc(w.name) + ' · ' + w.star + '★</option>';
+  }).join('');
+  var want = preferName || DEFAULT_WEAPON[char.name] || (list[0] && list[0].name) || '';
+  if (seen[want]) $('weaponSel').value = want;
+}
+
+/* ---------- 读取手动状态 ---------- */
+function readManualState(){
+  var charName = $('charSel').value;
+  var char0 = MANUAL_BY_NAME[charName] || TRAVELER;
+  var weapon = WEAPON_BY_NAME[$('weaponSel').value] || null;
+  var level = clamp(parseInt($('charLv').value, 10) || 90, 1, 90);
+  var wlevel = clamp(parseInt($('wepLv').value, 10) || 90, 1, 90);
+  var affix = clamp(parseInt($('refine').value, 10) || 1, 1, 5);
+  var cons = clamp(parseInt($('consSel').value, 10) || 0, 0, 6);
+  var elem = isTravelerChar(char0) ? ($('elemSel').value || 'anemo') : (char0.elem || 'anemo');
+  var char = isTravelerChar(char0) ? travelerChar(elem) : char0;
+  var setName = $('setName').value.trim();
+  var set = SET_BY_NAME[setName] || null;
+  if (!set){
+    for (var i=0;i<SETS.length;i++){
+      if (setName && (SETS[i].name.indexOf(setName) >= 0 || (SETS[i].abbr && setName === SETS[i].abbr))){ set = SETS[i]; break; }
+    }
+  }
+  var setCount = clamp(parseInt($('setCount').value, 10) || 0, 0, 5);
+  var arts = [];
+  SLOTS.forEach(function(slot){
+    var el = document.querySelector('.art[data-slot="' + slot + '"]');
+    var mainKey = el.querySelector('select.main').value;
+    var subs = [];
+    el.querySelectorAll('input[data-f]').forEach(function(inp){
+      var v = parseFloat(inp.value);
+      if (v > 0){
+        inp.classList.add('filled');
+        subs.push({ key: inp.dataset.f, value: v });
+      } else {
+        inp.classList.remove('filled');
+      }
+    });
+    arts.push({ slot: slot, set: set ? set.name : '', main: {key: mainKey, value: mainValue(slot, mainKey)}, subs: subs });
+  });
+  var extra = {};
+  document.querySelectorAll('#extraList input[data-x]').forEach(function(inp){
+    var v = parseFloat(inp.value);
+    if (v) extra[inp.dataset.x] = v;
+  });
+  return { char: char, weapon: weapon, level: level, wlevel: wlevel, affix: affix, cons: cons, elem: elem,
+           set: set, setCount: setCount, fourPc: $('fourPc').checked, dual: $('dual').checked,
+           arts: arts, extra: extra, setName: setName };
+}
+
+function evaluateAll(s){
+  var panel = computePanel(s);
+  var weaponCtx = s.weapon ? { name: s.weapon.name, affix: s.affix || 1, bonusKey: s.weapon.bonusKey || '' } : { name:'', affix:1, bonusKey:'' };
+  // 规则用面板：直接传完整面板（含 hp/atk/def/dmg/phy/heal 等，miao 口径）
+  var attr = panel;
+  var setCounts = {};
+  if (s.setCounts){ Object.keys(s.setCounts).forEach(function(k){ setCounts[k] = s.setCounts[k]; }); }
+  else if (s.set && s.setCount >= 2) setCounts[s.set.name] = s.setCount;
+  var artis = evaluateArtifacts(s.arts, s.char, weaponCtx, attr, s.elem, s.cons, setCounts);
+  var rolls = rollCount(s.arts, artis.cfgInfo.attrWeight);
+  var combat = { cpct: 0, atkPct: 0 };
+  if (s.set && s.setCount >= 4 && s.fourPc){
+    var p4 = P4_SHORT[s.set.name] || {};
+    combat.cpct = p4.cpct || 0; combat.atkPct = p4.atkPct || 0;
+  }
+  var dualBon = s.dual ? 15 : 0;
+  var crInRaw = panel.cpct + combat.cpct + dualBon;
+  var w = artis.cfgInfo.attrWeight;
+  var critChar = (w.cpct || 0) > 0 && (w.cdmg || 0) > 0;
+  var dualScore = panel.cpct * 2 + panel.cdmg;
+  var dualTier = tierOf(dualScore, DUAL_TIERS);
+  var rollTier = tierOf(rolls.total, ROLL_TIERS);
+  var miaoTier = tierOf(artis.total, MIAO_TIERS);
+  // 毕业档位：统一按 miao 总评（175 及格 / 210 小毕业 / 245 大毕业 / 280 极限），与 miao-plugin 评分同口径。
+  // 双暴分 / 有效词条仅作参考指标展示，不再单独决定毕业档（避免低 miao 总分却被判大毕业）。
+  var verdictTier = miaoTier;
+  return { panel:panel, weaponCtx:weaponCtx, attr:attr, artis:artis, rolls:rolls, combat:combat, dualBon:dualBon,
+           crInRaw:crInRaw, critChar:critChar, dualScore:dualScore, dualTier:dualTier, rollTier:rollTier,
+           miaoTier:miaoTier, verdictTier:verdictTier };
+}
+
+/* ---------- 0/1/2 元信息渲染 ---------- */
+function renderMeta(s, r){
+  var c = s.char;
+  // 元素选择器
+  $('elemWrap').style.display = isTravelerChar(c) ? '' : 'none';
+  if (isTravelerChar(c) && $('elemSel').value !== s.elem) $('elemSel').value = s.elem;
+
+  // 武器
+  var wp = s.weapon;
+  var wdesc = '—';
+  if (wp){
+    var ws = weaponStats(wp, s.wlevel, s.wpromote);
+    var bk = wp.bonusKey;
+    var bl = bk ? (bk === 'atkPct' ? '攻击力%' : bk === 'hpPct' ? '生命值%' : bk === 'defPct' ? '防御力%' : bk === 'cpct' ? '暴击率%' : bk === 'cdmg' ? '暴击伤害%' : bk === 'recharge' ? '元素充能%' : bk === 'mastery' ? '元素精通' : bk === 'phy' ? '物理伤害%' : bk) : '';
+    wdesc = '白值 ' + fmt(ws.atkBase, 2) + (bl ? ' · ' + bl + ' ' + fmt(ws.bonus, 2) + '%' : '');
+  }
+  var cb = charBaseStats(c, s.level, s.promote);
+  var wgt = [];
+  var wt = r.artis.cfgInfo.attrWeight;
+  Object.keys(WEIGHT_CN).forEach(function(k){
+    if ((wt[k] || 0) > 0) wgt.push(WEIGHT_CN[k] + ' ' + Math.round(wt[k]));
+  });
+  var nameTag = esc(c.name) + (isTravelerChar(c) ? '（' + (ELEM_CN[s.elem] || '') + '）' : '') + ' · ' + fmt(s.level) + ' 级';
+  var html = ''
+    + '<span class="tag">' + nameTag + '</span>'
+    + '<span class="tag">基础 ' + fmt(cb.hpBase) + ' 生命 / ' + fmt(cb.atkBase, 2) + ' 攻击 / ' + fmt(cb.defBase, 2) + ' 防御</span>'
+    + (wp ? '<span class="tag">武器 ' + esc(wp.name) + '：' + wdesc + '</span>' : '')
+    + '<span class="tag wtag">miao 规则：' + esc(r.artis.cfgInfo.title) + '</span>'
+    + '<span class="tag wtag">权重：' + (wgt.join(' · ') || '—') + '</span>'
+    + (s.exact ? '<span class="tag wtag">Enka 精确载入</span>' : '')
+    + (r.panel.approx ? '<span class="tag" style="background:var(--warn-l);color:var(--warn)">旅行者基础成长数据缺失，面板为近似值</span>' : '');
+  $('charMeta').innerHTML = html;
+
+  // 套装行 + 4 件套开关
+  if (s.exact){
+    var ep = [];
+    Object.keys(s.setCounts || {}).forEach(function(nm){
+      var c = s.setCounts[nm], st = SET_BY_NAME[nm];
+      var t = '<b>' + esc(nm) + '</b> ' + c + ' 件';
+      if (c >= 2 && st && st.p2 && (!st.p2.elem || st.p2.elem === (ELEM_CN[s.elem] || ''))) t += ' <span class="on">2 件生效：' + esc(p2Text(st.p2)) + '</span>';
+      else if (c >= 2) t += ' <span class="on">2 件生效</span>';
+      ep.push(t);
+    });
+    $('fourPcWrap').style.display = 'none';
+    $('fourPcNone').style.display = '';
+    $('fourPcNone').textContent = '精确载入模式';
+    $('fourPc').checked = false;
+    $('setLine').innerHTML = (ep.join('　·　') || '无套装') + '　<span class="on">Enka 精确载入：按游戏内实际件数计算</span>';
+    return;
+  }
+  var set = s.set, cnt = s.setCount;
+  var fourLabel = set ? P4_LABEL[set.name] : '';
+  var showFour = !!(set && fourLabel && cnt >= 4);
+  $('fourPcWrap').style.display = showFour ? '' : 'none';
+  $('fourPcNone').style.display = showFour ? 'none' : '';
+  $('fourPcNone').textContent = set ? (fourLabel ? '需 4 件套生效' : '该套装无 4 件进战开关') : '未识别套装';
+  if (showFour) $('fourPcTxt').textContent = fourLabel.replace(/^4 件：/, '');
+  if (!showFour) $('fourPc').checked = false;
+
+  var line;
+  if (!set){
+    line = '<b>未收录套装</b>　输入套装全名或简称（如「幻灭」「绝缘」），按散件计算，不触发套装效果。';
+  } else if (cnt < 2){
+    line = '<b>' + esc(set.name) + '</b>　' + cnt + ' 件，未激活套装效果。';
+  } else {
+    line = '<b>' + esc(set.name) + '</b>　' + cnt + ' 件';
+    if (set.p2){
+      line += '　<span class="on">2 件生效：' + esc(p2Text(set.p2)) + '</span>';
+    } else {
+      line += '　<span class="on">2 件生效</span>';
+    }
+    if (cnt >= 4){
+      if (showFour) line += '　<span class="' + (s.fourPc ? 'on' : 'off') + '">4 件：' + (s.fourPc ? '已计入' : '未计入（可在上方勾选）') + ' ' + esc(P4_LABEL[set.name].replace(/^进战/, '')) + '</span>';
+      else line += '　<span class="off">4 件：条件效果未自动计入</span>';
+    } else {
+      line += '　<span class="off">4 件未激活</span>';
+    }
+  }
+  $('setLine').innerHTML = line;
+}
+function p2Text(p2){
+  var map = {atkPct:'攻击力 +', hpPct:'生命值 +', defPct:'防御力 +', recharge:'元素充能 +', mastery:'元素精通 +', cpct:'暴击率 +', cdmg:'暴击伤害 +', dmg:'元素伤害 +', phy:'物理伤害 +', heal:'治疗加成 +'};
+  if (p2.elem && p2.key === 'dmg') return p2.elem + '元素伤害 +' + p2.val + '%';
+  return (map[p2.key] || p2.key) + p2.val + '%';
+}
+
+/* ---------- 03 结果渲染 ---------- */
+function gradeClass(g){
+  if (g === 'SSS' || g === 'ACE' || g === 'MAX') return 'g-top';
+  if (g === 'SS' || g === 'S') return 'g-hi';
+  if (g === 'D' || g === 'C') return 'g-low';
+  return '';
+}
+
+function renderResult(s, r){
+  var p = r.panel, w = r.artis.cfgInfo.attrWeight;
+  var vt = r.verdictTier;
+
+  // 判定徽标
+  var vd = $('verdict');
+  vd.className = 'verdict v' + vt;
+  $('vBadge').textContent = TIER_NAMES[vt];
+  $('vTitle').textContent = vt === 0 ? '尚未达到及格线' : '综合判定：' + TIER_NAMES[vt];
+
+  var sub = 'miao 总评 <b>' + fmt(r.artis.total, 1) + '</b> / 350（评级 ' + r.artis.cls + ' · 平均 ' + fmt(r.artis.avg, 1) + '）'
+          + '　双暴分 <b>' + fmt(r.dualScore, 1) + '</b>（参考）'
+          + '　有效词条 <b>' + fmt(r.rolls.total, 1) + '</b>（参考）';
+  sub += '　毕业档位按 miao 总评（175/210/245/280）：' + TIER_NAMES[vt];
+  $('vSub').innerHTML = sub;
+
+  // 进度到下一档（按 miao 总评）
+  var width = 100;
+  if (vt < 4){
+    var pMiao = clamp((r.artis.total - (MIAO_TIERS[vt-1] || 0)) / (MIAO_TIERS[vt] - (MIAO_TIERS[vt-1] || 0)), 0, 1);
+    width = ((vt + pMiao) / 4) * 100;
+  }
+  $('vBar').style.width = width.toFixed(1) + '%';
+
+  // Enka 参考面板（若来自 UID 载入）
+  var rp = $('refPanel');
+  var refMatch = ENKA.ref && (ENKA.ref.name === s.char.name || (isTravelerChar(s.char) && ENKA.ref.name.indexOf('旅行者') === 0));
+  if (refMatch){
+    rp.style.display = '';
+    rp.innerHTML = 'Enka 实测面板（游戏服务器值）：生命 ' + fmt(ENKA.ref.panel.hp) + ' · 攻击 ' + fmt(ENKA.ref.panel.atk) + ' · 防御 ' + fmt(ENKA.ref.panel.def)
+      + ' · 暴击 ' + fmt(ENKA.ref.panel.cpct, 1) + '% · 爆伤 ' + fmt(ENKA.ref.panel.cdmg, 1) + '% · 充能 ' + fmt(ENKA.ref.panel.recharge, 1) + '% · 精通 ' + fmt(ENKA.ref.panel.mastery, 1)
+      + (s.exact
+        ? '。当前为 <b>Enka 精确载入</b>：主词条取游戏实测值、套装按实际件数生效、突破与武器精炼均按服务器读取值，下方重算面板与游戏逐项一致，评分与 00 自动分析完全相同。修改 01/02 任意输入后转为手动估算模式。'
+        : '。下方为按 01/02 输入重算的站街面板，已含角色被动静态加成；手动模式按 +20 标准主词条计算，未强化满的部件以 00 自动分析为准。');
+  } else {
+    rp.style.display = 'none';
+  }
+
+  // 面板 KPI
+  var lastKpi = (p.dmg > 0 || p.heal <= 0 && p.phy <= 0)
+    ? {k:'元素伤害加成', v:fmt(p.dmg, 1), s:'%'}
+    : (p.heal > 0 && p.dmg <= 0 ? {k:'治疗加成', v:fmt(p.heal, 1), s:'%'} : {k:'物理伤害加成', v:fmt(p.phy, 1), s:'%'});
+  var kp = [
+    {k:'生命值', v:fmt(p.hp), s:''},
+    {k:'攻击力', v:fmt(p.atk), s:''},
+    {k:'防御力', v:fmt(p.def), s:''},
+    {k:'暴击率', v:fmt(p.cpct, 1), s:'%'},
+    {k:'暴击伤害', v:fmt(p.cdmg, 1), s:'%'},
+    {k:'元素充能', v:fmt(p.recharge, 1), s:'%'},
+    {k:'元素精通', v:fmt(p.mastery, 1), s:''},
+    lastKpi
+  ];
+  $('kpiPanel').innerHTML = kp.map(function(x){
+    return '<div class="kpi"><div class="k">' + x.k + '</div><div class="v">' + x.v + '<small>' + x.s + '</small></div></div>';
+  }).join('');
+
+  // 评分 KPI
+  var ks = [
+    {k:'miao 总评 / 毕业', v:fmt(r.artis.total, 1), s:'/ 350 · 评级 ' + r.artis.cls + ' · ' + TIER_NAMES[r.miaoTier] + '（175/210/245/280）', cls: r.miaoTier >= 3 ? 'gold' : (r.miaoTier >= 2 ? 'hi' : '')},
+    {k:'双暴分（参考）', v:fmt(r.dualScore, 1), s:'面板暴击×2+爆伤 · 180/200/240/260', cls: ''},
+    {k:'有效词条（参考）', v:fmt(r.rolls.total, 1), s:'/ 45 · 权重>0 副词条折算', cls: ''}
+  ];
+  $('kpiScore').innerHTML = ks.map(function(x){
+    return '<div class="kpi ' + x.cls + '"><div class="k">' + x.k + '</div><div class="v">' + x.v + '</div><div class="s">' + esc(x.s) + '</div></div>';
+  }).join('');
+
+  var wg = [];
+  Object.keys(WEIGHT_CN).forEach(function(k){ if ((w[k] || 0) > 0) wg.push(WEIGHT_CN[k] + ' ' + Math.round(w[k])); });
+  $('ruleLine').innerHTML = '当前评分规则：<b>' + esc(r.artis.cfgInfo.title) + '</b>　·　有效权重：' + (wg.join(' / ') || '—') + '　·　角色白值取 ' + (s.char.baseAttr ? 'Lv.100 基准 ' + fmt(s.char.baseAttr.hp) + ' / ' + fmt(s.char.baseAttr.atk) + ' / ' + fmt(s.char.baseAttr.def) : '默认值') + '（miao 口径）'
+    + '　·　每件满分 70，总评等级按五件平均分换算';
+
+  // 逐件得分写回卡片
+  SLOTS.forEach(function(slot, i){
+    var el = document.querySelector('.art[data-slot="' + slot + '"] [data-score]');
+    if (!el) return;
+    var row = r.artis.rows[i];
+    el.innerHTML = 'miao ' + fmt(row.mark, 1) + ' · ' + row.cls + '<small>有效词条 ' + fmt(r.rolls.per[slot] || 0, 1) + '</small>';
+  });
+
+  // 部位评分条
+  $('slotBars').innerHTML = SLOTS.map(function(slot, i){
+    var row = r.artis.rows[i];
+    var pctv = clamp(row.mark / 70 * 100, 0, 100);
+    var low = row.mark < 28;
+    return '<div class="srow' + (low ? ' low' : '') + '">'
+      + '<span class="sn">' + SLOT_CN[slot] + '</span>'
+      + '<div class="sb"><i style="width:' + pctv.toFixed(1) + '%"></i></div>'
+      + '<span class="sv">' + fmt(row.mark, 1) + ' <small>' + row.cls + '</small></span>'
+      + '<span class="sr">有效 ' + fmt(r.rolls.per[slot] || 0, 1) + '</span>'
+      + '</div>';
+  }).join('');
+
+  renderDiag(s, r);
+  renderAdvice(s, r);
+  renderMeta(s, r);
+}
+
+function renderDiag(s, r){
+  var p = r.panel, w = r.artis.cfgInfo.attrWeight, d = [];
+  var crIn = r.crInRaw;
+  var crCap = Math.min(100, crIn);
+
+  // 1) 暴击 / 配比
+  if (r.critChar){
+    if (crIn > 100.05){
+      d.push({lv:'warn', t:'<b>进战暴击 ' + fmt(crIn, 1) + '%，已溢出面板上限 ' + fmt(crIn - 100, 1) + '%。</b>站街暴击 ' + fmt(p.cpct, 1) + '%（含' + [r.combat.cpct ? '套装 4 件 +' + fmt(r.combat.cpct, 0) + '%' : '', r.dualBon ? '双冰 +15%' : ''].filter(Boolean).join('、') + '）。溢出的暴击副词条不再产生收益，可换成爆伤或攻击。'});
+    } else {
+      var short = 100 - crIn;
+      var ratio = p.cdmg / Math.max(crCap, 1);
+      var bal;
+      if (ratio < 1.7) bal = '爆伤相对偏低：同词条数下把暴击换成爆伤更划算。';
+      else if (ratio > 2.3) bal = '暴击相对偏低：优先补暴击，直到与爆伤接近 1 : 2。';
+      else bal = '双暴比例接近理想的 1 : 2，配平良好。';
+      d.push({lv: (ratio >= 1.7 && ratio <= 2.3) ? 'ok' : 'info', t:'<b>进战暴击 ' + fmt(crIn, 1) + '%</b>（面板 ' + fmt(p.cpct, 1) + '%' + (r.combat.cpct ? ' ＋ 套装 4 件 ' + fmt(r.combat.cpct, 0) + '%' : '') + (r.dualBon ? ' ＋ 双冰 15%' : '') + '），距满暴 ' + fmt(short, 1) + ' 个百分点；爆伤 ' + fmt(p.cdmg, 1) + '%，' + bal});
+    }
+  } else {
+    d.push({lv:'info', t:'<b>非双暴输出模板。</b>该角色 miao 权重中 暴击 ' + Math.round(w.cpct || 0) + ' / 爆伤 ' + Math.round(w.cdmg || 0) + '，评分与毕业判定按 miao 总评，不参考双暴分。'});
+  }
+
+  // 2) 套装 4 件进战暴击满暴线
+  if (r.combat.cpct > 0){
+    var need = 100 - r.combat.cpct - r.dualBon;
+    d.push({lv: p.cpct >= need ? 'ok' : 'info', t:'<b>满暴线：</b>计入 4 件套进战暴击 +' + fmt(r.combat.cpct, 0) + '%' + (r.dualBon ? ' 与双冰 +15%' : '') + ' 后，面板暴击达到 <b>' + fmt(Math.max(0, need), 1) + '%</b> 即满暴；当前面板 ' + fmt(p.cpct, 1) + '%。'});
+  } else if (s.set && (P4_SHORT[s.set.name] || {}).cpct && s.setCount >= 4 && !s.fourPc){
+    d.push({lv:'info', t:'<b>4 件套未计入。</b>' + s.set.name + ' 4 件在触发条件下提供进战暴击 +' + P4_SHORT[s.set.name].cpct + '%；如实战能稳定触发，可勾选「4 件进战效果」再判断满暴与配平。'});
+  }
+
+  // 3) 套装
+  if (s.exact){
+    var ep = [];
+    Object.keys(s.setCounts || {}).forEach(function(nm){
+      var c = s.setCounts[nm], st = SET_BY_NAME[nm];
+      if (c >= 2 && st && st.p2 && (!st.p2.elem || st.p2.elem === (ELEM_CN[s.elem] || ''))) ep.push(nm + ' 2 件：' + p2Text(st.p2));
+      else if (c >= 2) ep.push(nm + ' ' + c + ' 件');
+    });
+    d.push({lv:'ok', t:'<b>Enka 精确载入：</b>套装按游戏内实际件数生效' + (ep.length ? '（' + ep.join('；') + '）' : '') + '；主词条取游戏实测值，面板与评分和 00 自动分析完全一致。'});
+  } else if (!s.set){
+    d.push({lv:'warn', t:'<b>套装未识别。</b>01/02 输入的套装名不在库内，当前按散件计算；可在 02 下拉/自动补全中选择（共 ' + SETS.length + ' 套）。'});
+  } else if (s.setCount < 4){
+    d.push({lv:'warn', t:'<b>仅 ' + s.setCount + ' 件，4 件套未激活。</b>当前只计入 2 件套效果' + (s.set.p2 ? '（' + p2Text(s.set.p2) + '）' : '') + '，评分时套装简称也不参与 4 件套条件。'});
+  } else {
+    var onTxt = s.set.p2 ? '2 件：' + p2Text(s.set.p2) : '2 件生效';
+    var f4 = P4_SHORT[s.set.name];
+    var f4Txt = f4 ? '；4 件：' + Object.keys(f4).map(function(k){ return (k === 'cpct' ? '进战暴击 +' : '进战攻击 +') + f4[k] + '%'; }).join('、') + (s.fourPc ? '（已计入进战判定）' : '（未计入）') : '；4 件：条件效果不自动计入面板';
+    d.push({lv:'ok', t:'<b>' + esc(s.set.name) + ' ' + s.setCount + ' 件生效。</b>' + onTxt + f4Txt + '。'});
+  }
+
+  // 4) 有效词条与无效词条
+  var rollT = tierOf(r.rolls.total, ROLL_TIERS);
+  d.push({lv: r.rolls.total >= 24 ? 'ok' : 'info', t:'<b>有效词条 ' + fmt(r.rolls.total, 1) + ' / 45</b>（按该角色权重筛选副词条、平均档位折算），参考档位：' + ROLL_TIER_NAMES[rollT] + '（18 / 24 / 30 / 35）。'});
+  var wk = Object.keys(r.rolls.wasted);
+  if (wk.length){
+    d.push({lv:'warn', t:'<b>无效副词条 ' + wk.length + ' 条：</b>' + wk.map(function(k){ return ATTR_CN[k] || k; }).join('、') + '。这些词条在该角色 miao 权重中为 0，既不计分也不计入有效词条。'});
+  }
+
+  // 4b) 距下一毕业档（miao 总评口径）的差距与拖累部位
+  if (r.miaoTier < 4){
+    var needMiao = MIAO_TIERS[r.miaoTier];
+    var lowRows = SLOTS.map(function(slot, i){ return {slot:slot, mark:r.artis.rows[i].mark, cls:r.artis.rows[i].cls}; })
+      .filter(function(x){ return x.mark < 28; })
+      .sort(function(a,b){ return a.mark - b.mark; }).slice(0, 3);
+    var lowTxt = lowRows.length
+      ? '拖累最明显的是：' + lowRows.map(function(x){ return SLOT_CN[x.slot] + ' ' + fmt(x.mark, 1) + '（' + x.cls + '）'; }).join('、') + '。'
+      : '五件分值较平均，差距主要来自整体词条档位不高。';
+    d.push({lv:'info', t:'<b>距「' + TIER_NAMES[r.miaoTier + 1] + '」还差 ' + fmt(Math.max(0, needMiao - r.artis.total), 1) + ' 分</b>（miao 总评 ' + fmt(r.artis.total, 1) + ' / 参考线 ' + needMiao + '）。' + lowTxt + 'miao 评分只认角色权重，低权重词条不计分，差距反映副词条质量而非面板错误。'});
+  }
+
+  // 5) 充能
+  if ((w.recharge || 0) > 0){
+    d.push({lv:'info', t:'<b>充能 ' + fmt(p.recharge, 1) + '%</b>，miao 权重 ' + Math.round(w.recharge) + '。充能只影响循环、不进伤害估算；权重越高说明该模板越需要充能副词条，具体阈值按队伍循环调整。'});
+  } else {
+    d.push({lv:'info', t:'<b>充能 ' + fmt(p.recharge, 1) + '%</b>，miao 权重 0：充能不参与该角色的圣遗物评分，按队伍是否需要开大自行取舍。'});
+  }
+
+  // 6) 主词条与 miao 权重匹配
+  [['sands',3],['goblet',4],['circlet',5]].forEach(function(pair){
+    var slot = pair[0], idx = pair[1];
+    var curKey = s.arts[idx-1].main.key;
+    var curW = (r.artis.cfg.attrs[curKey] && r.artis.cfg.attrs[curKey].weight) || 0;
+    var bestKey = null, bestW = -1;
+    MAIN_OPTS[slot].forEach(function(m){
+      var ww = (r.artis.cfg.attrs[m[0]] && r.artis.cfg.attrs[m[0]].weight) || 0;
+      if (ww > bestW){ bestW = ww; bestKey = m[0]; }
+    });
+    if (bestW > curW && bestW > 0){
+      var curLabel = mainLabel(curKey, s.arts[idx-1].main.value).replace(/\s[\d.]+%?$/, '');
+      var bestTxt = '';
+      MAIN_OPTS[slot].forEach(function(m){
+        var ww = (r.artis.cfg.attrs[m[0]] && r.artis.cfg.attrs[m[0]].weight) || 0;
+        if (ww === bestW) bestTxt += (bestTxt ? ' / ' : '') + mainLabel(m[0], m[1]).replace(/\s[\d.]+%?$/, '') + '（' + Math.round(ww) + '）';
+      });
+      if (curW === 0){
+        d.push({lv:'info', t:'<b>' + SLOT_CN[slot] + '主词条「' + curLabel + '」在该角色 miao 权重中为 0</b>，评分时不计分（miao 只按角色权重打分，不代表实战里该主词条没用）；权重最高的主词条是 ' + bestTxt + '。'});
+      } else {
+        d.push({lv:'warn', t:'<b>' + SLOT_CN[slot] + '主词条「' + curLabel + '」权重 ' + Math.round(curW) + '</b>，低于 ' + bestTxt + '（按 miao 权重）。'});
+      }
+    }
+  });
+
+  // 7) 最弱部位
+  var weakI = 0;
+  for (var i=1;i<r.artis.rows.length;i++) if (r.artis.rows[i].mark < r.artis.rows[weakI].mark) weakI = i;
+  var weakTail = r.artis.rows[weakI].mark >= 45 ? '五件中最弱，但该件已属高分，提升空间有限。' : '替换该位置的收益最高。';
+  d.push({lv:'info', t:'<b>最弱部位：' + SLOT_CN[SLOTS[weakI]] + '</b>，miao ' + fmt(r.artis.rows[weakI].mark, 1) + '（' + r.artis.rows[weakI].cls + '），有效词条 ' + fmt(r.rolls.per[SLOTS[weakI]] || 0, 1) + ' 条。' + weakTail});
+
+  $('diagList').innerHTML = d.map(function(x){ return '<li class="' + x.lv + '">' + x.t + '</li>'; }).join('');
+}
+
+function adviceHtml(s, r){
+  var p = r.panel, w = r.artis.cfgInfo.attrWeight, items = [];
+  if (r.critChar){
+    var S = 'atk';
+    var wh = w.hp || 0, wa = w.atk || 0, wd = w.def || 0;
+    if (wh > wa && wh >= wd) S = 'hp';
+    else if (wd > wa && wd >= wh) S = 'def';
+    var Sbase = p[S + 'Base'];
+    var Scur = p[S] + (S === 'atk' ? Sbase * (r.combat.atkPct || 0) / 100 : 0);
+    var cr = Math.min(100, r.crInRaw) / 100;
+    var cd = p.cdmg / 100;
+    var dmgB = 1 + p.dmg / 100;
+    var P = function(sv, crv, cdv){ return sv * (1 + crv * cdv) * dmgB; };
+    var base = P(Scur, cr, cd);
+    var gainOf = function(sv, crv, cdv){ var v = P(sv, crv, cdv) / base - 1; return v * 100; };
+
+    if (r.crInRaw >= 100){
+      items.push({k:'暴击率', txt:'进战暴击已满 / 溢出，暴击词条无收益', gain:0});
+    } else {
+      items.push({k:'暴击率', txt:'1 条 +3.3%', gain: gainOf(Scur, Math.min(1, cr + 0.033), cd)});
+    }
+    items.push({k:'暴击伤害', txt:'1 条 +6.6%', gain: gainOf(Scur, cr, cd + 0.066)});
+    var sKey = S === 'atk' ? '攻击力%' : (S === 'hp' ? '生命值%' : '防御力%');
+    var sRoll = S === 'def' ? 6.19 : 4.95;
+    items.push({k:sKey, txt:'1 条 +' + sRoll + '%', gain: ((Scur + Sbase * sRoll / 100) / Scur - 1) * 100});
+    items.sort(function(a,b){ return b.gain - a.gain; });
+    var html = items.map(function(it, i){
+      return '<li><b>' + it.k + '</b>（' + it.txt + '）→ 期望提升约 <b>' + (it.gain >= 0 ? '+' : '') + it.gain.toFixed(2) + '%</b>' + (i === 0 ? '　<span style="color:var(--teal)">← 当前最优先</span>' : '') + '</li>';
+    }).join('');
+    if ((w.mastery || 0) > 0){
+      html += emAdviceHtml(s, w, p, true);
+    }
+    if ((w.recharge || 0) >= 50){
+      html += '<li><b>元素充能</b>：miao 权重 ' + Math.round(w.recharge) + '，当前 ' + fmt(p.recharge, 1) + '%。只影响循环，不进伤害估算；若循环卡手优先补到需求值。</li>';
+    }
+    html += weakHtml(r);
+    return html;
+  } else {
+    var ws = Object.keys(w).filter(function(k){ return (w[k] || 0) > 0; }).sort(function(a,b){ return w[b] - w[a]; });
+    var html2 = '<li><b>该角色按非双暴模板培养</b>：副词条只看权重高的词条——' + ws.map(function(k){ return (WEIGHT_CN[k] || k) + '（' + Math.round(w[k]) + '）'; }).join('、') + '。</li>';
+    if (!(w.cpct > 0) && !(w.cdmg > 0)) html2 += '<li><b>双暴权重为 0</b>：暴击 / 爆伤副词条不计分、也不计入有效词条，无需为双暴专门刷取（西风系列武器除外，见规则）。</li>';
+    if ((w.recharge || 0) >= 80) html2 += '<li><b>元素充能</b>：权重 ' + Math.round(w.recharge) + '，当前 ' + fmt(p.recharge, 1) + '%；循环达标前优先于其他副词条。</li>';
+    if ((w.mastery || 0) >= 80){
+      html2 += emAdviceHtml(s, w, p, false);
+    }
+    html2 += weakHtml(r);
+    return html2;
+  }
+}
+function renderAdvice(s, r){
+  $('advList').innerHTML = adviceHtml(s, r);
+}
+function emAdviceHtml(s, w, p, ranked){
+  var em = p.mastery || 0, dEM = 19.81;
+  var canAmp = ['pyro', 'hydro', 'cryo'].indexOf(s.elem) >= 0;
+  function ampF(x){ return 2.78 * x / (x + 1400); }
+  function trF(x){ return 16 * x / (x + 2000); }
+  var gAmp = ((1 + ampF(em + dEM)) / (1 + ampF(em)) - 1) * 100;
+  var gTr = ((1 + trF(em + dEM)) / (1 + trF(em)) - 1) * 100;
+  var parts = [];
+  if (canAmp) parts.push('增幅反应（蒸发 / 融化）那部分伤害约 <b>+' + gAmp.toFixed(2) + '%</b>');
+  parts.push('剧变 / 激化反应那部分伤害约 <b>+' + gTr.toFixed(2) + '%</b>');
+  return '<li><b>元素精通</b>（1 条 +19.8，miao 权重 ' + Math.round(w.mastery || 0) + '）：当前 ' + fmt(em, 1) + '。对' + parts.join('，') + '。精通只影响反应乘区，不打对应反应就没有收益，' + (ranked ? '所以不参与上面的排序，按队伍是否打反应取舍' : '按队伍是否打反应决定优先级') + '。</li>';
+}
+function weakHtml(r){
+  var weakI = 0;
+  for (var i=1;i<r.artis.rows.length;i++) if (r.artis.rows[i].mark < r.artis.rows[weakI].mark) weakI = i;
+  return '<li><b>优先重刷「' + SLOT_CN[SLOTS[weakI]] + '」</b>：miao ' + fmt(r.artis.rows[weakI].mark, 1) + '（' + r.artis.rows[weakI].cls + '），五件中最低；该件有效词条 ' + fmt(r.rolls.per[SLOTS[weakI]] || 0, 1) + ' 条。</li>';
+}
+
+/* ---------- 主渲染 ---------- */
+function render(){
+  var s = LOAD_EXACT || readManualState();
+  var r = evaluateAll(s);
+  renderResult(s, r);
+}
+
+/* ============================================================
+ * 6. 示例 / 清空
+ * ============================================================ */
+var PRESET = {
+  char:'安娜丝塔夏', level:80, cons:0, weapon:'银昼', wlevel:80, refine:1,
+  set:'影中沉凝的幻灭', count:5, dual:false, fourPc:true,
+  mains:{sands:'atk', goblet:'dmg', circlet:'cpct'},
+  subs:{
+    flower:{cpct:3.5, recharge:17.5},
+    plume:{cpct:3.5, cdmg:20.2, atk:4.1, mastery:53.6},
+    sands:{cdmg:11.7, recharge:16.8},
+    goblet:{cpct:7.0, cdmg:7.0, atk:7.2, atkPlus:13.6},
+    circlet:{atk:8.7, atkPlus:52.5}
+  }
+};
+function applyPreset(){
+  $('charSel').value = PRESET.char;
+  rebuildWeaponOptions(PRESET.weapon);
+  $('charLv').value = PRESET.level;
+  $('consSel').value = PRESET.cons;
+  $('wepLv').value = PRESET.wlevel;
+  $('refine').value = PRESET.refine;
+  $('setName').value = PRESET.set;
+  $('setCount').value = PRESET.count;
+  $('dual').checked = PRESET.dual;
+  $('fourPc').checked = PRESET.fourPc;
+  document.querySelectorAll('#extraList input[data-x]').forEach(function(inp){ inp.value = ''; });
+  SLOTS.forEach(function(slot){
+    var el = document.querySelector('.art[data-slot="' + slot + '"]');
+    var sel = el.querySelector('select.main');
+    if (PRESET.mains[slot]) sel.value = PRESET.mains[slot];
+    el.querySelectorAll('input[data-f]').forEach(function(inp){
+      inp.value = (PRESET.subs[slot] && PRESET.subs[slot][inp.dataset.f]) || 0;
+    });
+  });
+  ENKA.ref = null;
+  LOAD_EXACT = null;
+  render();
+}
+function clearSubs(){
+  document.querySelectorAll('.art input[data-f]').forEach(function(inp){ inp.value = ''; });
+  document.querySelectorAll('#extraList input[data-x]').forEach(function(inp){ inp.value = ''; });
+  LOAD_EXACT = null;
+  render();
+}
+
+/* ============================================================
+ * 7. Enka UID 查询
+ * ============================================================ */
+var ENKA = { data:null, list:[], results:[], ref:null, uid:'', pick:null };
+/* Enka 精确载入状态：点「载入手动微调」后，03 区按游戏实测值（主词条/套装件数/突破）重算，
+ * 与 00 自动分析完全一致；编辑 01/02 任意输入即清除，回退手动估算口径。 */
+var LOAD_EXACT = null;
+
+var ENKA_PROP = {
+  FIGHT_PROP_HP:'hpPlus', FIGHT_PROP_HP_PERCENT:'hp',
+  FIGHT_PROP_ATTACK:'atkPlus', FIGHT_PROP_ATTACK_PERCENT:'atk',
+  FIGHT_PROP_DEFENSE:'defPlus', FIGHT_PROP_DEFENSE_PERCENT:'def',
+  FIGHT_PROP_CRITICAL:'cpct', FIGHT_PROP_CRITICAL_HURT:'cdmg',
+  FIGHT_PROP_CHARGE_EFFICIENCY:'recharge', FIGHT_PROP_ELEMENT_MASTERY:'mastery',
+  FIGHT_PROP_PHYSICAL_ADD_HURT:'phy', FIGHT_PROP_HEAL_ADD:'heal',
+  FIGHT_PROP_ICE_ADD_HURT:'cryo', FIGHT_PROP_FIRE_ADD_HURT:'pyro',
+  FIGHT_PROP_ELECTRO_ADD_HURT:'electro', FIGHT_PROP_WATER_ADD_HURT:'hydro',
+  FIGHT_PROP_WIND_ADD_HURT:'anemo', FIGHT_PROP_ANEMO_ADD_HURT:'anemo',
+  FIGHT_PROP_ROCK_ADD_HURT:'geo', FIGHT_PROP_GEO_ADD_HURT:'geo',
+  FIGHT_PROP_DENDRO_ADD_HURT:'dendro', FIGHT_PROP_GRASS_ADD_HURT:'dendro'
+};
+var ENKA_DMG_KEY = {pyro:'40', hydro:'42', cryo:'46', electro:'41', anemo:'44', geo:'45', dendro:'43'};
+var ENKA_SLOT = {EQUIP_BRACER:1, EQUIP_NECKLACE:2, EQUIP_SHOES:3, EQUIP_RING:4, EQUIP_DRESS:5};
+var ELEM_KEYS = ['pyro','hydro','cryo','electro','anemo','geo','dendro'];
+
+function qmsg(txt, cls){
+  var el = $('qmsg');
+  el.className = 'qhint' + (cls ? ' ' + cls : '');
+  el.textContent = txt;
+}
+
+/* 副词条按 roll ID 精确还原（miao ArtisAttr.getAttr 同表）：
+ * Enka 的 statValue 是四舍五入显示值（如精通 19 / 攻击 11.1），
+ * appendPropIdList 里每个 ID 对应一次强化的精确数值（18.65 / 5.25+5.83），
+ * 用 ID 还原才能和游戏服务器面板完全一致。 */
+function exactSubsFromIds(ids){
+  var agg = {}, order = [];
+  (ids || []).forEach(function(id){
+    var cfg = DATA.attrIdMap[String(id)];
+    if (!cfg) return;
+    var mul = (DATA.attrMap[cfg.key] && DATA.attrMap[cfg.key].format === 'pct') ? 100 : 1;
+    if (agg[cfg.key] === undefined){ agg[cfg.key] = 0; order.push(cfg.key); }
+    agg[cfg.key] += cfg.value * mul;
+  });
+  return order.map(function(k){ return { key:k, value:agg[k] }; });
+}
+
+function parseEnkaArtifact(e, elem, charId){
+  var f = e.flat || {};
+  var slot = ENKA_SLOT[f.equipType] || 0;
+  var re = e.reliquary || {};
+  var mr = f.reliquaryMainstat || {};
+  var mainKey = DATA.mainIdMap[String(re.mainPropId)] || ENKA_PROP[mr.mainPropId] || 'hpPlus';
+  // 元素杯：同元素 → dmg；法尔伽(10000128)所有元素杯按 dmg 计（miao getMainKey 特判）
+  if (ELEM_KEYS.indexOf(mainKey) >= 0){
+    if (mainKey === elem || charId === '10000128') mainKey = 'dmg';
+  }
+  var subs = exactSubsFromIds(re.appendPropIdList);
+  if (!subs.length){
+    subs = (f.reliquarySubstats || []).map(function(x){
+      return { key: ENKA_PROP[x.appendPropId] || '', value: +x.statValue || 0 };
+    }).filter(function(x){ return !!x.key && ELEM_KEYS.indexOf(x.key) < 0; });
+  }
+  var iid = String(e.itemId || '');
+  var iidNum = parseInt(iid, 10) || 0;
+  // 套装名：loc hash → 套装索引(id//1000，每套必全覆盖) → id//10 兜底
+  var setName = LOC[String(f.setNameTextMapHash || '')]
+    || (DATA.artiSetIndex || {})[String(Math.floor(iidNum / 1000))]
+    || DATA.artiMap[String(Math.floor(iidNum / 10))] || '';
+  // 每个副词条的强化 roll 次数（用于 miao 风格部件卡）
+  var rollCounts = {};
+  (re.appendPropIdList || []).forEach(function(id){
+    var c = DATA.attrIdMap[String(id)];
+    if (c) rollCounts[c.key] = (rollCounts[c.key] || 0) + 1;
+  });
+  return {
+    slot: slot, slotKey: SLOTS[slot - 1] || '',
+    main: { key: mainKey, value: +mr.statValue || 0 },
+    subs: subs, rollCounts: rollCounts,
+    level: Math.min(20, Math.max(0, (re.level || 1) - 1)),
+    star: f.rankLevel || 5,
+    setName: setName, itemId: iid
+  };
+}
+
+function buildEnkaAvatar(av){
+  var id = String(av.avatarId);
+  var raw = CHARS_BY_ID[id];
+  var isTrav = (id === '10000005' || id === '10000007');
+  var elem = raw ? (raw.elem || 'anemo') : 'anemo';
+  if (isTrav){
+    elem = 'anemo';
+    var sm = av.skillLevelMap || {};
+    for (var sid in sm){
+      if (DATA.travelerTalentElem[sid]){ elem = DATA.travelerTalentElem[sid]; break; }
+    }
+  }
+  var level = 90, promote = null;
+  try { level = +(av.propMap['4001'].val || av.propMap['4001'].ival) || 90; } catch(e){}
+  try { var pv = av.propMap['1002'] && (av.propMap['1002'].val || av.propMap['1002'].ival); promote = (pv === undefined || pv === null || pv === '') ? null : +pv; } catch(e){}
+  var cons = (av.talentIdList || []).length;
+  var eq = av.equipList || [];
+
+  var wEq = null;
+  for (var i=0;i<eq.length;i++) if (eq[i].flat && eq[i].flat.itemType === 'ITEM_WEAPON') { wEq = eq[i]; break; }
+  var weapon = null;
+  if (wEq){
+    var wn = LOC[String(wEq.flat.nameTextMapHash || '')] || DATA.weaponMap[String(wEq.itemId)] || '';
+    var wd = WEAPON_BY_NAME[wn] || null;
+    var affix = 1;
+    try {
+      var am = wEq.weapon && wEq.weapon.affixMap;
+      if (am){ var ks = Object.keys(am); if (ks.length) affix = (+am[ks[0]]) + 1; }
+    } catch(e){}
+    var wp = (wEq.weapon && wEq.weapon.promoteLevel != null) ? wEq.weapon.promoteLevel : null;
+    weapon = { name: wn, wd: wd, bonusKey: wd ? wd.bonusKey : '', affix: clamp(affix, 1, 5),
+               level: (wEq.weapon && wEq.weapon.level) || 90, promote: wp, star: wd ? wd.star : 5 };
+  }
+  var arts = eq.filter(function(e){ return e.flat && e.flat.itemType === 'ITEM_RELIQUARY'; })
+               .map(function(e){ return parseEnkaArtifact(e, elem, id); })
+               .filter(function(a){ return a.slot >= 1; })
+               .sort(function(a, b){ return a.slot - b.slot; });
+  var setCounts = {};
+  arts.forEach(function(a){ if (a.setName) setCounts[a.setName] = (setCounts[a.setName] || 0) + 1; });
+
+  var fp = av.fightPropMap || {};
+  var ref = {
+    hp: fp['2000'] || 0, atk: fp['2001'] || 0, def: fp['2002'] || 0,
+    cpct: (fp['20'] || 0) * 100, cdmg: (fp['22'] || 0) * 100,
+    recharge: (fp['23'] || 0) * 100, mastery: fp['28'] || 0,
+    phy: (fp['30'] || 0) * 100, dmg: (fp[ENKA_DMG_KEY[elem]] || 0) * 100
+  };
+  var charObj;
+  if (isTrav){
+    charObj = travelerChar(elem);
+    charObj.id = id;
+  } else {
+    charObj = raw || { id:id, name:'角色'+id, abbr:String(id).slice(-2), elem:elem, baseAttr:null };
+  }
+  var name = isTrav ? '旅行者（' + (ELEM_CN[elem] || elem) + '）' : (raw ? raw.name : '角色' + id);
+  return { id:id, name:name, rawName: raw ? raw.name : name, isTraveler:isTrav, charObj:charObj,
+           level:level, promote:promote, cons:cons, elem:elem, weapon:weapon, arts:arts, setCounts:setCounts, ref:ref, fp:fp };
+}
+
+/* 计算面板 vs 游戏实测（fightPropMap）逐项核对 */
+function verifyPanel(panel, ref){
+  var items = [
+    {k:'生命', got:panel.hp, want:ref.hp, tol:0.1, d:0},
+    {k:'攻击', got:panel.atk, want:ref.atk, tol:0.1, d:0},
+    {k:'防御', got:panel.def, want:ref.def, tol:0.1, d:0},
+    {k:'暴击率', got:panel.cpct, want:ref.cpct, tol:0.01, d:1, pct:true},
+    {k:'爆伤', got:panel.cdmg, want:ref.cdmg, tol:0.01, d:1, pct:true},
+    {k:'充能', got:panel.recharge, want:ref.recharge, tol:0.01, d:1, pct:true},
+    {k:'精通', got:panel.mastery, want:ref.mastery, tol:0.01, d:1},
+    {k:'物伤', got:panel.phy, want:ref.phy, tol:0.01, d:1, pct:true},
+    {k:'元素伤', got:panel.dmg, want:ref.dmg, tol:0.01, d:1, pct:true}
+  ];
+  var allOk = true, maxDiff = 0;
+  items.forEach(function(it){
+    var diff = it.got - it.want;
+    // 心海被动暴击 -100：游戏内显示按 0 计
+    var ok = Math.abs(diff) <= it.tol || (it.k === '暴击率' && it.got < 0 && it.want === 0);
+    it.ok = ok; it.diff = diff;
+    if (!ok) allOk = false;
+    if (Math.abs(diff) > maxDiff) maxDiff = Math.abs(diff);
+  });
+  return { ok:allOk, items:items, maxDiff:maxDiff };
+}
+
+/* Enka 角色 → 诊断状态（全自动） */
+function enkaState(d){
+  var weapon = null;
+  if (d.weapon){
+    weapon = d.weapon.wd || { name:d.weapon.name, bonusKey:d.weapon.bonusKey || '', atk:{}, bonus:{}, static:{}, star:d.weapon.star };
+  }
+  return {
+    char: d.charObj, weapon: weapon,
+    level: d.level, promote: d.promote,
+    wlevel: d.weapon ? d.weapon.level : 90, wpromote: d.weapon ? d.weapon.promote : null,
+    affix: d.weapon ? d.weapon.affix : 1, cons: d.cons, elem: d.elem,
+    set: null, setCount: 0, setCounts: d.setCounts,
+    fourPc: false, dual: false, extra: {}, setName: '',
+    arts: d.arts.map(function(a){ return { slot:a.slotKey, set:a.setName, main:a.main, subs:a.subs }; })
+  };
+}
+
+function weightsText(w){
+  var arr = [];
+  Object.keys(WEIGHT_CN).forEach(function(k){ if ((w[k] || 0) > 0) arr.push(WEIGHT_CN[k] + ' ' + Math.round(w[k])); });
+  return arr.join(' · ') || '—';
+}
+
+function subTagsExact(subs, w){
+  if (!subs.length) return '<span class="subtag">—</span>';
+  return subs.map(function(s){
+    var waste = w && !((w[subWeightKey(s.key)] || 0) > 0);
+    var isPct = /%$/.test(ATTR_CN[s.key]);
+    return '<span class="subtag' + (waste ? ' waste' : '') + '" title="服务器精确值 ' + fmt(s.value, 4) + '">' + ATTR_CN[s.key].replace(/%$/, '') + ' +' + gameValText(s.key, s.value) + (isPct ? '%' : '') + '</span>';
+  }).join('');
+}
+/* 显示值：与游戏内圣遗物面板舍入完全一致（百分比 1 位小数、整数词条取整，均四舍五入进位）。
+ * 内部面板 / 评分仍用服务器精确值；精确值通过悬浮 title 展示。 */
+function gameVal(key, v){
+  var pct = (DATA.attrMap[key] && DATA.attrMap[key].format === 'pct');
+  return pct ? Math.round((v + 1e-9) * 10) / 10 : Math.round(v + 1e-9);
+}
+function gameValText(key, v){
+  var pct = (DATA.attrMap[key] && DATA.attrMap[key].format === 'pct');
+  var g = gameVal(key, v);
+  return pct ? g.toFixed(1) : String(g);
+}
+
+/* miao-plugin 面板风格（深色宇宙底 + 青色描边）：头像区 / 面板行 / 总分评级 / 武器 / 五件部件卡 */
+function autoCard(d, r, v, i){
+  var w = r.artis.cfgInfo.attrWeight;
+  var vt = r.verdictTier;
+  var p = r.panel;
+  var cb = charBaseStats(d.charObj, d.level, d.promote);
+  var wb = d.weapon ? weaponStats(d.weapon.wd || { atk:{}, bonus:{} }, d.weapon.level, d.weapon.promote) : { atkBase:0, bonus:0 };
+  var BONUS_CN = { atkPct:'攻击', hpPct:'生命', defPct:'防御', cpct:'暴击率', cdmg:'暴击伤害', recharge:'元素充能', mastery:'元素精通', phy:'物理伤害', dmg:'元素伤害' };
+  var prows = [
+    { k:'生命值', v:fmt(p.hp), g:p.hp - cb.hpBase, d:0 },
+    { k:'攻击力', v:fmt(p.atk, 1), g:p.atk - cb.atkBase - wb.atkBase, d:1 },
+    { k:'防御力', v:fmt(p.def, 1), g:p.def - cb.defBase, d:1 },
+    { k:'元素精通', v:fmt(p.mastery, 1), g:p.mastery, d:1 },
+    { k:'暴击率', v:fmt(p.cpct, 1) + '%', g:p.cpct - 5, d:1 },
+    { k:'暴击伤害', v:fmt(p.cdmg, 1) + '%', g:p.cdmg - 50, d:1 },
+    { k:'元素充能', v:fmt(p.recharge, 1) + '%', g:p.recharge - 100, d:1 },
+    { k:'伤害加成', v:fmt(p.dmg, 1) + '%', g:p.dmg, d:1 }
+  ];
+  var panelHtml = '<div class="mp-panel">' + prows.map(function(x){
+    return '<div class="mp-row"><span class="mp-k">' + x.k + '</span><span class="mp-v">' + x.v + '</span><span class="mp-g">+' + fmt(Math.max(0, x.g), x.d) + '</span></div>';
+  }).join('') + '</div>';
+  var scorebar = '<div class="mp-scorebar">'
+    + '<div class="mp-total"><span>圣遗物总分</span><b>' + fmt(r.artis.total, 1) + '</b></div>'
+    + '<div class="mp-grade"><span>圣遗物评级</span><b class="mp-g-' + gradeClass(r.artis.cls) + '">' + r.artis.cls + '</b></div>'
+    + '<div class="mp-grad"><span>毕业判定</span><b>' + TIER_NAMES[vt] + '</b></div>'
+    + '<div class="mp-rule">评分规则：' + esc(r.artis.cfgInfo.title) + '　·　双暴分 ' + fmt(r.dualScore, 1) + ' / 有效词条 ' + fmt(r.rolls.total, 1) + '（参考）</div>'
+    + '</div>';
+  var weaponHtml = d.weapon
+    ? '<div class="mp-weapon"><b>' + esc(d.weapon.name) + '</b><span class="mp-wref">精' + d.weapon.affix + ' Lv.' + fmt(d.weapon.level) + '</span>'
+      + '<span class="mp-wstat">攻击 +' + fmt(wb.atkBase, 1) + (d.weapon.bonusKey ? ' · ' + (BONUS_CN[d.weapon.bonusKey] || d.weapon.bonusKey) + ' +' + fmt(wb.bonus, 1) + '%' : '') + '</span></div>'
+    : '<div class="mp-weapon"><b>未装备武器</b></div>';
+  var pieces = '<div class="mp-pieces">' + d.arts.map(function(a, j){
+    var row = r.artis.rows[j] || { mark:0, cls:'D' };
+    var subs = a.subs.map(function(s){
+      var rc = (a.rollCounts || {})[s.key] || 0;
+      var isPct = /%$/.test(ATTR_CN[s.key]);
+      var waste = !((w[subWeightKey(s.key)] || 0) > 0);
+      return '<div class="mp-sub' + (waste ? ' waste' : '') + '" title="服务器精确值 ' + fmt(s.value, 4) + '"><i>' + rc + '</i><span>' + ATTR_CN[s.key].replace(/%$/, '') + '</span><b>+' + gameValText(s.key, s.value) + (isPct ? '%' : '') + '</b></div>';
+    }).join('');
+    return '<div class="mp-piece">'
+      + '<div class="mp-phead"><span class="mp-pname">' + esc(a.setName || '散件') + ' · ' + SLOT_CN[a.slotKey] + '</span>'
+      + '<span class="mp-pscore">' + fmt(row.mark, 1) + '分 - ' + row.cls + '</span><span class="mp-plv">+' + a.level + '</span></div>'
+      + '<div class="mp-pmain" title="服务器精确值 ' + fmt(a.main.value, 4) + '">' + esc(mainLabel(a.main.key, gameValText(a.main.key, a.main.value))) + '</div>'
+      + '<div class="mp-psubs">' + subs + '</div>'
+      + '</div>';
+  }).join('') + '</div>';
+  var bad = v.items.filter(function(it){ return !it.ok; });
+  var vline = v.ok
+    ? '<div class="mp-verify ok">✓ 面板与游戏实测逐项核对全部一致（最大偏差 ' + fmt(v.maxDiff, 3) + '）</div>'
+    : '<div class="mp-verify bad">⚠ 与游戏实测有偏差：' + bad.map(function(it){ return it.k + ' ' + (it.diff >= 0 ? '+' : '') + fmt(it.diff, 2); }).join('、') + '</div>';
+  var ref = '<div class="mp-ref">游戏实测：生命 ' + fmt(d.ref.hp) + ' · 攻击 ' + fmt(d.ref.atk, 1) + ' · 防御 ' + fmt(d.ref.def, 1)
+    + ' · 暴击 ' + fmt(d.ref.cpct, 1) + '% · 爆伤 ' + fmt(d.ref.cdmg, 1) + '% · 充能 ' + fmt(d.ref.recharge, 1) + '% · 精通 ' + fmt(d.ref.mastery, 1) + '</div>';
+  var advice = '<div class="mp-adv"><div class="adv-title">发展方向</div><ol class="adv-mini">' + adviceHtml(enkaState(d), r) + '</ol></div>';
+  return '<div class="mp">'
+    + '<div class="mp-hero"><div class="mp-title"><div class="mp-name">' + esc(d.name) + '</div>'
+    + '<div class="mp-uid">UID ' + esc(ENKA.uid || '') + ' · Lv.' + fmt(d.level) + ' · ' + d.cons + '命' + (ELEM_CN[d.elem] ? ' · ' + ELEM_CN[d.elem] : '') + '</div></div>'
+    + '<button class="btn mini mp-apply" data-apply="' + i + '" type="button">载入手动微调</button></div>'
+    + panelHtml + scorebar + weaponHtml + pieces + vline + ref + advice
+    + '</div>';
+}
+
+function renderAuto(){
+  var wrap = $('autoWrap');
+  var pickWrap = $('charPickWrap');
+  if (!ENKA.results.length){ wrap.innerHTML = ''; pickWrap.style.display = 'none'; return; }
+  var pi = (ENKA.data && ENKA.data.playerInfo) || {};
+  var okCount = ENKA.results.filter(function(x){ return x.v.ok; }).length;
+  var sorted = ENKA.results.slice().sort(function(a,b){ return b.r.artis.total - a.r.artis.total; });
+  // 角色下拉：展柜人多时单独查看某一个
+  var sel = $('charPick');
+  sel.innerHTML = sorted.map(function(x){
+    return '<option value="' + x.i + '">' + esc(x.d.name) + ' · Lv.' + fmt(x.d.level) + ' · miao ' + fmt(x.r.artis.total, 1) + ' · ' + TIER_NAMES[x.r.verdictTier] + '</option>';
+  }).join('');
+  if (ENKA.pick == null || !ENKA.results[ENKA.pick]) ENKA.pick = sorted[0].i;
+  sel.value = String(ENKA.pick);
+  pickWrap.style.display = '';
+  $('charPickCount').textContent = '展柜共 ' + ENKA.results.length + ' 人，下拉切换单独查看（按 miao 总评排序）';
+  var x = ENKA.results[ENKA.pick];
+  var summary = '<div class="asum">'
+    + '<b>' + esc(pi.nickname || '') + '</b> · AR' + fmt(pi.level || 0) + ' · 世界等级 ' + (pi.worldLevel != null ? pi.worldLevel : '?')
+    + ' · 展柜 ' + ENKA.results.length + ' 人 · '
+    + '<span class="' + (okCount === ENKA.results.length ? 'ok' : 'bad') + '">面板核对 ' + okCount + '/' + ENKA.results.length + ' 通过</span>'
+    + '<span class="asum-note">评分与 AxiuCN/miao-plugin 同口径 · 副词条显示与游戏内一致 · 悬浮查看服务器精确值</span>'
+    + '</div>';
+  wrap.innerHTML = summary + autoCard(x.d, x.r, x.v, x.i);
+  wrap.querySelectorAll('[data-apply]').forEach(function(btn){
+    btn.addEventListener('click', function(){ applyToTool(ENKA.list[+btn.dataset.apply]); });
+  });
+}
+
+function updateBindUI(){
+  var bound = '';
+  try { bound = localStorage.getItem('sy_uid') || ''; } catch(e){}
+  $('btnUnbind').style.display = bound ? '' : 'none';
+  $('btnRefresh').style.display = bound ? '' : 'none';
+  $('bindState').textContent = bound ? '已绑定 UID：' + bound : '未绑定';
+  $('bindState').className = 'chip' + (bound ? ' teal' : '');
+}
+
+function doQuery(uidArg){
+  var uid = (uidArg || $('uid').value || '').trim();
+  if (!/^\d{9}$/.test(uid)){ qmsg('UID 需为 9 位数字。', 'err'); return; }
+  $('uid').value = uid;
+  var btn = $('btnBind');
+  btn.disabled = true;
+  qmsg('正在读取 ' + uid + ' 的角色展柜并自动分析…');
+  var url = (location.protocol === 'file:') ? ('https://enka.network/api/uid/' + uid) : ('/api/enka?uid=' + uid);
+  fetch(url).then(function(r){
+    if (!r.ok) return r.text().then(function(t){ throw new Error('HTTP ' + r.status + ' ' + (t || '').slice(0, 80)); });
+    return r.json();
+  }).then(function(data){
+    if (data.error){ qmsg('查询失败：' + data.error, 'err'); return; }
+    if (!data.avatarInfoList || !data.avatarInfoList.length){
+      qmsg('该 UID 未公开角色详情或角色展柜为空。需在游戏内「资料 → 角色展示」放进角色并设为公开后再查。', 'err');
+      return;
+    }
+    ENKA.data = data;
+    ENKA.uid = uid;
+    ENKA.list = data.avatarInfoList.map(buildEnkaAvatar);
+    ENKA.results = ENKA.list.map(function(d, i){
+      var s = enkaState(d);
+      var r = evaluateAll(s);
+      var v = verifyPanel(r.panel, d.ref);
+      return { d:d, r:r, v:v, i:i, s:s };
+    });
+    renderAuto();
+    updateBindUI();
+    var okCount = ENKA.results.filter(function(x){ return x.v.ok; }).length;
+    qmsg('已绑定 ' + uid + '：自动读取展柜 ' + ENKA.list.length + ' 名角色，武器 / 等级 / 命座 / 五件圣遗物全部自动分析完成。'
+      + (okCount === ENKA.results.length ? '所有角色面板与游戏实测逐项一致。' : okCount + '/' + ENKA.results.length + ' 面板核对通过，偏差见卡片红标。')
+      + ' 用「单独查看角色」下拉切换某一个角色。Enka 只返回「角色展柜」里的角色（最多 8 人）：展柜外的角色请在游戏内放进展柜后点「重新读取」，或在下方 01 手动选择。', 'ok');
+    // ?apply=N：分析后选中并把第 N 个角色载入手动诊断台
+    var ap = /[?&]apply=(\d+)/.exec(location.search || '');
+    if (ap && ENKA.list[+ap[1]]){
+      ENKA.pick = +ap[1];
+      renderAuto();
+      applyToTool(ENKA.list[+ap[1]]);
+    }
+  }).catch(function(e){
+    qmsg('查询失败：' + (e && e.message ? e.message : '网络错误') + (location.protocol === 'file:' ? '。当前是直接双击打开，请改为双击「启动服务.bat」后访问 http://127.0.0.1:8765 。' : ''), 'err');
+  }).then(function(){ btn.disabled = false; });
+}
+
+function bindUid(){
+  var uid = ($('uid').value || '').trim();
+  if (!/^\d{9}$/.test(uid)){ qmsg('UID 需为 9 位数字。', 'err'); return; }
+  try { localStorage.setItem('sy_uid', uid); } catch(e){}
+  doQuery(uid);
+}
+function unbindUid(){
+  try { localStorage.removeItem('sy_uid'); } catch(e){}
+  ENKA.data = null; ENKA.list = []; ENKA.results = []; ENKA.uid = ''; ENKA.pick = null;
+  $('autoWrap').innerHTML = '';
+  $('charPickWrap').style.display = 'none';
+  $('uid').value = '';
+  updateBindUI();
+  qmsg('已解绑。输入新 UID 可重新绑定；下方手动模式不受影响。');
+}
+
+/* 把 Enka 角色载入手动诊断台（微调用） */
+function applyToTool(d){
+  if (!d || !d.arts.length) return;
+  ENKA.ref = { name: d.name, panel: d.ref };
+
+  // 01 角色与武器
+  var cname = d.isTraveler ? '旅行者' : (MANUAL_BY_NAME[d.name] ? d.name : '旅行者');
+  $('charSel').value = cname;
+  rebuildWeaponOptions(d.weapon ? d.weapon.name : '');
+  $('charLv').value = d.level;
+  $('consSel').value = d.cons;
+  if (isTravelerChar(MANUAL_BY_NAME[cname])){
+    $('elemSel').value = d.elem || 'anemo';
+  }
+  if (d.weapon && WEAPON_BY_NAME[d.weapon.name]){
+    $('weaponSel').value = d.weapon.name;
+    $('wepLv').value = d.weapon.level;
+    $('refine').value = d.weapon.affix;
+  }
+
+  // 02 套装（取件数最多的一组）
+  var best = '', bestN = 0;
+  Object.keys(d.setCounts).forEach(function(k){ if (d.setCounts[k] > bestN){ bestN = d.setCounts[k]; best = k; } });
+  $('setName').value = best || '';
+  $('setCount').value = bestN || 0;
+  $('dual').checked = false;
+  $('fourPc').checked = true;
+
+  // 五件词条（精确值）
+  SLOTS.forEach(function(slot, i){
+    var el = document.querySelector('.art[data-slot="' + slot + '"]');
+    var a = null;
+    for (var k=0;k<d.arts.length;k++) if (d.arts[k].slot === i + 1){ a = d.arts[k]; break; }
+    if (!a){
+      var sel0 = el.querySelector('select.main');
+      if (sel0 && !sel0.disabled) sel0.selectedIndex = 0;
+      el.querySelectorAll('input[data-f]').forEach(function(inp){ inp.value = ''; });
+      return;
+    }
+    var sel = el.querySelector('select.main');
+    if (sel && !sel.disabled){
+      var ok = false;
+      for (var j=0;j<sel.options.length;j++) if (sel.options[j].value === a.main.key){ ok = true; break; }
+      if (ok) sel.value = a.main.key;
+      else if (slot === 'goblet') sel.value = 'dmg';
+    }
+    var v = {};
+    a.subs.forEach(function(sub){ v[sub.key] = (v[sub.key] || 0) + sub.value; });
+    el.querySelectorAll('input[data-f]').forEach(function(inp){
+      var val = v[inp.dataset.f] || 0;
+      inp.value = val ? gameVal(inp.dataset.f, val) : '';
+      inp.title = val ? ('服务器精确值 ' + val.toFixed(4)) : '';
+    });
+  });
+  document.querySelectorAll('#extraList input[data-x]').forEach(function(inp){ inp.value = ''; });
+
+  // 精确载入状态：03 区按游戏实测值（主词条/多套装/突破）重算，与 00 自动分析完全一致
+  LOAD_EXACT = enkaState(d);
+  LOAD_EXACT.exact = true;
+  render();
+  qmsg('已把 ' + d.name + ' 载入下方手动诊断台（Enka 精确模式：主词条、套装件数、突破均取游戏实测值，结果与 00 自动分析完全一致）。修改任意输入后转为手动估算口径。', 'ok');
+  var el = $('setupCard');
+  if (el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ============================================================
+ * 8. 初始化与事件
+ * ============================================================ */
+function init(){
+  $('metaChars').textContent = '覆盖 ' + CHAR_MANUAL.length + ' 名角色';
+  $('metaMiao').textContent = '评分算法：AxiuCN/miao-plugin @ ' + (DATA.meta.commit || '') + (DATA.meta.date ? '（' + DATA.meta.date + '）' : '');
+  $('creditLine').textContent = '开源致谢：AxiuCN/miao-plugin（' + (DATA.meta.commit || '') + '，' + (DATA.meta.date || '') + '）、yoimiya-kokomi/miao-plugin（MIT）· 数据源 Enka.Network。';
+
+  buildSelects();
+  fillCharSelDefault();
+  applyPreset();
+
+  // 角色切换
+  $('charSel').addEventListener('change', function(){
+    LOAD_EXACT = null;
+    rebuildWeaponOptions('');
+    render();
+  });
+  // 手动区任意输入
+  ['input','change'].forEach(function(evt){
+    ['setupCard','artCard'].forEach(function(cid){
+      $(cid).addEventListener(evt, function(e){
+        if (e.target && e.target.id === 'charSel') return;
+        if (e.target && e.target.id === 'setName') $('fourPc').checked = true;
+        LOAD_EXACT = null;
+        render();
+      });
+    });
+  });
+  $('btnPreset').addEventListener('click', applyPreset);
+  $('btnClear').addEventListener('click', clearSubs);
+  $('btnBind').addEventListener('click', bindUid);
+  $('charPick').addEventListener('change', function(){ ENKA.pick = +this.value; renderAuto(); });
+  $('btnRefresh').addEventListener('click', function(){
+    var u = ''; try { u = localStorage.getItem('sy_uid') || ''; } catch(e){}
+    doQuery(u || $('uid').value);
+  });
+  $('btnUnbind').addEventListener('click', unbindUid);
+  $('uid').addEventListener('keydown', function(e){ if (e.key === 'Enter') bindUid(); });
+  updateBindUI();
+
+  // URL 直查 ?uid=xxxxxxxxx（同时绑定）；否则读取已绑定 UID 自动分析
+  try {
+    var um = /[?&]uid=(\d{9})/.exec(location.search || '');
+    var saved = ''; try { saved = localStorage.getItem('sy_uid') || ''; } catch(e){}
+    if (um){
+      $('uid').value = um[1];
+      try { localStorage.setItem('sy_uid', um[1]); } catch(e){}
+      doQuery(um[1]);
+    } else if (saved){
+      $('uid').value = saved;
+      doQuery(saved);
+    }
+  } catch(e){}
+}
+function fillCharSelDefault(){
+  // buildSelects 已写入选项，默认安娜丝塔夏
+  if (MANUAL_BY_NAME['安娜丝塔夏']) $('charSel').value = '安娜丝塔夏';
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>

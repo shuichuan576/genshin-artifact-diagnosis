@@ -1,0 +1,20 @@
+# miao-plugin 源码（oracle 对照用，不入库）
+miao-plugin/
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# 构建中间产物
+dist/
+*.tmp
+
+# 玩家数据缓存（隐私，不入库）
+enka_*.json
+
+# 系统杂项
+.DS_Store
+Thumbs.db
