@@ -118,7 +118,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 @font-face{font-family:'NZBZ';src:url('__FONT_TITLE__') format('woff2');font-display:swap}
 @font-face{font-family:'YS';src:url('__FONT_BODY__') format('woff2');font-display:swap}
 .miao-wrap{margin-top:14px;overflow-x:auto}
-.miao-toolbar{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin:0 0 8px}
+.miao-toolbar{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:flex-end;align-items:center;margin:0 0 8px}
 .flow-lab{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);font-weight:700}.flow-lab select{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;color:var(--ink);font-family:inherit;font-size:13px}
 .miao-toolbar .btn.buff-on{background:var(--teal);border-color:var(--teal);color:#fff}
 .mp-buff{margin:6px 0;padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.6;background:rgba(211,188,142,.16);color:#6b5426;border:1px solid rgba(211,188,142,.45)}
@@ -1839,9 +1839,42 @@ var ENKA = { data:null, list:[], results:[], ref:null, uid:'', pick:null, time:'
 /* 进战面板预览：触发型自增益不会出现在站街面板 / Enka fightPropMap 里，这里仅用于让面板显示「触发后」的数值 */
 var AUTO_BUFF = false;
 var AUTO_BUFFS = {
-  /* 安娜丝塔夏 突破天赋「煌夜的明威」：施放 E 后全队「荣勋」暴伤 +12%，4 人叠加按 4×12 = +48%（与 miao calc.js 的 4*12 同口径） */
-  '10000149': { short:'荣勋', label:'施放 E 后「荣勋」暴击伤害 +48%', extra:{ cdmg:48 } }
+  /* 安娜丝塔夏 突破天赋「煌夜的明威」：施放 E 后全队「荣勋」暴击伤害 +12%，满编 4 人按 4×12 = +48%（与 miao calc.js 的 4*12 同口径）
+   * 武器被动：银昼「白冕的遗礼」施放 E/Q 后攻击力 +40%（精1，精炼每级 +12%），同样只进战生效、不在站街面板里 */
+  '10000149': {
+    short:'荣勋', label:'施放 E 后「荣勋」暴击伤害 +48%', extra:{ cdmg:48 },
+    weaponPassive:{
+      '银昼': { short:'白冕遗礼', key:'atkPct', row:'0', text:'施放 E/Q 后「白冕的遗礼」攻击力 +$%' }
+    }
+  }
 };
+/* 把角色自身触发型 Buff + 已装备武器的触发型被动合并成一份进战增益（武器精炼不同数值按 affix 现算） */
+function autoBuffOf(d){
+  var base = d && AUTO_BUFFS[d.id];
+  if (!base) return null;
+  var extra = {}, short = [], label = [], parts = [];
+  Object.keys(base.extra || {}).forEach(function(k){ extra[k] = base.extra[k]; });
+  // 暴伤固定值：48 放最前，和站街顺序一致
+  if (base.short) short.push(base.short);
+  if (base.label) label.push(base.label);
+  var wp = base.weaponPassive && d.weapon && base.weaponPassive[d.weapon.name];
+  if (wp){
+    var wd = d.weapon.wd || WEAPON_BY_NAME[d.weapon.name] || {};
+    var arr = wd.affix && wd.affix.datas && wd.affix.datas[wp.row];
+    var raw = arr ? arr[Math.max(0, Math.min(4, (d.weapon.affix || 1) - 1))] : '';
+    var val = parseFloat(String(raw || '').replace('%', '')) || 0;
+    if (val > 0){
+      extra[wp.key] = (+extra[wp.key] || 0) + val;
+      parts.push({ kind:'weapon', key:wp.key, val:val });
+      short.push(wp.short);
+      label.push(wp.text.replace('$', fmt(val, 0)));
+    }
+  }
+  var statTxt = [];
+  if (extra.atkPct) statTxt.push('+' + fmt(extra.atkPct, 0) + '%攻击');
+  if (extra.cdmg) statTxt.push('+' + fmt(extra.cdmg, 0) + '%暴伤');
+  return { short: short.join('+'), label: label.join('；'), extra: extra, statTxt: statTxt.join(' / ') };
+}
 /* Enka 精确载入状态：点「载入手动微调」后，03 区按游戏实测值（主词条/套装件数/突破）重算，
  * 与 00 自动分析完全一致；编辑 01/02 任意输入即清除，回退手动估算口径。 */
 var LOAD_EXACT = null;
@@ -2388,7 +2421,7 @@ function renderAuto(){
   pickWrap.style.display = '';
   $('charPickCount').textContent = '展柜共 ' + ENKA.results.length + ' 人，下拉切换单独查看（按 miao 总评排序）';
   var x = ENKA.results[ENKA.pick];
-  var bp = (x.d && AUTO_BUFFS[x.d.id]) || null;
+  var bp = autoBuffOf(x.d);
   var buffOn = !!(bp && AUTO_BUFF);
   var rShow = x.r, buffNote = '';
   if (buffOn){
@@ -2397,7 +2430,8 @@ function renderAuto(){
     var s2 = {}; Object.keys(x.s).forEach(function(k){ s2[k] = x.s[k]; });
     s2.extra = ex2;
     rShow = evaluateAll(s2);
-    buffNote = '进战预览已开启（' + bp.short + '：' + bp.label + '）：站街爆伤 ' + fmt(x.r.panel.cdmg, 1) + '% → 触发后 ' + fmt(rShow.panel.cdmg, 1) + '%。'
+    buffNote = '进战预览已开启（' + bp.label + '）：站街 攻击 ' + fmt(x.r.panel.atk, 1) + ' / 爆伤 ' + fmt(x.r.panel.cdmg, 1) + '%'
+      + ' → 触发后 攻击 ' + fmt(rShow.panel.atk, 1) + ' / 爆伤 ' + fmt(rShow.panel.cdmg, 1) + '%。'
       + ' 该增益为触发型 Buff，不在站街面板与 Enka 实测内，所以「面板核对」仍按站街值对照；关闭后恢复站街面板。';
   }
   var summary = '<div class="asum">'
@@ -2411,7 +2445,7 @@ function renderAuto(){
   }).join('');
   var toolbar = '<div class="miao-toolbar">'
     + '<label class="flow-lab">流派<select id="flowSel">' + flowOpts + '</select></label>'
-    + (bp ? '<button class="btn' + (buffOn ? ' buff-on' : ' ghost') + '" data-buff title="' + esc(bp.label) + '（触发型自增益，不计入站街面板）">' + (buffOn ? '站街面板 ⇄ 进战+' + fmt(bp.extra.cdmg, 0) + '%暴伤' : '进战面板 · ' + bp.short + ' +' + fmt(bp.extra.cdmg, 0) + '%暴伤') + '</button>' : '')
+    + (bp ? '<button class="btn' + (buffOn ? ' buff-on' : ' ghost') + '" data-buff title="' + esc(bp.label) + '（触发型自增益，不计入站街面板）">' + (buffOn ? '已开进战 · 点此回站街' : '进战面板 · ' + esc(bp.statTxt)) + '</button>' : '')
     + '<button class="btn" data-export>保存为图片</button>'
     + '<button class="btn" data-apply="' + x.i + '">载入手动微调</button>'
     + '</div>';
