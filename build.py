@@ -47,9 +47,9 @@ html = (tpl.replace('/*__DATA_JS__*/', data_js)
 fonts = (assets or {}).get('fonts') or {}
 ui = (assets or {}).get('ui') or {}
 css_map = {
-    '__FONT_NUMBER__': fonts.get('number', ''),
-    '__FONT_NZBZ__': fonts.get('nzbz', ''),
-    '__FONT_HYWH__': fonts.get('hywh', ''),
+    '__FONT_TITLE__': fonts.get('title', ''),
+    '__FONT_BODY__': fonts.get('body', ''),
+    '__FONT_NUM__': fonts.get('num', ''),
     '__UI_CROWN__': ui.get('crown', ''),
     '__UI_ICON__': ui.get('icon', ''),
     '__UI_CARDBG__': ui.get('cardBg', ''),

@@ -44,19 +44,53 @@ if (wantName) {
 
 const info = await page.evaluate(() => {
   const card = document.querySelector('.miao')
+  const q = (sel) => Array.from(card.querySelectorAll(sel))
   return {
     name: card.getAttribute('data-name'),
     total: card.getAttribute('data-total'),
-    dmgRows: card.querySelectorAll('.dmg.tr').length - 1,
-    pieces: card.querySelectorAll('.artis .item.arti').length,
-    hasSplash: !!card.querySelector('.main-pic') && getComputedStyle(card.querySelector('.main-pic')).backgroundImage.length > 30,
-    talents: Array.from(card.querySelectorAll('.char-talents strong')).map((x) => x.textContent),
-    attrRows: Array.from(card.querySelectorAll('.char-attr li')).map((li) => li.querySelector('.title').textContent + '=' + li.querySelector('.value').textContent + ' (' + li.querySelector('.value2').textContent + ')'),
-    weapon: (card.querySelector('.weapon .head strong') || {}).textContent,
-    dmgFirst: Array.from(card.querySelectorAll('.dmg.tr')).slice(1, 4).map((r) => Array.from(r.children).map((c) => c.textContent.trim()).join(' | '))
+    player: (card.querySelector('.hly-pl1') || {}).textContent,
+    abyss: (card.querySelector('.hly-pills') || {}).textContent,
+    grade: (card.querySelector('.hly-grade') || {}).textContent,
+    dmgRows: q('.hly-dr').length,
+    pieces: q('.hly-arti').length,
+    hasArt: !!card.querySelector('.hly-art') && getComputedStyle(card.querySelector('.hly-art')).backgroundImage.length > 30,
+    hasLogo: q('.hly-brand img').length,
+    skills: q('.hly-sk-ic b').map((x) => x.textContent),
+    attrs: q('.hly-attrs li').map((li) => li.querySelector('.t').textContent + '=' + li.querySelector('.v').textContent),
+    piecesInfo: q('.hly-arti').map((c) => c.querySelector('.hly-aname').textContent + ' ' + c.querySelector('.hly-ascore').textContent),
+    firstDmg: q('.hly-dr').slice(0, 3).map((r) => Array.from(r.children).map((c) => c.textContent.trim()).join(' | '))
   }
 })
 console.log(JSON.stringify(info, null, 1))
+
+// 流派切换功能验证
+const flows = await page.evaluate(async () => {
+  const out = []
+  const sel = document.getElementById('flowSel')
+  for (const v of ['miao', 'dps', 'support', 'tank']) {
+    sel.value = v; sel.dispatchEvent(new Event('change'))
+    await new Promise((r) => setTimeout(r, 350))
+    const card = document.querySelector('.miao')
+    out.push({ flow: v, total: card.getAttribute('data-total'), grade: (card.querySelector('.hly-grade') || {}).textContent, rule: (card.querySelector('.hly-total') || {}).textContent, btn: (card.querySelector('.hly-flow-btn') || {}).textContent })
+  }
+  // 点击面板内流派按钮循环一次（应回到 miao 的下一个 = dps）
+  document.querySelector('[data-flow-next]').click()
+  await new Promise((r) => setTimeout(r, 350))
+  out.push({ afterClick: (document.querySelector('.miao .hly-flow-btn') || {}).textContent, total: document.querySelector('.miao').getAttribute('data-total') })
+  sel.value = 'miao'; sel.dispatchEvent(new Event('change'))
+  await new Promise((r) => setTimeout(r, 350))
+  return out
+})
+console.log('flows:', JSON.stringify(flows))
+
+// 彩色 ACE 视觉验证（把评级临时换成 ACE 截图，验证完还原）
+const gradeEl = await page.$('.miao .hly-grade')
+await page.evaluate(() => { const g = document.querySelector('.miao .hly-grade'); g.outerHTML = '<b class="hly-grade hly-rainbow"><span class="rb0">A</span><span class="rb1">C</span><span class="rb2">E</span></b>'; })
+await new Promise((r) => setTimeout(r, 250))
+const infoCard = await page.$('.miao .hly-info')
+await infoCard.screenshot({ path: path.join(HERE, 'shot_ace.png') })
+await page.evaluate((html) => { document.querySelector('.miao .hly-grade').outerHTML = html }, await gradeEl.evaluate((e) => e.outerHTML))
+await new Promise((r) => setTimeout(r, 250))
 
 const card = await page.$('.miao')
 await card.screenshot({ path: path.join(HERE, 'shot_panel.png') })
