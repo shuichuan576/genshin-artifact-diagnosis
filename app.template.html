@@ -226,8 +226,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao .artis .head{color:#fff;padding:12px 0 8px 68px}
 .miao .artis .head strong{font-size:15px;display:block;white-space:nowrap;overflow:hidden}
 .miao .artis .head span{font-size:14px}
-.miao .artis .item.arti .arti-icon{left:auto;right:4px;top:2px;width:52px;height:auto;position:absolute;display:flex;flex-direction:column;align-items:center}
-.miao .artis .item.arti .arti-icon .img{width:52px;height:52px;flex:none;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;-webkit-mask:linear-gradient(45deg,#0000 0,#0005 30%,#000 50%)}
+.miao .artis .item.arti .arti-icon{left:auto;right:4px;top:0;width:50px;height:auto;position:absolute;display:flex;flex-direction:column;align-items:center}
+.miao .artis .item.arti .arti-icon .img{width:50px;height:50px;flex:none;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;-webkit-mask:linear-gradient(45deg,#0000 0,#0005 30%,#000 50%)}
 .miao .artis .item.arti .arti-icon span{top:50px;right:8px;position:absolute;background:rgba(0,0,0,.8);border-radius:5px;height:18px;line-height:18px;padding:0 3px;color:#fff;font-size:12px;display:block}
 .miao .mark-ACE,.miao .mark-MAX{color:#e85656;font-weight:bold}
 .miao .mark-SSS,.miao .mark-SS{color:#ffe699;font-weight:bold}
@@ -296,16 +296,16 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 /* 角色头部：名字与信息行更舒展 */
 .miao .basic{margin:0 -16px 16px -10px}
 .miao .basic:after{box-shadow:0 0 2px 0 rgba(211,188,142,.6)}
-.miao .detail{right:16px;top:22px}
-.miao .char-name{font-size:48px;letter-spacing:2.5px;line-height:1.18}
-.miao .char-lv{margin-bottom:22px;font-size:14.5px;letter-spacing:.6px}
+.miao .detail{right:16px;top:14px}
+.miao .char-name{font-size:48px;letter-spacing:2.5px;line-height:1.1}
+.miao .char-lv{margin-bottom:10px;font-size:14.5px;letter-spacing:.6px}
 .miao .char-lv .cons{margin-left:8px;padding:2px 8px;border-radius:9px;font-size:13px;letter-spacing:.5px}
 .miao .char-lv .fetter{margin-left:8px;padding:2px 8px;border-radius:9px;background:rgba(4,10,18,.5);border:1px solid rgba(211,188,142,.32);font-size:13px;letter-spacing:.5px}
-.miao .char-talents{width:306px;margin:0 0 12px}
+.miao .char-talents{width:306px;margin:0 0 8px}
 .miao .char-talents .talent-icon{box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 1px rgba(211,188,142,.22)}
 /* 属性行：行高 32->36，字距放宽，底色改为墨蓝玻璃 */
 .miao .char-attr{background:rgba(7,15,26,.92);border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(211,188,142,.16)}
-.miao .char-attr li{width:302px!important;font-size:15.5px!important;height:36px!important;line-height:36px!important;padding-left:8px!important;letter-spacing:.3px}
+.miao .char-attr li{width:302px!important;font-size:15.5px!important;height:35px!important;line-height:35px!important;padding-left:8px!important;letter-spacing:.3px}
 .miao .char-attr li:nth-child(even){background:rgba(8,16,28,.9)}
 .miao .char-attr li:nth-child(odd){background:rgba(15,27,42,.86)}
 .miao .char-attr li .weight{width:34px}
@@ -315,8 +315,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao .char-attr li .value{width:92px;padding-right:6px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
 .miao .char-attr li .value2{width:82px;font-size:11.5px;padding:5px 8px 0 0;background:rgba(0,0,0,.16);letter-spacing:.1px}
 .miao .char-attr li .value2 span{height:13px;line-height:13px}
-.miao .char-cons{left:18px;bottom:8px;width:236px}
-.miao .char-cons .cons-row{width:236px}
+.miao .char-cons{left:16px;bottom:8px;width:232px}
+.miao .char-cons .cons-row{width:232px}
 .miao .char-cons .talent-icon{box-shadow:0 4px 10px rgba(0,0,0,.45)}
 .miao .data-info{font-size:11.5px;letter-spacing:.3px;bottom:-12px;right:18px}
 /* 卡片：墨夜玻璃 + 金线描边 */
@@ -359,7 +359,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao .artis .item.arti .head{border-radius:14px 14px 0 0!important;padding:16px 8px 7px 14px!important;
   background:linear-gradient(to right,rgba(4,10,18,.82),rgba(8,16,28,.55) 62%,rgba(8,16,28,0))!important}
 .miao .artis .item.arti .head strong{font-size:11px!important;letter-spacing:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;display:block;max-width:calc(100% - 50px)}
-.miao .artis .item.arti .arti-icon span{position:static;top:auto;right:auto;margin-top:1px;font-size:10px;height:15px;line-height:15px;padding:0 5px;border-radius:4px;background:rgba(2,8,16,.82);box-shadow:inset 0 0 0 1px rgba(211,188,142,.28);color:#f0dcae}
+.miao .artis .item.arti .arti-icon span{position:static;top:auto;right:auto;margin-top:0;font-size:10px;height:15px;line-height:15px;padding:0 5px;border-radius:4px;background:rgba(2,8,16,.82);box-shadow:inset 0 0 0 1px rgba(211,188,142,.28);color:#f0dcae}
 .miao .artis .item.arti .head .mark{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:8px;background:rgba(211,188,142,.14);border:1px solid rgba(211,188,142,.28);font-size:12px!important;letter-spacing:.3px}
 .miao .artis ul.detail{border-radius:0 0 14px 14px;background:rgba(2,8,16,.35)}
 .miao .artis ul.detail li{display:flex!important;align-items:center;height:29px!important;line-height:29px!important;font-size:12.5px!important;letter-spacing:.2px;padding:0 10px 0 9px!important}
