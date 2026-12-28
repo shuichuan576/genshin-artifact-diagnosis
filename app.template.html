@@ -114,8 +114,14 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .asum-note{font-size:12px;color:var(--ink3);width:100%}
 .acard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
 /* ---- miao-plugin 面板风格（深色） ---- */
-.mp{margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid #1e3a5f;background:linear-gradient(160deg,#0a1626 0%,#0e2236 45%,#123049 100%);color:#e6f1ff;box-shadow:0 8px 30px rgba(4,16,30,.45)}
-.mp-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px;background:radial-gradient(120% 90% at 85% 0%,rgba(56,189,248,.28),transparent 60%),linear-gradient(90deg,#0b1c30,#123a5c)}
+.mp{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid #1e3a5f;background:linear-gradient(160deg,#0a1626 0%,#0e2236 45%,#123049 100%);color:#e6f1ff;box-shadow:0 8px 30px rgba(4,16,30,.45)}
+.mp-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center 16%;opacity:.40;pointer-events:none}
+.mp-shade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,22,38,.10) 0%,rgba(10,22,38,.30) 50%,rgba(10,22,38,.52) 100%)}
+.mp>*:not(.mp-bg):not(.mp-shade){position:relative;z-index:1}
+.mp-save{background:rgba(134,239,172,.16);border:1px solid #86efac;color:#bbf7d0}
+.mp-save:disabled{opacity:.6;cursor:default}
+.mp-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px;background:radial-gradient(120% 90% at 85% 0%,rgba(56,189,248,.28),transparent 60%),linear-gradient(90deg,rgba(11,28,48,.85),rgba(18,58,92,.85))}
+.mp-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .mp-name{font-size:24px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 0 14px rgba(125,211,252,.6)}
 .mp-uid{margin-top:4px;font-size:12.5px;color:#9fc3e8}
 .mp-apply{background:rgba(125,211,252,.15);border:1px solid #38bdf8;color:#bae6fd}
@@ -124,7 +130,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .mp-k{flex:0 0 74px;font-size:13px;color:#9fc3e8}
 .mp-v{flex:1;text-align:right;font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 .mp-g{flex:0 0 70px;text-align:right;font-size:12px;color:#86efac;font-variant-numeric:tabular-nums}
-.mp-scorebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:6px 18px;padding:12px 16px;border-radius:12px;background:rgba(8,20,36,.7);border:1px solid #1e3a5f}
+.mp-scorebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:6px 18px;padding:12px 16px;border-radius:12px;background:rgba(8,20,36,.55);border:1px solid #1e3a5f}
 .mp-total span,.mp-grade span,.mp-grad span{display:block;font-size:11.5px;color:#9fc3e8}
 .mp-total b{font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
 .mp-grade b{font-size:30px;font-weight:900;color:#7dd3fc}
@@ -137,7 +143,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .mp-wref{color:#9fc3e8;font-size:12px}
 .mp-wstat{color:#86efac;font-size:12.5px}
 .mp-pieces{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 18px 12px}
-.mp-piece{border:1px solid #1e3a5f;border-radius:12px;padding:10px 12px;background:rgba(8,20,36,.6)}
+.mp-piece{border:1px solid #1e3a5f;border-radius:12px;padding:10px 12px;background:rgba(8,20,36,.45)}
 .mp-phead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .mp-pname{flex:1;font-size:12.5px;font-weight:700;color:#bae6fd}
 .mp-pscore{font-size:13px;font-weight:800;color:#fbbf24}
@@ -512,6 +518,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
 
 <script>/*__DATA_JS__*/</script>
 <script>/*__RULES_JS__*/</script>
+<!--__H2C_JS__-->
 <script>
 (function(){
 'use strict';
@@ -1840,12 +1847,41 @@ function autoCard(d, r, v, i){
   var ref = '<div class="mp-ref">游戏实测：生命 ' + fmt(d.ref.hp) + ' · 攻击 ' + fmt(d.ref.atk, 1) + ' · 防御 ' + fmt(d.ref.def, 1)
     + ' · 暴击 ' + fmt(d.ref.cpct, 1) + '% · 爆伤 ' + fmt(d.ref.cdmg, 1) + '% · 充能 ' + fmt(d.ref.recharge, 1) + '% · 精通 ' + fmt(d.ref.mastery, 1) + '</div>';
   var advice = '<div class="mp-adv"><div class="adv-title">发展方向</div><ol class="adv-mini">' + adviceHtml(enkaState(d), r) + '</ol></div>';
-  return '<div class="mp">'
+  var bg = (typeof CHAR_IMGS !== 'undefined' && CHAR_IMGS[d.name])
+    ? '<div class="mp-bg" style="background-image:url(\'' + CHAR_IMGS[d.name] + '\')"></div><div class="mp-shade"></div>'
+    : '';
+  return '<div class="mp" data-name="' + esc(d.name) + '" data-total="' + fmt(r.artis.total, 1) + '">'
+    + bg
     + '<div class="mp-hero"><div class="mp-title"><div class="mp-name">' + esc(d.name) + '</div>'
     + '<div class="mp-uid">UID ' + esc(ENKA.uid || '') + ' · Lv.' + fmt(d.level) + ' · ' + d.cons + '命' + (ELEM_CN[d.elem] ? ' · ' + ELEM_CN[d.elem] : '') + '</div></div>'
-    + '<button class="btn mini mp-apply" data-apply="' + i + '" type="button">载入手动微调</button></div>'
+    + '<div class="mp-btns" data-html2canvas-ignore>'
+    + '<button class="btn mini mp-save" data-export="' + i + '" type="button">保存为图片</button>'
+    + '<button class="btn mini mp-apply" data-apply="' + i + '" type="button">载入手动微调</button>'
+    + '</div></div>'
     + panelHtml + scorebar + weaponHtml + pieces + vline + ref + advice
     + '</div>';
+}
+
+// 一键把当前角色面板导出为长图 PNG（html2canvas，内嵌官方背景图，无 CORS 问题）
+function exportCard(btn){
+  var card = btn.closest('.mp');
+  if (!card){ return; }
+  if (typeof html2canvas === 'undefined'){ qmsg('当前环境未加载导出组件，请通过「启动服务.bat」打开本页', 'bad'); return; }
+  var name = card.getAttribute('data-name') || '角色';
+  var total = card.getAttribute('data-total') || '';
+  var old = btn.textContent;
+  btn.disabled = true; btn.textContent = '生成中…';
+  html2canvas(card, { scale: 2, backgroundColor: '#0a1626', useCORS: true, logging: false }).then(function(canvas){
+    var a = document.createElement('a');
+    a.download = name + '_圣遗物面板_' + total + '分.png';
+    a.href = canvas.toDataURL('image/png');
+    document.body.appendChild(a); a.click(); a.remove();
+    btn.disabled = false; btn.textContent = old;
+    qmsg('已把 ' + name + ' 的面板保存为长图 PNG（' + a.download + '），见浏览器下载目录', 'ok');
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = old;
+    qmsg('导出失败：' + (e && e.message ? e.message : e), 'bad');
+  });
 }
 
 function renderAuto(){
@@ -1874,6 +1910,9 @@ function renderAuto(){
   wrap.innerHTML = summary + autoCard(x.d, x.r, x.v, x.i);
   wrap.querySelectorAll('[data-apply]').forEach(function(btn){
     btn.addEventListener('click', function(){ applyToTool(ENKA.list[+btn.dataset.apply]); });
+  });
+  wrap.querySelectorAll('[data-export]').forEach(function(btn){
+    btn.addEventListener('click', function(){ exportCard(btn); });
   });
 }
 

@@ -11,6 +11,8 @@
 - **miao 同口径评分**：逐行移植 miao-plugin 的 `ArtisMark.js` / `ArtisMarkCfg.js`（含同分排序 tie-break），单件 0–70、五件满分 350；随角色白值、武器精炼、套装条件（绝缘 4、西风系列、绿剑 / 护摩 / 薙刀 / 猎人之径等）与 78 份角色自定义规则动态变化。
 - **毕业判定**：统一按 miao 总评 —— 175 及格 / 210 小毕业 / 245 大毕业 / 280 极限；双暴分与有效词条仅作参考指标，诊断区点名拖累部位与距下一档差距。
 - **miao 深色面板 UI**：角色名 / UID / 等级 / 命座头部、双列站街面板（含绿色加成值）、总分 + 评级 + 毕业判定条、武器行、五件部件卡（单件分 / 评级 / 强化等级 / 主词条 / 副词条含 roll 次数）。
+- **角色官方图背景**：面板卡背景垫该角色官方名片图（半透明），129 名角色全覆盖（旅行者 / 奇偶自动兜底）；图片压缩后内嵌单文件，离线可用、导出无跨域问题。
+- **一键面板长图导出**：「保存为图片」用内嵌 html2canvas 把整张面板（含背景图、自动隐藏操作按钮）导出为单张 PNG 长图，文件名含角色名与总分，分享只需一张图。
 - **展柜多角色单独查看**：下拉按 miao 总评排序（选项带分数与毕业档），一次只看一个角色。
 - **Enka 精确载入**：点「载入手动微调」把游戏真实数据载入手动诊断台，结果与自动分析完全一致；修改任意输入后转为手动估算口径。
 - **手动模式**：125 名角色（含旅行者 7 元素）离线可用，自选武器 / 精炼 / 命座 / 套装 / 词条，实时面板 + 评分 + 毕业 + 提升方向。
@@ -61,9 +63,15 @@ git clone https://github.com/AxiuCN/miao-plugin.git miao-plugin
 # 2. 抽取静态数据 -> data.json / rules.js（默认读 ./miao-plugin，可用 MIAO_REPO 环境变量指定）
 python extract.py
 
-# 3. 拼装单文件 HTML（缺省输出到当前目录，第一个参数可指定输出目录）
+# 3.（可选）重新生成角色官方图资产 char_imgs.json（需 Pillow；读取 miao-plugin 自带官方图，压缩内嵌）
+pip install pillow
+python build_char_imgs.py
+
+# 4. 拼装单文件 HTML（缺省输出到当前目录，第一个参数可指定输出目录；自动内嵌 char_imgs.json 与 html2canvas.min.js）
 python build.py
 ```
+
+`char_imgs.json`（129 角色压缩名片图）与 `html2canvas.min.js`（导出组件）已随仓库提供，克隆后无需执行第 3 步即可直接构建 / 运行。
 
 ## 验证脚本（Node.js ≥ 22.15）
 
@@ -85,13 +93,16 @@ node verify/panel_check.mjs <9位UID>
 ## 目录结构
 
 ```
-圣遗物诊断台.html      成品单文件页面（样式/数据/算法内嵌，离线可用）
+圣遗物诊断台.html      成品单文件页面（样式/数据/算法/角色官方图/导出组件内嵌，离线可用）
 server.py             本地服务：静态托管 + /api/enka 转发（仅标准库）
 启动服务.bat           Windows 一键启动
 使用说明.txt           面向使用者的详细说明
 app.template.html     页面模板（UI + 面板/评分/Enka 解析全部逻辑）
-build.py              模板 + 数据 -> 单文件 HTML
+build.py              模板 + 数据 + 图片资产 + html2canvas -> 单文件 HTML
 extract.py            从 miao-plugin 抽取静态数据
+build_char_imgs.py    从 miao-plugin 官方图生成压缩名片图资产（需 Pillow，一次性）
+char_imgs.json        129 角色压缩官方名片图 base64（生成物）
+html2canvas.min.js    面板导出长图组件（MIT，html2canvas 1.4.1）
 data.json             角色/武器/套装/精确值表/权重等静态数据（生成物）
 rules.js              78 份角色评分规则（生成物，源自 miao-plugin artis.js）
 loc.json              套装名等本地化映射（生成物）
@@ -102,6 +113,8 @@ verify/               oracle 对照与真实数据验证脚本
 
 - [miao-plugin](https://github.com/TimeBubbles/miao-plugin)（MIT，Copyright (c) 2023 Yoimiya）及 [AxiuCN fork](https://github.com/AxiuCN/miao-plugin)（对齐 commit `285c22e`，2026-12-23）：角色 / 武器 / 圣遗物数据、精确值表、评分算法与角色规则。原始许可证文本见 [NOTICE](NOTICE)。
 - [Enka.Network](https://enka.network)：UID 公开展柜数据 API。
+- [html2canvas](https://github.com/niklasvh/html2canvas)（MIT）：面板导出长图。
+- 角色官方名片图 / 立绘为《原神》游戏美术资产，© HoYoverse / 米哈游，随 miao-plugin 资源分发；本仓库仅压缩内嵌用于粉丝工具展示，**不属于 MIT 授权范围**，请勿用于商业用途。
 - 《原神》为米哈游（HoYoverse）旗下产品。本项目为非官方粉丝工具，与米哈游无关。
 
 ## 许可证
