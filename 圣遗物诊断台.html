@@ -349,8 +349,12 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao .artis .weapon .head .info{font-size:13px;letter-spacing:.3px}
 .miao .artis .weapon .affix{font-size:12.5px;height:18px;line-height:18px;padding:0 6px;border-radius:6px}
 .miao .artis .weapon .weapon-attr{height:28px;line-height:28px;font-size:13px;letter-spacing:.2px;background:rgba(2,8,16,.55);padding:0 8px 0 12px}
-.miao .artis .weapon .weapon-desc-cont{height:100px;overflow:hidden;border-radius:0 0 14px 14px;background:rgba(2,8,16,.42)}
-.miao .artis .weapon .weapon-desc{padding:6px 8px 4px 12px}
+.miao .artis .weapon .weapon-desc-cont{height:100px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(211,188,142,.5) transparent;border-radius:0 0 14px 14px;background:rgba(2,8,16,.42)}
+.miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar{width:4px}
+.miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:2px}
+.miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar-thumb{background:rgba(211,188,142,.5);border-radius:2px}
+.miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar-thumb:hover{background:rgba(211,188,142,.8)}
+.miao .artis .weapon .weapon-desc{display:block;height:auto;min-height:100%;padding:6px 6px 8px 12px}
 .miao .artis .weapon-desc{font-size:11.5px;line-height:17px;letter-spacing:.2px}
 .miao .artis .item.arti .head{border-radius:14px 14px 0 0!important;padding:16px 8px 6px 14px!important;
   background:linear-gradient(to right,rgba(4,10,18,.82),rgba(8,16,28,.55) 62%,rgba(8,16,28,0))!important}
