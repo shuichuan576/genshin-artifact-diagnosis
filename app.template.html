@@ -217,7 +217,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao .artis .weapon .weapon-attr{font-size:14px;text-shadow:0 0 1px #000,1px 1px 2px rgba(0,0,0,.7);display:flex;position:absolute;bottom:0;left:0;right:0;height:26px;width:100%;background:rgba(0,0,0,.3);line-height:26px;text-align:center;padding:0 5px 0 10px}
 .miao .artis .weapon .weapon-attr div{width:50%}
 .miao .artis .weapon .weapon-attr div span{color:#ffe699;font-weight:bold}
-.miao .artis .weapon .weapon-desc-cont{height:100px;border-radius:0 0 10px 10px;background:rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis}
+.miao .artis .weapon .weapon-desc-cont{height:104px;border-radius:0 0 10px 10px;background:rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis}
 .miao .artis .weapon .weapon-desc{height:100px;padding:6px 5px 7px 10px;color:#bbb;display:table-cell;vertical-align:middle}
 .miao .weapon-desc{font-size:12px;font-weight:normal;color:#fff;word-break:break-all}
 .miao .weapon-desc nobr{color:#ffe699;display:inline-block;border-radius:4px;font-size:12px;height:16px;line-height:16px;background:rgba(0,0,0,.5);text-align:center;padding:0 3px;margin:0 2px}
@@ -226,8 +226,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao .artis .head{color:#fff;padding:12px 0 8px 68px}
 .miao .artis .head strong{font-size:15px;display:block;white-space:nowrap;overflow:hidden}
 .miao .artis .head span{font-size:14px}
-.miao .artis .item.arti .arti-icon{left:auto;right:4px;top:0;width:50px;height:auto;position:absolute;display:flex;flex-direction:column;align-items:center}
-.miao .artis .item.arti .arti-icon .img{width:50px;height:50px;flex:none;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;-webkit-mask:linear-gradient(45deg,#0000 0,#0005 30%,#000 50%)}
+.miao .artis .item.arti .arti-icon{left:auto;right:0;top:1px;width:56px;height:auto;position:absolute;display:flex;flex-direction:column;align-items:center}
+.miao .artis .item.arti .arti-icon .img{width:56px;height:56px;flex:none;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;-webkit-mask:linear-gradient(45deg,#0000 0,#0005 30%,#000 50%)}
 .miao .artis .item.arti .arti-icon span{top:50px;right:8px;position:absolute;background:rgba(0,0,0,.8);border-radius:5px;height:18px;line-height:18px;padding:0 3px;color:#fff;font-size:12px;display:block}
 .miao .mark-ACE,.miao .mark-MAX{color:#e85656;font-weight:bold}
 .miao .mark-SSS,.miao .mark-SS{color:#ffe699;font-weight:bold}
@@ -337,26 +337,26 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao .arti-info ul.arti-attr li i.eff{display:none!important}
 .miao .arti-info ul.arti-attr li span.val{flex:none;width:auto!important;min-width:46px;padding-right:2px!important;text-align:right;font-size:12.5px!important;font-variant-numeric:tabular-nums}
 /* 武器卡 / 部件卡：统一圆角金线卡片 + 更松的行距 */
-.miao .artis{width:auto!important;margin:10px 0 4px!important;gap:10px 10px!important;justify-content:flex-start}
-.miao .artis .item{width:calc((100% - 20px)/3)!important;margin:0!important;border-radius:14px!important;background:linear-gradient(165deg,rgba(15,28,42,.96),rgba(7,14,24,.98))!important;
+.miao .artis{width:auto!important;margin:10px 0 4px!important;gap:10px 7px!important;justify-content:flex-start}
+.miao .artis .item{width:calc((100% - 14px)/3)!important;margin:0!important;border-radius:14px!important;background:linear-gradient(165deg,rgba(15,28,42,.96),rgba(7,14,24,.98))!important;
   box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 0 0 1px rgba(211,188,142,.32)!important}
-.miao .artis .artis-weapon{width:calc((100% - 20px)/3)!important;margin:0!important}
+.miao .artis .artis-weapon{width:calc((100% - 14px)/3)!important;margin:0!important}
 .miao .artis .artis-weapon .item.weapon{width:100%!important;margin:0!important}
-.miao .artis .weapon{height:206px!important}
+.miao .artis .weapon{height:224px!important}
 .miao .artis .weapon .head{height:92px!important;padding:14px 0 8px 14px!important;border-radius:14px 14px 0 0!important;
   background:linear-gradient(to right,rgba(4,10,18,.82),rgba(8,16,28,.55) 62%,rgba(8,16,28,0))!important}
 .miao .artis .weapon .head strong{font-size:15.5px!important;letter-spacing:.5px;margin-bottom:5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .miao .artis .weapon .head .info{font-size:13px;letter-spacing:.3px}
 .miao .artis .weapon .affix{font-size:12.5px;height:18px;line-height:18px;padding:0 6px;border-radius:6px}
 .miao .artis .weapon .weapon-attr{height:28px;line-height:28px;font-size:13px;letter-spacing:.2px;background:rgba(2,8,16,.55);padding:0 8px 0 12px}
-.miao .artis .weapon .weapon-desc-cont{height:100px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(211,188,142,.5) transparent;border-radius:0 0 14px 14px;background:rgba(2,8,16,.42)}
+.miao .artis .weapon .weapon-desc-cont{height:104px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(211,188,142,.5) transparent;border-radius:0 0 14px 14px;background:rgba(2,8,16,.42)}
 .miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar{width:4px}
 .miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:2px}
 .miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar-thumb{background:rgba(211,188,142,.5);border-radius:2px}
 .miao .artis .weapon .weapon-desc-cont::-webkit-scrollbar-thumb:hover{background:rgba(211,188,142,.8)}
 .miao .artis .weapon .weapon-desc{display:block;height:auto;min-height:100%;padding:6px 6px 8px 12px}
 .miao .artis .weapon-desc{font-size:11.5px;line-height:17px;letter-spacing:.2px}
-.miao .artis .item.arti .head{border-radius:14px 14px 0 0!important;padding:16px 8px 7px 14px!important;
+.miao .artis .item.arti .head{border-radius:14px 14px 0 0!important;padding:16px 8px 13px 14px!important;
   background:linear-gradient(to right,rgba(4,10,18,.82),rgba(8,16,28,.55) 62%,rgba(8,16,28,0))!important}
 .miao .artis .item.arti .head strong{font-size:11px!important;letter-spacing:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;display:block;max-width:calc(100% - 50px)}
 .miao .artis .item.arti .arti-icon span{position:static;top:auto;right:auto;margin-top:0;font-size:10px;height:15px;line-height:15px;padding:0 5px;border-radius:4px;background:rgba(2,8,16,.82);box-shadow:inset 0 0 0 1px rgba(211,188,142,.28);color:#f0dcae}
