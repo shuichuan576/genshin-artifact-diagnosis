@@ -120,6 +120,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .miao-wrap{margin-top:14px;overflow-x:auto}
 .miao-toolbar{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin:0 0 8px}
 .flow-lab{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);font-weight:700}.flow-lab select{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;color:var(--ink);font-family:inherit;font-size:13px}
+.miao-toolbar .btn.buff-on{background:var(--teal);border-color:var(--teal);color:#fff}
+.mp-buff{margin:6px 0;padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.6;background:rgba(211,188,142,.16);color:#6b5426;border:1px solid rgba(211,188,142,.45)}
 /* 玩家信息条：头像 / 昵称 / 签名 / 深渊层数 / 世界等级 */
 .miao .pinfo{display:flex;align-items:center;gap:10px;margin:0 10px 10px 5px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.28));position:relative;z-index:6;color:#fff}
 .miao .pinfo .pava{width:46px;height:46px;border-radius:50%;background-color:#22303f;border:2px solid #d3bc8e;overflow:hidden;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -14960,6 +14962,12 @@ function clearSubs(){
  * 7. Enka UID 查询
  * ============================================================ */
 var ENKA = { data:null, list:[], results:[], ref:null, uid:'', pick:null, time:'' };
+/* 进战面板预览：触发型自增益不会出现在站街面板 / Enka fightPropMap 里，这里仅用于让面板显示「触发后」的数值 */
+var AUTO_BUFF = false;
+var AUTO_BUFFS = {
+  /* 安娜丝塔夏 突破天赋「煌夜的明威」：施放 E 后全队「荣勋」暴伤 +12%，4 人叠加按 4×12 = +48%（与 miao calc.js 的 4*12 同口径） */
+  '10000149': { short:'荣勋', label:'施放 E 后「荣勋」暴击伤害 +48%', extra:{ cdmg:48 } }
+};
 /* Enka 精确载入状态：点「载入手动微调」后，03 区按游戏实测值（主词条/套装件数/突破）重算，
  * 与 00 自动分析完全一致；编辑 01/02 任意输入即清除，回退手动估算口径。 */
 var LOAD_EXACT = null;
@@ -15453,7 +15461,7 @@ function autoCard(d, r, v, i){
     + '</div></div>';
 }
 /* 面板之外的工具区：核对 / 实测参考 / 毕业判定 / 发展方向（不进入导出长图） */
-function autoBelow(d, r, v){
+function autoBelow(d, r, v, buffNote){
   var bad = v.items.filter(function(it){ return !it.ok; });
   var vline = v.ok
     ? '<div class="mp-verify ok">✓ 面板与游戏实测逐项核对全部一致（最大偏差 ' + fmt(v.maxDiff, 3) + '）</div>'
@@ -15462,7 +15470,8 @@ function autoBelow(d, r, v){
     + ' · 暴击 ' + fmt(d.ref.cpct, 1) + '% · 爆伤 ' + fmt(d.ref.cdmg, 1) + '% · 充能 ' + fmt(d.ref.recharge, 1) + '% · 精通 ' + fmt(d.ref.mastery, 1) + '</div>';
   var grad = '<div class="mp-ref">毕业判定（miao 总评 175/210/245/280）：<b>' + TIER_NAMES[r.verdictTier] + '</b>　·　双暴分 ' + fmt(r.dualScore, 1) + ' / 有效词条 ' + fmt(r.rolls.total, 1) + '（参考）</div>';
   var advice = '<div class="mp-adv"><div class="adv-title">发展方向</div><ol class="adv-mini">' + adviceHtml(enkaState(d), r) + '</ol></div>';
-  return '<div class="miao-below">' + vline + ref + grad + advice + '</div>';
+  var buff = buffNote ? '<div class="mp-buff">' + buffNote + '</div>' : '';
+  return '<div class="miao-below">' + vline + ref + buff + grad + advice + '</div>';
 }
 
 // 一键把当前角色面板导出为长图 PNG（html2canvas，内嵌官方背景图，无 CORS 问题）
@@ -15505,6 +15514,18 @@ function renderAuto(){
   pickWrap.style.display = '';
   $('charPickCount').textContent = '展柜共 ' + ENKA.results.length + ' 人，下拉切换单独查看（按 miao 总评排序）';
   var x = ENKA.results[ENKA.pick];
+  var bp = (x.d && AUTO_BUFFS[x.d.id]) || null;
+  var buffOn = !!(bp && AUTO_BUFF);
+  var rShow = x.r, buffNote = '';
+  if (buffOn){
+    var ex2 = {}; Object.keys(x.s.extra || {}).forEach(function(k){ ex2[k] = x.s.extra[k]; });
+    Object.keys(bp.extra).forEach(function(k){ ex2[k] = (+ex2[k] || 0) + bp.extra[k]; });
+    var s2 = {}; Object.keys(x.s).forEach(function(k){ s2[k] = x.s[k]; });
+    s2.extra = ex2;
+    rShow = evaluateAll(s2);
+    buffNote = '进战预览已开启（' + bp.short + '：' + bp.label + '）：站街爆伤 ' + fmt(x.r.panel.cdmg, 1) + '% → 触发后 ' + fmt(rShow.panel.cdmg, 1) + '%。'
+      + ' 该增益为触发型 Buff，不在站街面板与 Enka 实测内，所以「面板核对」仍按站街值对照；关闭后恢复站街面板。';
+  }
   var summary = '<div class="asum">'
     + '<b>' + esc(pi.nickname || '') + '</b> · AR' + fmt(pi.level || 0) + ' · 世界等级 ' + (pi.worldLevel != null ? pi.worldLevel : '?')
     + ' · 展柜 ' + ENKA.results.length + ' 人 · '
@@ -15516,10 +15537,11 @@ function renderAuto(){
   }).join('');
   var toolbar = '<div class="miao-toolbar">'
     + '<label class="flow-lab">流派<select id="flowSel">' + flowOpts + '</select></label>'
+    + (bp ? '<button class="btn' + (buffOn ? ' buff-on' : ' ghost') + '" data-buff title="' + esc(bp.label) + '（触发型自增益，不计入站街面板）">' + (buffOn ? '站街面板 ⇄ 进战+' + fmt(bp.extra.cdmg, 0) + '%暴伤' : '进战面板 · ' + bp.short + ' +' + fmt(bp.extra.cdmg, 0) + '%暴伤') + '</button>' : '')
     + '<button class="btn" data-export>保存为图片</button>'
     + '<button class="btn" data-apply="' + x.i + '">载入手动微调</button>'
     + '</div>';
-  wrap.innerHTML = summary + '<div class="miao-wrap">' + toolbar + autoCard(x.d, x.r, x.v, x.i) + autoBelow(x.d, x.r, x.v) + '</div>';
+  wrap.innerHTML = summary + '<div class="miao-wrap">' + toolbar + autoCard(x.d, rShow, x.v, x.i) + autoBelow(x.d, rShow, x.v, buffNote) + '</div>';
   var fsel = $('flowSel');
   if (fsel) fsel.addEventListener('change', function(){ FLOW = this.value; renderAuto(); });
   wrap.querySelectorAll('[data-flow-next]').forEach(function(btn){
@@ -15534,6 +15556,9 @@ function renderAuto(){
   });
   wrap.querySelectorAll('[data-export]').forEach(function(btn){
     btn.addEventListener('click', function(){ exportCard(btn); });
+  });
+  wrap.querySelectorAll('[data-buff]').forEach(function(btn){
+    btn.addEventListener('click', function(){ AUTO_BUFF = !AUTO_BUFF; renderAuto(); });
   });
 }
 
