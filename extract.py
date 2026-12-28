@@ -33,6 +33,9 @@ for d in sorted(glob.glob(os.path.join(META, 'character', '*', 'data.json'))):
         'keys': attr.get('keys') or ['hpBase', 'atkBase', 'defBase', 'atkPct'],
         'details': attr.get('details') or {},
         'grow': j.get('growAttr') or {},
+        'talentCons': j.get('talentCons') or {},
+        'talentId': j.get('talentId') or {},
+        'talentData': j.get('talentData') or {},
     })
 print('chars', len(chars))
 
@@ -117,6 +120,8 @@ for wtype in ['sword', 'claymore', 'polearm', 'bow', 'catalyst']:
             'atk': a.get('atk') or {},
             'bonus': a.get('bonusData') or {},
             'static': static_map.get(w['name'], {}),
+            'affix': j.get('affixData') or {},
+            'tables': (j.get('skill') or {}).get('tables') or {},
         }
     # 有些 calc.js 的键带「」或空格，static_map 已按行匹配
 print('weapons', len(weapons), 'static', sum(1 for w in weapons.values() if w['static']))
@@ -132,6 +137,11 @@ for k, v in adata.items():
     for idx, x in (v.get('idxs') or {}).items():
         arti_map[str(x['id'] // 10)] = v['name']
         arti_set_index[str(x['id'] // 1000)] = v['name']
+
+# 部件名（每套 5 件的物品名，面板部件卡标题用）
+arti_pieces = {}
+for k, v in adata.items():
+    arti_pieces[v['name']] = {str(idx): x.get('name') or '' for idx, x in (v.get('idxs') or {}).items()}
 
 # abbr
 alias_txt = read(os.path.join(META, 'artifact', 'alias.js'))
@@ -215,12 +225,20 @@ for mm in re.finditer(r"(\w+):\s*([\d./* ]+?),?\s*\n", parse_obj_block(extra_txt
         attr_pct[mm.group(1)] = eval(expr, {'__builtins__': {}}, {})
     except Exception:
         pass
-attr_format = {}
-for mm in re.finditer(r"(\w+):\s*\{[^}]*format:\s*'(\w+)'", parse_obj_block(extra_txt, 'attrMap')):
-    attr_format[mm.group(1)] = mm.group(2)
 attr_map = {}
-for k, fmt_ in attr_format.items():
-    attr_map[k] = {'format': fmt_, 'value': basic_num * attr_pct.get(k, 0)}
+for mm in re.finditer(r"(\w+):\s*\{([^}]*)\}", parse_obj_block(extra_txt, 'attrMap')):
+    body3 = mm.group(2)
+    fmt_ = re.search(r"format:\s*'(\w+)'", body3)
+    title = re.search(r"title:\s*'([^']*)'", body3)
+    calc = re.search(r"calc:\s*'(\w+)'", body3)
+    if not fmt_:
+        continue
+    attr_map[mm.group(1)] = {
+        'format': fmt_.group(1),
+        'title': title.group(1) if title else mm.group(1),
+        'calc': calc.group(1) if calc else 'plus',
+        'value': basic_num * attr_pct.get(mm.group(1), 0),
+    }
 print('attrIdMap', len(attr_id_map), 'mainIdMap', len(main_id_map), 'attrMap', len(attr_map))
 
 # ---------------------------------------------------------------- 角色 calc.js 静态 buff
@@ -271,8 +289,17 @@ for el in ['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo']:
         'details': a.get('details') or {},
         'baseAttr': j.get('baseAttr') or {},
         'grow': j.get('growAttr') or {},
+        'talentData': j.get('talentData') or {},
+        'talentId': j.get('talentId') or {},
     }
 print('travelerElems', list(traveler_elems.keys()))
+
+# ---------------------------------------------------------------- 武器描述（descFix 简化文案）
+desc_txt = read(os.path.join(META, 'weapon', 'desc.js'))
+desc_fix = {}
+for mm in re.finditer(r"^\s*([^\s:]+):\s*'((?:[^'\\]|\\.)*)'\s*,?\s*$", desc_txt, re.M):
+    desc_fix[mm.group(1)] = mm.group(2).replace("\\'", "'")
+print('descFix', len(desc_fix))
 
 # ---------------------------------------------------------------- output
 # 角色 + 权重/rules 的键是否一致
@@ -293,6 +320,8 @@ out = {
     'sets': sets,
     'artiMap': arti_map,
     'artiSetIndex': arti_set_index,
+    'artiPieces': arti_pieces,
+    'descFix': desc_fix,
     'charBuffs': CHAR_BUFFS,
     'attrIdMap': attr_id_map,
     'mainIdMap': main_id_map,

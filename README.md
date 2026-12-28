@@ -10,8 +10,9 @@
 - **面板零误差**：副词条按强化 roll ID 精确还原（与 miao-plugin 同一张精确值表），主词条取 Enka 服务器精确值，等级 / 突破用 Enka 显式 promote，补齐角色静态被动与全部 2 件套效果；每个角色的面板与 fightPropMap 逐项核对并在卡片上给出 ✓/✗。
 - **miao 同口径评分**：逐行移植 miao-plugin 的 `ArtisMark.js` / `ArtisMarkCfg.js`（含同分排序 tie-break），单件 0–70、五件满分 350；随角色白值、武器精炼、套装条件（绝缘 4、西风系列、绿剑 / 护摩 / 薙刀 / 猎人之径等）与 78 份角色自定义规则动态变化。
 - **毕业判定**：统一按 miao 总评 —— 175 及格 / 210 小毕业 / 245 大毕业 / 280 极限；双暴分与有效词条仅作参考指标，诊断区点名拖累部位与距下一档差距。
-- **miao 深色面板 UI**：角色名 / UID / 等级 / 命座头部、双列站街面板（含绿色加成值）、总分 + 评级 + 毕业判定条、武器行、五件部件卡（单件分 / 评级 / 强化等级 / 主词条 / 副词条含 roll 次数）。
-- **角色官方图背景**：面板卡整张背景铺该角色官方全身立绘（**全不透明**、铺满整卡、底部渐隐过渡到渐变；内容区用半透明黑底 + 文字阴影保证可读，与 miao 原版面板同款处理），129 名角色全覆盖（旅行者 / 奇偶自动兜底）；图片压缩后内嵌单文件，离线可用、导出无跨域问题；「保存为图片」导出的长图**包含背景图**。
+- **miao 原版面板 1:1 复刻**：按 miao-plugin `profile-detail` 模板与 CSS 逐块复刻——splash 头部立绘（原版同几何裁切，左全身+右特写）、角色名/UID/等级/命座徽标、天赋图标（命座加成金标/满级皇冠）、属性行（权重+白值+绿值）、命座六图标、总分+评级+评分规则+词条 eff 九宫格、武器卡（精炼徽标/等级/白值/技能描述）、五件部件卡（部件名/单件分/评级/强化等级/主副词条含 eff 与 roll 箭头）、伤害计算表、页脚署名；原版 Number/NZBZ/HYWH 字体子集内嵌。
+- **伤害计算内容一致**：伤害表不是视觉模仿——逐行移植 miao 原版 dmg 引擎（`DmgCalc/DmgAttr/DmgBuffs/DmgMastery/DmgCalcMeta` + 武器/套装/133 份角色 `calc.js`），目标 103 级与原版 profile 默认一致；oracle 脚本直接运行原版核心文件（真实 lodash + 原版 Meta/Format/Weapon/ArtifactSet）同输入逐行比对**零误差**。
+- **角色官方图**：头部 splash 与元素背景/天赋框/命座图标等全部取自 miao-plugin 自带官方资源，压缩内嵌单文件（129 角色全覆盖，旅行者按元素兜底），离线可用、导出无跨域问题。
 - **一键面板长图导出**：「保存为图片」用内嵌 html2canvas 把整张面板（含背景图、自动隐藏操作按钮）导出为单张 PNG 长图，文件名含角色名与总分，分享只需一张图。
 - **展柜多角色单独查看**：下拉按 miao 总评排序（选项带分数与毕业档），一次只看一个角色。
 - **Enka 精确载入**：点「载入手动微调」把游戏真实数据载入手动诊断台，结果与自动分析完全一致；修改任意输入后转为手动估算口径。
@@ -67,11 +68,18 @@ python extract.py
 pip install pillow
 python build_char_imgs.py
 
-# 4. 拼装单文件 HTML（缺省输出到当前目录，第一个参数可指定输出目录；自动内嵌 char_imgs.json 与 html2canvas.min.js）
+# 4.（可选）打包 miao 伤害引擎 engine.js（lodash/Format/Meta shim + 原版 dmg 模型 + 武器/套装/角色 calc.js）
+python build_engine.py
+
+# 5.（可选）生成 1:1 面板图像/字体资产 assets.json（需 Pillow + fonttools/brotli；splash/图标/雪碧图/字体子集）
+pip install fonttools brotli
+python build_assets.py
+
+# 6. 拼装单文件 HTML（缺省输出到当前目录，第一个参数可指定输出目录；自动内嵌 engine.js / assets.json / char_imgs.json / html2canvas.min.js）
 python build.py
 ```
 
-`char_imgs.json`（129 角色压缩立绘）与 `html2canvas.min.js`（导出组件）已随仓库提供，克隆后无需执行第 3 步即可直接构建 / 运行。
+`char_imgs.json`（129 角色压缩立绘）、`engine.js`（伤害引擎）与 `html2canvas.min.js`（导出组件）已随仓库提供；`assets.json`（1:1 面板图像/字体，约 38MB）体积较大**不入库**，需要时执行第 5 步约 2 分钟再生。成品 `圣遗物诊断台.html` 已内嵌全部资产，克隆后无需执行第 3–5 步即可直接运行。
 
 ## 验证脚本（Node.js ≥ 22.15）
 
@@ -86,6 +94,15 @@ node verify/enka_check.mjs <9位UID>
 
 # 独立复刻面板算法的交叉核对
 node verify/panel_check.mjs <9位UID>
+
+# 伤害表端到端：移植引擎对真实 Enka 数据输出伤害表（可与 miao 面板参考值核对）
+node verify/dmg_check.mjs <9位UID|enka.json>
+
+# 真 oracle：直接运行原版 dmg 核心（真实 lodash + 原版 Meta/Format/Weapon/ArtifactSet），与移植引擎逐行比对
+MIAO_REPO=<miao仓库> node verify/dmg_oracle.mjs <9位UID|enka.json>
+
+# 无头截图 + 导出长图管线验证（需本机 Edge/Chrome 与本地服务；verify 下 npm i puppeteer-core）
+node verify/shot.mjs [uid] [页面URL]
 ```
 
 `enka_check` / `panel_check` 也接受本地 Enka JSON 文件路径代替 UID（离线复现）。
@@ -102,6 +119,10 @@ build.py              模板 + 数据 + 图片资产 + html2canvas -> 单文件 
 extract.py            从 miao-plugin 抽取静态数据
 build_char_imgs.py    从 miao-plugin 官方图生成压缩立绘资产（需 Pillow，一次性）
 char_imgs.json        129 角色压缩官方立绘 base64（生成物）
+build_engine.py       打包 miao 原版伤害引擎 -> engine.js（一次性）
+engine.js             伤害引擎（原版 dmg 模型逐行 + shim + 133 份角色/武器/套装 calc.js，生成物）
+build_assets.py       生成 1:1 面板图像/字体资产（需 Pillow + fonttools，一次性）
+assets.json           splash/命座/天赋/武器/部件图标 + UI 雪碧图 + 字体子集 base64（生成物，不入库，build_assets.py 再生）
 html2canvas.min.js    面板导出长图组件（MIT，html2canvas 1.4.1）
 data.json             角色/武器/套装/精确值表/权重等静态数据（生成物）
 rules.js              78 份角色评分规则（生成物，源自 miao-plugin artis.js）

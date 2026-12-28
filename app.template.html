@@ -113,58 +113,158 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,1
 .asum .bad{color:var(--bad);font-weight:800}
 .asum-note{font-size:12px;color:var(--ink3);width:100%}
 .acard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
-/* ---- miao-plugin 面板风格（深色） ---- */
-.mp{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid #1e3a5f;background:linear-gradient(160deg,#0a1626 0%,#0e2236 45%,#123049 100%);color:#e6f1ff;box-shadow:0 8px 30px rgba(4,16,30,.45)}
-.mp-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center 6%;background-repeat:no-repeat;opacity:1;pointer-events:none}
-.mp-shade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,22,38,.05) 0%,rgba(10,22,38,.16) 50%,rgba(10,22,38,.30) 100%)}
-.mp>*:not(.mp-bg):not(.mp-shade){position:relative;z-index:1}
+/* ---- miao-plugin 原版面板 1:1 复刻（profile-detail.css / common.css 同口径，600px 宽） ---- */
+@font-face{font-family:'Number';src:url('__FONT_NUMBER__') format('woff')}
+@font-face{font-family:'NZBZ';src:url('__FONT_NZBZ__') format('woff2')}
+@font-face{font-family:'YS';src:url('__FONT_HYWH__') format('woff2')}
+.miao-wrap{margin-top:14px;overflow-x:auto}
+.miao-toolbar{display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px}
 .mp-save{background:rgba(6,20,16,.72);border:1px solid #86efac;color:#bbf7d0}
 .mp-save:disabled{opacity:.6;cursor:default}
-.mp-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px;background:radial-gradient(120% 90% at 85% 0%,rgba(56,189,248,.22),transparent 60%),linear-gradient(90deg,rgba(11,28,48,.3),rgba(18,58,92,.25))}
-.mp-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.mp-name{font-size:24px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 0 3px #000,2px 2px 4px rgba(0,0,0,.7),0 0 14px rgba(125,211,252,.6)}
-.mp-uid{margin-top:4px;font-size:12.5px;color:#9fc3e8}
 .mp-apply{background:rgba(8,24,44,.72);border:1px solid #38bdf8;color:#bae6fd}
-.mp-panel{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;margin:0 18px;padding:12px 14px;border-radius:12px;background:rgba(6,16,30,.5)}
-.mp-row{display:flex;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(125,211,252,.15)}
-.mp-k{flex:0 0 74px;font-size:13px;color:#9fc3e8;text-shadow:0 0 3px #000,1px 1px 3px rgba(0,0,0,.8)}
-.mp-v{flex:1;text-align:right;font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #000,1px 1px 3px rgba(0,0,0,.8)}
-.mp-g{flex:0 0 70px;text-align:right;font-size:12px;color:#86efac;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #000,1px 1px 3px rgba(0,0,0,.8)}
-.mp-scorebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:6px 18px;padding:12px 16px;border-radius:12px;background:rgba(8,20,36,.72);border:1px solid #1e3a5f}
-.mp-total span,.mp-grade span,.mp-grad span{display:block;font-size:11.5px;color:#9fc3e8}
-.mp-total b{font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
-.mp-grade b{font-size:30px;font-weight:900;color:#7dd3fc}
-.mp-grade b.mp-g-g-top{color:#fbbf24}
-.mp-grade b.mp-g-g-hi{color:#a78bfa}
-.mp-grad b{font-size:20px;font-weight:800;color:#86efac}
-.mp-rule{width:100%;font-size:12px;color:#9fc3e8}
-.mp-weapon{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:10px 18px;padding:9px 14px;border-radius:10px;background:rgba(10,26,44,.66);border:1px solid rgba(56,189,248,.35);font-size:13px}
-.mp-weapon b{color:#fff;font-size:14px}
-.mp-wref{color:#9fc3e8;font-size:12px}
-.mp-wstat{color:#86efac;font-size:12.5px}
-.mp-pieces{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 18px 12px}
-.mp-piece{border:1px solid #1e3a5f;border-radius:12px;padding:10px 12px;background:rgba(8,20,36,.62)}
-.mp-phead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.mp-pname{flex:1;font-size:12.5px;font-weight:700;color:#bae6fd}
-.mp-pscore{font-size:13px;font-weight:800;color:#fbbf24}
-.mp-plv{font-size:11px;color:#86efac}
-.mp-pmain{margin:6px 0 4px;font-size:13.5px;font-weight:800;color:#fff}
-.mp-psubs{display:flex;flex-direction:column;gap:2px}
-.mp-sub{display:flex;align-items:baseline;gap:7px;font-size:12.5px;color:#cfe3f7}
-.mp-sub i{flex:0 0 26px;font-style:normal;font-size:11px;color:#7dd3fc;font-variant-numeric:tabular-nums}
-.mp-sub span{flex:1}
-.mp-sub b{color:#fff;font-variant-numeric:tabular-nums}
-.mp-sub.waste{opacity:.5}
-.mp-sub.waste b{text-decoration:line-through}
-.mp-verify{margin:4px 18px;padding:8px 12px;border-radius:10px;font-size:12.5px}
-.mp-verify.ok{background:rgba(134,239,172,.12);color:#86efac;border:1px solid rgba(134,239,172,.35)}
-.mp-verify.bad{background:rgba(248,113,113,.12);color:#fca5a5;border:1px solid rgba(248,113,113,.4)}
-.mp-ref{margin:6px 18px;font-size:11.5px;color:#7ea6cc}
-.mp-adv{padding:6px 18px 16px}
-.mp-adv .adv-title{color:#bae6fd}
-.mp-adv .adv-mini{color:#cfe3f7}
-.mp-adv .adv-mini b{color:#fff}
-@media (max-width:760px){.mp-panel,.mp-pieces{grid-template-columns:1fr}}
+.miao{width:600px;margin:0 auto;padding:20px 15px 10px;background-color:#0c1520;background-size:contain;color:#fff;font-size:18px;font-family:Number,YS,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;box-shadow:0 8px 30px rgba(4,16,30,.45)}
+.miao *{margin:0;padding:0;box-sizing:border-box}
+.miao ul,.miao li{list-style:none}
+.miao .profile-cont{padding:0 10px;margin-right:5px}
+.miao .basic{position:relative;margin:0 -15px 15px -10px}
+.miao .basic:after{content:"";display:block;position:absolute;left:8px;top:115px;bottom:0;right:8px;box-shadow:0 0 2px 0 #fff;border-radius:5px;z-index:1}
+.miao .main-pic{width:1400px;height:500px;background-size:contain;background-repeat:no-repeat;background-position:center;margin-left:-545px;position:relative;z-index:2}
+.miao .detail{position:absolute;right:20px;top:20px;color:#fff;z-index:3}
+.miao .char-name{font-size:50px;font-family:Number,NZBZ,YS,"PingFang SC",sans-serif;text-shadow:0 0 3px #000,2px 2px 4px rgba(0,0,0,.7);text-align:right;line-height:1.15}
+.miao .char-lv{margin-bottom:20px;text-shadow:0 0 3px #000,2px 2px 4px rgba(0,0,0,.7);text-align:right;font-size:16px}
+.miao .char-lv .cons{margin-left:5px;vertical-align:bottom;display:inline-block;padding:0 5px;border-radius:4px;font-size:14px}
+.miao .cons-0{background:#666;color:#fff}.miao .cons-1{background:#5cbac2;color:#fff}.miao .cons-2{background:#339d61;color:#fff}.miao .cons-3{background:#3e95b9;color:#fff}.miao .cons-4{background:#3955b7;color:#fff}.miao .cons-5{background:#531ba9cf;color:#fff}.miao .cons-6{background:#ff5722;color:#fff}
+.miao .char-talents{display:flex;width:300px;margin:0 0 10px 0}
+.miao .char-talents .talent-item{flex:1}
+.miao .talent-icon{width:100px;height:100px;padding:5px;display:table;border-radius:50%;position:relative;background-size:contain;background-repeat:no-repeat;background-position:center center;z-index:90}
+.miao .talent-icon .talent-icon-img{width:46%;height:46%;position:absolute;top:50%;left:50%;margin:-22% 0 0 -23%;background-size:contain;background-repeat:no-repeat;background-position:center}
+.miao .talent-icon strong{background:#fff;width:34px;height:26px;line-height:26px;font-size:17px;text-align:center;border-radius:5px;position:absolute;bottom:2px;left:50%;margin-left:-15px;color:#000;box-shadow:0 0 5px 0 #000;font-weight:normal}
+.miao .talent-icon.talent-plus strong{background:#2e353e;color:#ffdfa0;font-weight:bold;box-shadow:0 0 1px 0 #d3bc8e,1px 1px 2px 0 rgba(0,0,0,.5)}
+.miao .talent-icon.talent-crown:after{content:"";display:block;width:28px;height:28px;background:url('__UI_CROWN__') no-repeat;background-size:contain;position:absolute;left:52%;top:0;margin-left:-14px}
+.miao .char-attr{backdrop-filter:blur(2px);background:rgba(0,0,0,.2);border-radius:8px;overflow:hidden}
+.miao .char-attr li{width:300px;font-size:17px;height:32px;line-height:32px;text-shadow:0 0 1px rgba(0,0,0,.5);display:flex;padding-left:3px}
+.miao .char-attr li:nth-child(even){background:rgba(0,0,0,.4)}
+.miao .char-attr li:nth-child(odd){background:rgba(50,50,50,.4)}
+.miao .char-attr li .weight{width:36px}
+.miao .char-attr li .weight span{display:block;width:30px;border-radius:5px;font-size:12px;height:18px;line-height:18px;background:rgba(0,0,0,.5);text-align:center;margin:7px auto 0}
+.miao .char-attr li .weight span.gold{color:#ffe699}
+.miao .char-attr li .icon{width:26px;padding:2px 5px}
+.miao .char-attr li .icon i{display:inline-block;height:16px;width:16px;background-image:url('__UI_ICON__');background-size:auto 16px}
+.miao .i-hp{background-position:-16px 0}.miao .i-atk{background-position:-32px 0}.miao .i-def{background-position:-48px 0}.miao .i-mastery{background-position:-64px 0}.miao .i-cpct{background-position:-80px 0}.miao .i-cdmg{background-position:-96px 0}.miao .i-recharge{background-position:-112px 0}.miao .i-dmg{background-position:-128px 0}
+.miao .char-attr li .title{width:75px;text-shadow:0 0 1px rgba(0,0,0,.8),1px 1px 3px rgba(0,0,0,.5)}
+.miao .char-attr li .value{width:100px;text-align:right;font-weight:normal;padding-right:10px;text-shadow:0 0 1px rgba(0,0,0,.8),1px 1px 3px rgba(0,0,0,.5)}
+.miao .char-attr li .value2{font-weight:normal;width:70px;text-align:right;font-size:12px;padding:4px 10px 0 0;background:rgba(0,0,0,.2)}
+.miao .char-attr li .value2 span{display:block;height:13px;line-height:13px;transform-origin:right center}
+.miao .char-attr li .value2 .base{color:#eee}
+.miao .char-attr li .value2 .base.zero{color:#aaaa}
+.miao .char-attr li .value2 .plus{color:#90e800}
+.miao .char-cons{display:flex;width:250px;position:absolute;bottom:5px;left:20px}
+.miao .char-cons .cons-row{display:flex;width:250px}
+.miao .char-cons .cons-item{flex:1}
+.miao .char-cons .talent-icon{width:50px;height:50px;margin:0 -5px}
+.miao .char-cons .talent-icon.off{filter:grayscale(100%);opacity:.4}
+.miao .data-info{position:absolute;bottom:-10px;right:15px;font-size:12px;color:rgba(255,255,255,.85);text-align:right;text-shadow:1px 1px 1px #000;z-index:2;line-height:20px;padding-right:5px}
+.miao .data-info .time{margin-left:5px}
+.miao .cont{border-radius:10px;background:url('__UI_CARDBG__') top left repeat-x;background-size:auto 100%;margin:5px 0;position:relative;box-shadow:0 0 1px 0 #ccc,2px 2px 4px 0 rgba(50,50,50,.8);overflow:hidden;color:#fff;font-size:16px}
+.miao .arti-mark-cont{display:flex}
+.miao .arti-stat{width:185px;background:rgba(0,0,0,.4);box-shadow:0 0 1px 0 #ccc,2px 2px 4px 0 rgba(50,50,50,.8)}
+.miao .arti-stat span{font-size:12px;line-height:20px;color:#bbb}
+.miao .arti-stat-ret{height:78px;padding:12px 10px 2px;width:100%;display:table}
+.miao .arti-stat-ret>div{display:table-cell;text-align:center;color:#fff}
+.miao .arti-stat-ret strong{display:block;height:35px;font-size:30px;line-height:32px;font-weight:normal}
+.miao .arti-class-title{height:25px;line-height:25px;font-size:12px;text-align:center;color:rgba(255,255,255,.9);text-shadow:0 0 2px #000;background:rgba(0,0,0,.5)}
+.miao .arti-info{width:390px}
+.miao .arti-info .arti-all-attr{height:78px}
+.miao .arti-info .arti-all-attr .arti-attr{position:relative;right:0;top:0;display:flex;flex-wrap:wrap;flex-direction:column;height:90px;width:100%}
+.miao .arti-info .arti-all-attr .arti-attr li{width:33.33%;display:flex}
+.miao .arti-info .arti-all-attr .arti-attr li i.eff{width:28px!important;top:6px!important;left:5px!important}
+.miao .arti-info .arti-all-attr .arti-attr li span.title{padding-left:36px;width:60%}
+.miao .arti-info .arti-all-attr .arti-attr li span.val{padding-right:5px;font-size:13px;width:40%}
+.miao .arti-info .arti-notice{height:25px;line-height:25px;background:rgba(0,0,0,.7);font-size:10px;padding-left:10px;text-align:center;margin-left:1px}
+.miao .artis{display:flex;width:600px;flex-wrap:wrap;margin:10px -5px 5px}
+.miao .artis .item{width:185px;border-radius:10px;background:url('__UI_CARDBG__') top left repeat-x;background-size:auto 100%;margin:5px;position:relative;box-shadow:0 0 1px 0 #ccc,2px 2px 4px 0 rgba(50,50,50,.8);overflow:hidden}
+.miao .artis .weapon{height:190px;overflow:visible}
+.miao .artis .weapon .img{width:100px;height:100px;top:-10px;right:-10px;position:absolute;z-index:2;background-position:center;background-size:contain;background-repeat:no-repeat}
+.miao .artis .weapon .head{position:relative;height:90px;padding:15px 0 10px 15px;z-index:3;border-radius:10px 10px 0 0;background:linear-gradient(to right,rgba(0,0,0,.7),rgba(0,0,0,.7),rgba(25,25,25,.5),rgba(25,25,25,0),rgba(25,25,25,0))}
+.miao .artis .weapon .head strong{font-size:15px;margin-bottom:3px;display:block}
+.miao .artis .weapon .head>span{display:block}
+.miao .artis .weapon span.info{font-size:14px;margin-bottom:8px}
+.miao .artis .weapon .affix{color:#000;padding:0 7px;border-radius:4px;font-size:14px;width:40px;margin-right:5px}
+.miao .affix-1{box-shadow:0 0 4px 0 #a3a3a3 inset;background:#ebebebaa}
+.miao .affix-2{box-shadow:0 0 4px 0 #51b72fbd inset;background:#ddffdeaa}
+.miao .affix-3{box-shadow:0 0 4px 0 #396cdecf inset;background:#ddebffaa}
+.miao .affix-4{box-shadow:0 0 4px 0 #c539debf inset;background:#ffddf0aa}
+.miao .affix-5{box-shadow:0 0 4px 0 #deaf39 inset;background:#fff6dd}
+.miao .artis .weapon .weapon-attr{font-size:14px;text-shadow:0 0 1px #000,1px 1px 2px rgba(0,0,0,.7);display:flex;position:absolute;bottom:0;left:0;right:0;height:26px;width:100%;background:rgba(0,0,0,.3);line-height:26px;text-align:center;padding:0 5px 0 10px}
+.miao .artis .weapon .weapon-attr div{width:50%}
+.miao .artis .weapon .weapon-attr div span{color:#ffe699;font-weight:bold}
+.miao .artis .weapon .weapon-desc-cont{height:100px;border-radius:0 0 10px 10px;background:rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis}
+.miao .artis .weapon .weapon-desc{height:100px;padding:6px 5px 7px 10px;color:#bbb;display:table-cell;vertical-align:middle}
+.miao .weapon-desc{font-size:12px;font-weight:normal;color:#fff;word-break:break-all}
+.miao .weapon-desc nobr{color:#ffe699;display:inline-block;border-radius:4px;font-size:12px;height:16px;line-height:16px;background:rgba(0,0,0,.5);text-align:center;padding:0 3px;margin:0 2px}
+.miao .artis .item.arti{overflow:visible}
+.miao .artis .item.arti .head{position:relative;border-radius:10px 10px 0 0;text-shadow:0 0 1px #000,1px 1px 2px rgba(0,0,0,.7);padding:15px 10px 5px 15px;background:linear-gradient(to right,rgba(0,0,0,.7),rgba(0,0,0,.7),rgba(25,25,25,.3),rgba(25,25,25,0),rgba(25,25,25,0))}
+.miao .artis .head{color:#fff;padding:12px 0 8px 68px}
+.miao .artis .head strong{font-size:15px;display:block;white-space:nowrap;overflow:hidden}
+.miao .artis .head span{font-size:14px}
+.miao .artis .item.arti .arti-icon{left:auto;right:0;top:-12px;width:90px;height:90px;position:absolute}
+.miao .artis .item.arti .arti-icon .img{width:100%;height:100%;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;-webkit-mask:linear-gradient(45deg,#0000 0,#0005 30%,#000 50%)}
+.miao .artis .item.arti .arti-icon span{top:50px;right:8px;position:absolute;background:rgba(0,0,0,.8);border-radius:5px;height:18px;line-height:18px;padding:0 3px;color:#fff;font-size:12px;display:block}
+.miao .mark-ACE,.miao .mark-MAX{color:#e85656;font-weight:bold}
+.miao .mark-SSS,.miao .mark-SS{color:#ffe699;font-weight:bold}
+.miao .mark-S,.miao .mark-A{color:#d699ff;font-weight:bold}
+.miao .artis ul.detail{backdrop-filter:blur(2px);border-radius:0 0 10px 10px;overflow:hidden;width:100%;position:initial;display:table}
+.miao .artis ul.detail li,.miao .arti-info ul.detail li{padding:0 3px;font-size:14px;position:relative;width:100%;display:table-row;line-height:26px;height:26px;white-space:nowrap}
+.miao .artis ul.detail li span,.miao .arti-info ul.detail li span{position:initial;display:table-cell;color:#fff}
+.miao .artis ul.detail li span.title,.miao .arti-info ul.detail li span.title{text-align:left;padding-left:30px;font-size:14px}
+.miao .artis ul.detail li span.title i.eff,.miao .arti-info ul.detail li span.title i.eff{position:absolute;display:block;left:3px;top:4px;font-size:12px;font-style:normal;background:rgba(0,0,0,.5);border-radius:5px;height:18px;line-height:18px;width:23px;text-align:center}
+.miao .artis ul.detail li span.title i.up-num,.miao .arti-info ul.detail li span.title i.up-num{position:absolute;display:block;left:91px;top:9px;height:8px;width:50px;background-image:url('__UI_UP1__');background-position:0 0;background-repeat:no-repeat;background-size:auto 500%}
+.miao .artis ul.detail li span.title i.up-num.up-5,.miao .arti-info ul.detail li span.title i.up-num.up-5{background-position:0 -8px}
+.miao .artis ul.detail li span.title i.up-num.up-4,.miao .arti-info ul.detail li span.title i.up-num.up-4{background-position:0 -16px}
+.miao .artis ul.detail li span.title i.up-num.up-3,.miao .arti-info ul.detail li span.title i.up-num.up-3{background-position:0 -24px}
+.miao .artis ul.detail li span.title i.up-num.up-2,.miao .arti-info ul.detail li span.title i.up-num.up-2{background-position:0 -32px}
+.miao .artis ul.detail li span.title i.up-num.up-1,.miao .arti-info ul.detail li span.title i.up-num.up-1{background:none!important}
+.miao .artis ul.detail li span.val,.miao .arti-info ul.detail li span.val{text-align:right;padding-right:10px;font-size:14px}
+.miao .artis ul.detail li.great span.title,.miao .arti-info ul.detail li.great span.title{color:#ffe699}
+.miao .artis ul.detail li.great span.title i.up-num,.miao .arti-info ul.detail li.great span.title i.up-num{background-image:url('__UI_UP2__');background-size:auto 500%}
+.miao .artis ul.detail li.nouse span,.miao .arti-info ul.detail li.nouse span{color:#888}
+.miao .artis ul.detail li.nouse span i.up-num,.miao .arti-info ul.detail li.nouse span i.up-num{background-image:url('__UI_UP0__');background-size:auto 500%}
+.miao .artis ul.detail li.arti-main,.miao .arti-info ul.detail li.arti-main{font-size:16px;padding:3px 3px;font-weight:bold;background:rgba(25,25,25,.5)}
+.miao .artis ul.detail li.arti-main .title{padding-left:15px}
+.miao .detail.attr li:nth-child(even){background:rgba(0,0,0,.4)}
+.miao .detail.attr li:nth-child(odd){background:rgba(50,50,50,.4)}
+.miao .dmg-cont{display:table;margin:10px 0;width:100%}
+.miao .cont-title{background:rgba(0,0,0,.4);color:#d3bc8e;padding:10px 20px;text-align:left}
+.miao .cont-title span{font-size:12px;color:#aaa;margin-left:10px;font-weight:normal}
+.miao .cont-footer{padding:10px 15px;font-size:12px;background:rgba(0,0,0,.5);font-weight:normal}
+.miao .cont-table{display:table;width:100%}
+.miao .dmg-cont .tr{display:table-row}
+.miao .dmg-cont .tr:nth-child(even){background:rgba(0,0,0,.4)}
+.miao .dmg-cont .tr:nth-child(odd){background:rgba(50,50,50,.4)}
+.miao .dmg-cont .tr>div{display:table-cell;box-shadow:0 0 1px 0 #fff;vertical-align:middle}
+.miao .dmg-cont .tr.thead{text-align:center}
+.miao .dmg-cont .tr.thead>div{color:#d3bc8e;background:rgba(0,0,0,.4);height:40px;font-size:15px}
+.miao .dmg-cont .tr .title{color:#d3bc8e;padding-right:15px;padding-left:5px;text-align:right;background:rgba(0,0,0,.4);min-width:100px;font-size:15px;white-space:nowrap}
+.miao .dmg-idx{display:none!important}
+.miao .dmg-cont .tr>div.value-full{display:table;width:200%}
+.miao .dmg-cont .tr>div.value-none{box-shadow:none}
+.miao .dmg-title{width:40%}
+.miao .dmg-list .tr .title.dmg-title{white-space:normal;overflow-wrap:break-word;line-height:20px;text-align:left;padding-left:10px}
+.miao .dmg .value{text-align:center;color:#fff;display:block;height:40px;font-size:18px;line-height:40px;width:30%;white-space:nowrap;min-width:150px}
+.miao .dmg-desc{color:#aaa}
+.miao .dmg-desc strong{color:#d3bc8e;display:inline;padding:0 3px;font-weight:normal}
+.miao .dmg-created-by{padding-left:5px;float:right}
+.miao .copyright{font-size:14px;text-align:center;color:#fff;position:relative;padding-left:10px;text-shadow:1px 1px 1px #000;margin:10px 0}
+.miao .copyright .version{color:#d3bc8e;display:inline-block;padding:0 3px}
+.miao-below{max-width:600px;margin:10px auto 0}
+.mp-verify{margin:4px 0;padding:8px 12px;border-radius:10px;font-size:12.5px}
+.mp-verify.ok{background:rgba(134,239,172,.12);color:#1c7a55;border:1px solid rgba(134,239,172,.35)}
+.mp-verify.bad{background:rgba(248,113,113,.12);color:#b23a30;border:1px solid rgba(248,113,113,.4)}
+.mp-ref{margin:6px 0;font-size:11.5px;color:var(--ink3)}
+.mp-adv{padding:6px 0 16px}
+.mp-adv .adv-title{color:var(--teal-d)}
+.mp-adv .adv-mini{color:var(--ink2)}
+.mp-adv .adv-mini b{color:var(--ink)}
 .acard .qhead{margin-bottom:4px}
 .btn.mini{height:26px;padding:0 10px;font-size:12px;border-radius:7px;margin-left:auto}
 .vline{margin:8px 0 2px;font-size:12.5px;font-weight:700;border-radius:8px;padding:6px 10px}
@@ -518,6 +618,8 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
 
 <script>/*__DATA_JS__*/</script>
 <script>/*__RULES_JS__*/</script>
+<!--__ENGINE_JS__-->
+<!--__ASSETS_JS__-->
 <!--__H2C_JS__-->
 <script>
 (function(){
@@ -581,6 +683,7 @@ var EXTRA_FIELDS = [
 var CHARS = DATA.chars;
 var CHARS_BY_ID = {}, CHARS_BY_NAME = {};
 CHARS.forEach(function(c){ CHARS_BY_ID[c.id] = c; CHARS_BY_NAME[c.name] = c; });
+DATA.charsByName = CHARS_BY_NAME;
 
 var TRAVELER = (function(){
   var base = CHARS_BY_NAME['空'] || {baseAttr:{hp:11627.14, atk:266.59, def:729.73}, grow:{key:'atkPct', value:24}};
@@ -923,6 +1026,14 @@ function computePanel(s){
   var atkPct = 0, hpPct = 0, defPct = 0, atkPlus = 0, hpPlus = 0, defPlus = 0;
   var cpct = 5, cdmg = 50, recharge = 100, mastery = 0, dmg = 0, phy = 0, heal = 0;
   var ELEM_KEYS = ['pyro','hydro','cryo','electro','anemo','geo','dendro'];
+  /* miao AttrData._base 同口径：面板右侧「白值 / 绿值」拆分用 */
+  var base = {hp:0, atk:0, def:0, mastery:0, recharge:100, cpct:5, cdmg:50, dmg:0, phy:0, heal:0};
+  function addBase(key, val, isBase){
+    if (!val) return;
+    if (['hp','atk','def','mastery','recharge','cpct','cdmg','dmg','phy','heal'].indexOf(key) >= 0){ if (isBase) base[key] += val; return; }
+    var m = /^(hp|atk|def)(Base|Plus|Pct)$/.exec(key);
+    if (m && (m[2] === 'Base' || isBase)) base[m[1]] += val;
+  }
 
   function add(key, val){
     if (!val) return;
@@ -954,11 +1065,13 @@ function computePanel(s){
       case 'defBase': defBase += val; break;
     }
   }
+  addBase('hpBase', cb.hpBase, true); addBase('atkBase', cb.atkBase, true); addBase('defBase', cb.defBase, true);
   // 突破属性（miao：flat hp/atk/def 按 plus，其余按 key 本身）
   if (cb.ascKey === 'hp' || cb.ascKey === 'atk' || cb.ascKey === 'def') add(cb.ascKey + 'Plus', cb.asc);
   else add(cb.ascKey, cb.asc);
+  addBase(cb.ascKey, cb.asc, !/(hp|atk|def)/.test(cb.ascKey));
   var cbuff = CHAR_BUFFS[c.id] || (isTravelerChar(c) ? CHAR_BUFFS['10000005'] : null);
-  if (cbuff) Object.keys(cbuff).forEach(function(k){ add(k, cbuff[k]); });
+  if (cbuff) Object.keys(cbuff).forEach(function(k){ add(k, cbuff[k]); addBase(k, cbuff[k], !/Pct$/.test(k)); });
   // 角色 calc.js 静态 buff（行秋被动水伤 +20、心海被动暴击 -100 / 治疗 +25 等）
   var cstatic = (DATA.charCalcStatic || {})[c.name] || [];
   cstatic.forEach(function(data){ Object.keys(data).forEach(function(k){ add(k, data[k]); }); });
@@ -966,6 +1079,7 @@ function computePanel(s){
   if (w){
     var ws = weaponStats(w, s.wlevel, s.wpromote);
     atkBase += ws.atkBase;
+    addBase('atkBase', ws.atkBase, false);
     if (w.bonusKey) add(w.bonusKey, ws.bonus);
     if (w.static){
       Object.keys(w.static).forEach(function(k){
@@ -996,7 +1110,13 @@ function computePanel(s){
   var def = defBase * (1 + defPct/100) + defPlus;
   return { hpBase:hpBase, atkBase:atkBase, defBase:defBase, hp:hp, atk:atk, def:def,
            cpct:cpct, cdmg:cdmg, recharge:recharge, mastery:mastery, dmg:dmg, phy:phy, heal:heal,
-           atkPct:atkPct, hpPct:hpPct, defPct:defPct, atkPlus:atkPlus, hpPlus:hpPlus, defPlus:defPlus, approx:cb.approx };
+           atkPct:atkPct, hpPct:hpPct, defPct:defPct, atkPlus:atkPlus, hpPlus:hpPlus, defPlus:defPlus, approx:cb.approx,
+           base:base,
+           staticAttr:{
+             hp:{base:hpBase, plus:hpPlus, pct:hpPct}, atk:{base:atkBase, plus:atkPlus, pct:atkPct}, def:{base:defBase, plus:defPlus, pct:defPct},
+             mastery:{base:0, plus:mastery, pct:0}, recharge:{base:0, plus:recharge, pct:0}, cpct:{base:0, plus:cpct, pct:0}, cdmg:{base:0, plus:cdmg, pct:0},
+             dmg:{base:0, plus:dmg, pct:0}, phy:{base:0, plus:phy, pct:0}, heal:{base:0, plus:heal, pct:0}
+           } };
 }
 
 /* ============================================================
@@ -1585,7 +1705,7 @@ function clearSubs(){
 /* ============================================================
  * 7. Enka UID 查询
  * ============================================================ */
-var ENKA = { data:null, list:[], results:[], ref:null, uid:'', pick:null };
+var ENKA = { data:null, list:[], results:[], ref:null, uid:'', pick:null, time:'' };
 /* Enka 精确载入状态：点「载入手动微调」后，03 区按游戏实测值（主词条/套装件数/突破）重算，
  * 与 00 自动分析完全一致；编辑 01/02 任意输入即清除，回退手动估算口径。 */
 var LOAD_EXACT = null;
@@ -1683,6 +1803,17 @@ function buildEnkaAvatar(av){
   try { level = +(av.propMap['4001'].val || av.propMap['4001'].ival) || 90; } catch(e){}
   try { var pv = av.propMap['1002'] && (av.propMap['1002'].val || av.propMap['1002'].ival); promote = (pv === undefined || pv === null || pv === '') ? null : +pv; } catch(e){}
   var cons = (av.talentIdList || []).length;
+  // 天赋等级（miao EnkaData.getTalent 同口径：talentId 映射 a/e/q）
+  var talent = {};
+  var tId = (isTrav ? ((DATA.travelerElems || {})[elem] || {}).talentId : (raw || {}).talentId) || {};
+  var sm0 = av.skillLevelMap || {};
+  var tOrder = ['a', 'e', 'q'], tOi = 0;
+  for (var sid in sm0){
+    var tk = tId[sid];
+    if (!tk && tOi < 3) tk = tOrder[tOi];
+    if (tk) talent[tk] = sm0[sid];
+    tOi++;
+  }
   var eq = av.equipList || [];
 
   var wEq = null;
@@ -1723,7 +1854,7 @@ function buildEnkaAvatar(av){
   }
   var name = isTrav ? '旅行者（' + (ELEM_CN[elem] || elem) + '）' : (raw ? raw.name : '角色' + id);
   return { id:id, name:name, rawName: raw ? raw.name : name, isTraveler:isTrav, charObj:charObj,
-           level:level, promote:promote, cons:cons, elem:elem, weapon:weapon, arts:arts, setCounts:setCounts, ref:ref, fp:fp };
+           level:level, promote:promote, cons:cons, elem:elem, talent:talent, weapon:weapon, arts:arts, setCounts:setCounts, ref:ref, fp:fp };
 }
 
 /* 计算面板 vs 游戏实测（fightPropMap）逐项核对 */
@@ -1794,84 +1925,230 @@ function gameValText(key, v){
   return pct ? g.toFixed(1) : String(g);
 }
 
-/* miao-plugin 面板风格（深色宇宙底 + 青色描边）：头像区 / 面板行 / 总分评级 / 武器 / 五件部件卡 */
+/* ---- miao 原版面板 1:1 复刻：格式 / 资产 / 词条 eff / 伤害表 ---- */
+function miaoPct(n, d){ return (Number(n) || 0).toFixed(d === undefined ? 1 : d) + '%'; }
+function attrTitle(key){
+  if (ELEM_CN[key]) return ELEM_CN[key] + '伤加成';
+  return (DATA.attrMap[key] || {}).title || key;
+}
+var S_TITLE = {暴击率:'暴击', 暴击伤害:'爆伤', 充能效率:'充能', 元素精通:'精通', 大生命:'生命', 大攻击:'攻击', 大防御:'防御', 小生命:'生命', 小攻击:'攻击', 小防御:'防御'};
+function miaoAttrVal(key, v){
+  var f = (DATA.attrMap[key] || {}).format;
+  return f === 'pct' ? miaoPct(v, 1) : fmt(v, 1);
+}
+function subEff(key, value){
+  var cfg = DATA.attrMap[key];
+  if (!cfg || !cfg.value) return 0;
+  return value / cfg.value * (cfg.format === 'pct' ? 100 : 1);
+}
+function effText(eff){ return eff ? fmt(eff / 0.85, 1) : '-'; }
+function weightCls(w, key){ var x = w[key] * 1 || 0; return x > 79.9 ? 'great' : (x > 0 ? 'useful' : 'nouse'); }
+function resolveAssets(d){
+  if (typeof ASSETS === 'undefined') return null;
+  if (d.isTraveler){
+    var t = (ASSETS.trav || {})[d.elem] || {};
+    var c = ASSETS.chars['旅行者'] || ASSETS.chars['空'] || {};
+    return { splash:c.splash, cons:t.cons || [], e:t.e, q:t.q };
+  }
+  return ASSETS.chars[d.rawName] || ASSETS.chars[d.name] || null;
+}
+function allAttrOf(arts){
+  var m = {};
+  arts.forEach(function(a){
+    (a.subs || []).forEach(function(s){
+      var t = m[s.key] || (m[s.key] = { key:s.key, value:0, eff:0, upNum:0 });
+      t.value += s.value;
+      t.eff += subEff(s.key, s.value);
+      t.upNum += (a.rollCounts || {})[s.key] || 0;
+    });
+  });
+  var arr = Object.keys(m).map(function(k){ return m[k]; });
+  arr.sort(function(a, b){ return a.eff - b.eff; });
+  arr.reverse();
+  arr = arr.slice(0, 9);
+  while (arr.length < 9) arr.push({});
+  return arr;
+}
+function weaponDescHtml(w, affix){
+  if (!w) return '';
+  var wd = WEAPON_BY_NAME[w.name];
+  var af = (wd && wd.affix) || {};
+  var desc = (DATA.descFix || {})[w.name] || af.text || '';
+  var datas = af.datas || {};
+  return desc.replace(/\$\[(\d)\]/g, function(mm, i){
+    var v = (datas[i] || [])[affix - 1];
+    return v !== undefined ? '<nobr>' + esc(String(v)) + '</nobr>' : mm;
+  });
+}
 function autoCard(d, r, v, i){
   var w = r.artis.cfgInfo.attrWeight;
-  var vt = r.verdictTier;
   var p = r.panel;
-  var cb = charBaseStats(d.charObj, d.level, d.promote);
+  var A = resolveAssets(d) || {};
+  var UI = (typeof ASSETS !== 'undefined') ? ASSETS.ui : { frames:{}, bgs:{}, atk:{} };
+  var WIC = (typeof ASSETS !== 'undefined') ? ASSETS.weapons : {};
+  var AIC = (typeof ASSETS !== 'undefined') ? ASSETS.artis : {};
+  var elem = d.elem;
+  var frame = UI.frames[elem] || '';
+  var bgImg = UI.bgs[elem] || '';
   var wb = d.weapon ? weaponStats(d.weapon.wd || { atk:{}, bonus:{} }, d.weapon.level, d.weapon.promote) : { atkBase:0, bonus:0 };
-  var BONUS_CN = { atkPct:'攻击', hpPct:'生命', defPct:'防御', cpct:'暴击率', cdmg:'暴击伤害', recharge:'元素充能', mastery:'元素精通', phy:'物理伤害', dmg:'元素伤害' };
-  var prows = [
-    { k:'生命值', v:fmt(p.hp), g:p.hp - cb.hpBase, d:0 },
-    { k:'攻击力', v:fmt(p.atk, 1), g:p.atk - cb.atkBase - wb.atkBase, d:1 },
-    { k:'防御力', v:fmt(p.def, 1), g:p.def - cb.defBase, d:1 },
-    { k:'元素精通', v:fmt(p.mastery, 1), g:p.mastery, d:1 },
-    { k:'暴击率', v:fmt(p.cpct, 1) + '%', g:p.cpct - 5, d:1 },
-    { k:'暴击伤害', v:fmt(p.cdmg, 1) + '%', g:p.cdmg - 50, d:1 },
-    { k:'元素充能', v:fmt(p.recharge, 1) + '%', g:p.recharge - 100, d:1 },
-    { k:'伤害加成', v:fmt(p.dmg, 1) + '%', g:p.dmg, d:1 }
+
+  /* 头部：splash 大图（左全身+右特写）+ 名字/UID/天赋/属性行 */
+  var talentHtml = ['a', 'e', 'q'].map(function(k){
+    var lv = (d.talent || {})[k] || 1;
+    var tc = d.charObj.talentCons || {};
+    var orig = lv - ((k === 'e' && tc.e && d.cons >= tc.e) ? 3 : 0) - ((k === 'q' && tc.q && d.cons >= tc.q) ? 3 : 0);
+    var icon = k === 'a' ? (UI.atk[d.charObj.weapon] || '') : (A[k] || '');
+    var cls = (lv > orig ? ' talent-plus' : '') + (orig >= 10 ? ' talent-crown' : '');
+    return '<div class="talent-item"><div class="talent-icon' + cls + '" style="background-image:url(\'' + frame + '\')">'
+      + '<div class="talent-icon-img" style="background-image:url(\'' + icon + '\')"></div><strong>' + lv + '</strong></div></div>';
+  }).join('');
+  var attrRows = [
+    { key:'hp', title:'生命值', f:function(n){ return fmt(n, 0); } },
+    { key:'atk', title:'攻击力', f:function(n){ return fmt(n, 1); } },
+    { key:'def', title:'防御力', f:function(n){ return fmt(n, 1); } },
+    { key:'mastery', title:'元素精通', f:function(n){ return fmt(n, 1); } },
+    { key:'cpct', title:'暴击率', f:miaoPct },
+    { key:'cdmg', title:'暴击伤害', f:miaoPct },
+    { key:'recharge', title:'元素充能', f:miaoPct },
+    { key:'dmg', title:'伤害加成', f:miaoPct }
   ];
-  var panelHtml = '<div class="mp-panel">' + prows.map(function(x){
-    return '<div class="mp-row"><span class="mp-k">' + x.k + '</span><span class="mp-v">' + x.v + '</span><span class="mp-g">+' + fmt(Math.max(0, x.g), x.d) + '</span></div>';
-  }).join('') + '</div>';
-  var scorebar = '<div class="mp-scorebar">'
-    + '<div class="mp-total"><span>圣遗物总分</span><b>' + fmt(r.artis.total, 1) + '</b></div>'
-    + '<div class="mp-grade"><span>圣遗物评级</span><b class="mp-g-' + gradeClass(r.artis.cls) + '">' + r.artis.cls + '</b></div>'
-    + '<div class="mp-grad"><span>毕业判定</span><b>' + TIER_NAMES[vt] + '</b></div>'
-    + '<div class="mp-rule">评分规则：' + esc(r.artis.cfgInfo.title) + '　·　双暴分 ' + fmt(r.dualScore, 1) + ' / 有效词条 ' + fmt(r.rolls.total, 1) + '（参考）</div>'
+  var attrHtml = attrRows.map(function(row){
+    var key = row.key;
+    if (key === 'dmg' && p.phy > p.dmg) key = 'phy';
+    var bv = (p.base || {})[key] || 0;
+    var plus = p[key] - bv;
+    var cw = w[key] * 1 || 0;
+    return '<li><div class="icon"><i class="i-' + row.key + '"></i></div>'
+      + '<div class="title">' + row.title + '</div>'
+      + '<div class="weight">' + (cw ? '<span class="' + (cw >= 80 ? 'gold' : 'normal') + '">' + Math.round(cw) + '</span>' : '') + '</div>'
+      + '<div class="value">' + row.f(p[key]) + '</div>'
+      + '<div class="value2"><span class="base' + (row.f(bv) === '0.0%' ? ' zero' : '') + '">' + row.f(bv) + '</span><span class="plus">+' + row.f(plus) + '</span></div></li>';
+  }).join('');
+  var consHtml = [1, 2, 3, 4, 5, 6].map(function(idx){
+    var icon = (A.cons || [])[idx - 1] || '';
+    return '<div class="cons-item"><div class="talent-icon' + (idx > d.cons ? ' off' : '') + '" style="background-image:url(\'' + frame + '\')">'
+      + '<div class="talent-icon-img" style="background-image:url(\'' + icon + '\')"></div></div></div>';
+  }).join('');
+  var basic = '<div class="basic">'
+    + '<div class="main-pic" style="background-image:url(\'' + (A.splash || '') + '\')"></div>'
+    + '<div class="detail"><div class="char-name">' + esc(d.name) + '</div>'
+    + '<div class="char-lv">UID ' + esc(ENKA.uid || '') + ' - Lv.' + fmt(d.level) + ' <span class="cons cons-' + d.cons + '">' + d.cons + '命</span></div>'
+    + '<div class="char-talents">' + talentHtml + '</div>'
+    + '<ul class="char-attr">' + attrHtml + '</ul></div>'
+    + '<div class="char-cons"><div class="cons-row">' + consHtml + '</div></div>'
+    + '<div class="data-info"><span>数据源：Enka.Network</span><span class="time">' + esc(ENKA.time || '') + '</span></div>'
     + '</div>';
-  var weaponHtml = d.weapon
-    ? '<div class="mp-weapon"><b>' + esc(d.weapon.name) + '</b><span class="mp-wref">精' + d.weapon.affix + ' Lv.' + fmt(d.weapon.level) + '</span>'
-      + '<span class="mp-wstat">攻击 +' + fmt(wb.atkBase, 1) + (d.weapon.bonusKey ? ' · ' + (BONUS_CN[d.weapon.bonusKey] || d.weapon.bonusKey) + ' +' + fmt(wb.bonus, 1) + '%' : '') + '</span></div>'
-    : '<div class="mp-weapon"><b>未装备武器</b></div>';
-  var pieces = '<div class="mp-pieces">' + d.arts.map(function(a, j){
+
+  /* 总分评级 + 词条评分九宫格 */
+  var allAttr = allAttrOf(d.arts);
+  var gridHtml = allAttr.map(function(attr){
+    if (!attr || !attr.key) return '<li></li>';
+    var t = S_TITLE[attrTitle(attr.key)] || attrTitle(attr.key);
+    return '<li class="' + weightCls(w, attr.key) + '"><span class="title">' + (attr.eff ? '<i class="eff">' + effText(attr.eff) + '</i>' : '') + ' ' + t + '</span><span class="val">+' + miaoAttrVal(attr.key, attr.value) + '</span></li>';
+  }).join('');
+  var markCont = '<div class="cont arti-mark-cont">'
+    + '<div class="arti-stat"><div class="arti-stat-ret">'
+    + '<div><span>圣遗物总分</span><strong>' + fmt(r.artis.total, 1) + '</strong></div>'
+    + '<div><span>圣遗物评级</span><strong class="mark-' + r.artis.cls + '">' + r.artis.cls + '</strong></div>'
+    + '</div><div class="arti-class-title">评分规则：' + esc(r.artis.cfgInfo.title) + '</div></div>'
+    + '<div class="arti-info"><div class="arti-all-attr"><ul class="detail attr arti-attr">' + gridHtml + '</ul></div>'
+    + '<div class="dmg-desc arti-notice">评分为<strong>喵喵版规则</strong>，仅供参考与娱乐。可使用<strong>#' + esc(d.charObj.abbr || d.name) + '圣遗物</strong>来查看评分详情</div></div></div>';
+
+  /* 武器卡 + 五件部件卡（3 列 flex，与原版一致） */
+  var W_TITLE = {atkPct:'攻击', mastery:'精通', dmg:'伤害', hpPct:'生命', defPct:'防御', cpct:'暴击', cdmg:'爆伤', phy:'物伤', recharge:'充能', heal:'治疗', shield:'护盾'};
+  var weaponHtml = '';
+  if (d.weapon){
+    var wIcon = WIC[d.weapon.name] || '';
+    var bonusKey = d.weapon.bonusKey;
+    var bonusIsPct = bonusKey && (DATA.attrMap[bonusKey] || {}).format === 'pct';
+    weaponHtml = '<div class="artis-weapon"><div class="item weapon">'
+      + '<div class="img" style="background-image:url(\'' + wIcon + '\')"></div>'
+      + '<div class="head"><strong>' + esc(d.weapon.name) + '</strong>'
+      + '<span class="info"><span class="affix affix-' + d.weapon.affix + '">精' + d.weapon.affix + '</span> Lv.' + fmt(d.weapon.level) + '</span>'
+      + '<div class="weapon-attr"><div><span>攻击</span> +' + fmt(wb.atkBase, 1) + '</div>'
+      + (bonusKey ? '<div><span>' + (W_TITLE[bonusKey] || bonusKey) + '</span> +' + (bonusIsPct ? miaoPct(wb.bonus, 1) : fmt(wb.bonus, 1)) + '</div>' : '')
+      + '</div></div>'
+      + '<div class="weapon-desc-cont"><div class="weapon-desc">' + weaponDescHtml(d.weapon, d.weapon.affix) + '</div></div>'
+      + '</div></div>';
+  }
+  var piecesHtml = d.arts.map(function(a, j){
     var row = r.artis.rows[j] || { mark:0, cls:'D' };
-    var subs = a.subs.map(function(s){
+    var pieceName = ((DATA.artiPieces || {})[a.setName] || {})[String(j + 1)] || (a.setName ? a.setName + '·' + SLOT_CN[a.slotKey] : SLOT_CN[a.slotKey]);
+    var aIcon = (AIC[a.setName] || [])[j] || '';
+    var subs = (a.subs || []).map(function(s){
       var rc = (a.rollCounts || {})[s.key] || 0;
-      var isPct = /%$/.test(ATTR_CN[s.key]);
-      var waste = !((w[subWeightKey(s.key)] || 0) > 0);
-      return '<div class="mp-sub' + (waste ? ' waste' : '') + '" title="服务器精确值 ' + fmt(s.value, 4) + '"><i>' + rc + '</i><span>' + ATTR_CN[s.key].replace(/%$/, '') + '</span><b>+' + gameValText(s.key, s.value) + (isPct ? '%' : '') + '</b></div>';
+      var eff = subEff(s.key, s.value);
+      return '<li class="' + weightCls(w, s.key) + '"><span class="title">'
+        + (eff ? '<i class="eff">' + effText(eff) + '</i>' : '')
+        + (rc > 1 ? '<i class="up-num up-' + rc + '"></i>' : '')
+        + attrTitle(s.key) + '</span><span class="val">+' + miaoAttrVal(s.key, s.value) + '</span></li>';
     }).join('');
-    return '<div class="mp-piece">'
-      + '<div class="mp-phead"><span class="mp-pname">' + esc(a.setName || '散件') + ' · ' + SLOT_CN[a.slotKey] + '</span>'
-      + '<span class="mp-pscore">' + fmt(row.mark, 1) + '分 - ' + row.cls + '</span><span class="mp-plv">+' + a.level + '</span></div>'
-      + '<div class="mp-pmain" title="服务器精确值 ' + fmt(a.main.value, 4) + '">' + esc(mainLabel(a.main.key, gameValText(a.main.key, a.main.value))) + '</div>'
-      + '<div class="mp-psubs">' + subs + '</div>'
-      + '</div>';
-  }).join('') + '</div>';
+    return '<div class="item arti arti-class-' + row.cls + '">'
+      + '<div class="arti-icon"><div class="img" style="background-image:url(\'' + aIcon + '\')"></div><span>+' + a.level + '</span></div>'
+      + '<div class="head"><strong>' + esc(pieceName) + '</strong><span class="mark mark-' + row.cls + '"><span>' + fmt(row.mark, 1) + '分</span> - ' + row.cls + '</span></div>'
+      + '<ul class="detail attr"><li class="arti-main"><span class="title">' + attrTitle(a.main.key) + '</span><span class="val">+' + miaoAttrVal(a.main.key, a.main.value) + '</span></li>'
+      + subs + '</ul></div>';
+  }).join('');
+
+  /* 伤害计算表（miao 引擎，enemyLv 103） */
+  var dmgHtml = '';
+  var dmg = null;
+  if (typeof MIAO_DMG !== 'undefined'){
+    dmg = MIAO_DMG.calcProfileDmg({
+      name: d.rawName, ruleName: d.isTraveler ? '旅行者/' + d.elem : d.rawName, isTraveler: d.isTraveler,
+      elem: d.elem, level: d.level, cons: d.cons, talent: d.talent || {}, uid: ENKA.uid,
+      weapon: d.weapon ? { name:d.weapon.name, affix:d.weapon.affix, level:d.weapon.level } : { name:'', affix:1 },
+      weaponTypeName: DATA.weaponCN[d.charObj.weapon] || '', attr: p, setCounts: d.setCounts
+    });
+  }
+  if (dmg && dmg.ret.length){
+    var rows = dmg.ret.map(function(x){
+      if (x.dmg === undefined || x.dmg === null || isNaN(x.dmg)){
+        return '<div class="dmg tr"><div class="title dmg-idx"></div><div class="title dmg-title">' + esc(x.title) + '</div>'
+          + '<div class="value value-full" style="position:relative"><span>' + fmt(x.avg, 0) + '</span></div><div class="value value-none"></div></div>';
+      }
+      return '<div class="dmg tr"><div class="title dmg-idx"></div><div class="title dmg-title">' + esc(x.title) + '</div>'
+        + '<div class="value">' + fmt(x.dmg, 0) + '</div><div class="value">' + fmt(x.avg, 0) + '</div></div>';
+    }).join('');
+    dmgHtml = '<div class="dmg-cont dmg-list cont">'
+      + '<div class="cont-title">伤害计算<span class="not-dmg-mode dmg-desc">使用<strong>#' + esc(d.charObj.abbr || d.name) + '伤害</strong>命令可以查看伤害详情</span></div>'
+      + '<div class="cont-table"><div class="tr thead"><div class="title dmg-idx">#</div><div class="title dmg-title">伤害类型</div><div>暴击伤害</div><div>期望伤害</div></div>'
+      + rows + '</div>'
+      + '<div class="cont-footer dmg-desc"><span>目标为' + dmg.enemyLv + '级' + esc(dmg.enemyName) + '，使用<strong>#敌人等级' + dmg.enemyLv + '</strong>命令可指定等级</span>'
+      + '<span class="dmg-created-by">伤害计算来源：<strong>' + esc(dmg.createdBy) + '</strong></span></div></div>';
+  }
+
+  return '<div class="miao" data-name="' + esc(d.name) + '" data-total="' + fmt(r.artis.total, 1) + '" style="background-image:url(\'' + bgImg + '\')">'
+    + '<div class="profile-cont">' + basic
+    + '<div class="profile-detail">' + markCont + '<div class="artis">' + weaponHtml + piecesHtml + '</div></div>'
+    + dmgHtml
+    + '<div class="copyright">Created By <span class="version">圣遗物诊断台</span> & <span class="version">Miao-Plugin ' + esc(DATA.meta.commit || '') + '</span></div>'
+    + '</div></div>';
+}
+/* 面板之外的工具区：核对 / 实测参考 / 毕业判定 / 发展方向（不进入导出长图） */
+function autoBelow(d, r, v){
   var bad = v.items.filter(function(it){ return !it.ok; });
   var vline = v.ok
     ? '<div class="mp-verify ok">✓ 面板与游戏实测逐项核对全部一致（最大偏差 ' + fmt(v.maxDiff, 3) + '）</div>'
     : '<div class="mp-verify bad">⚠ 与游戏实测有偏差：' + bad.map(function(it){ return it.k + ' ' + (it.diff >= 0 ? '+' : '') + fmt(it.diff, 2); }).join('、') + '</div>';
   var ref = '<div class="mp-ref">游戏实测：生命 ' + fmt(d.ref.hp) + ' · 攻击 ' + fmt(d.ref.atk, 1) + ' · 防御 ' + fmt(d.ref.def, 1)
     + ' · 暴击 ' + fmt(d.ref.cpct, 1) + '% · 爆伤 ' + fmt(d.ref.cdmg, 1) + '% · 充能 ' + fmt(d.ref.recharge, 1) + '% · 精通 ' + fmt(d.ref.mastery, 1) + '</div>';
+  var grad = '<div class="mp-ref">毕业判定（miao 总评 175/210/245/280）：<b>' + TIER_NAMES[r.verdictTier] + '</b>　·　双暴分 ' + fmt(r.dualScore, 1) + ' / 有效词条 ' + fmt(r.rolls.total, 1) + '（参考）</div>';
   var advice = '<div class="mp-adv"><div class="adv-title">发展方向</div><ol class="adv-mini">' + adviceHtml(enkaState(d), r) + '</ol></div>';
-  var bg = (typeof CHAR_IMGS !== 'undefined' && CHAR_IMGS[d.name])
-    ? '<div class="mp-bg" style="background-image:url(\'' + CHAR_IMGS[d.name] + '\')"></div><div class="mp-shade"></div>'
-    : '';
-  return '<div class="mp" data-name="' + esc(d.name) + '" data-total="' + fmt(r.artis.total, 1) + '">'
-    + bg
-    + '<div class="mp-hero"><div class="mp-title"><div class="mp-name">' + esc(d.name) + '</div>'
-    + '<div class="mp-uid">UID ' + esc(ENKA.uid || '') + ' · Lv.' + fmt(d.level) + ' · ' + d.cons + '命' + (ELEM_CN[d.elem] ? ' · ' + ELEM_CN[d.elem] : '') + '</div></div>'
-    + '<div class="mp-btns" data-html2canvas-ignore>'
-    + '<button class="btn mini mp-save" data-export="' + i + '" type="button">保存为图片</button>'
-    + '<button class="btn mini mp-apply" data-apply="' + i + '" type="button">载入手动微调</button>'
-    + '</div></div>'
-    + panelHtml + scorebar + weaponHtml + pieces + vline + ref + advice
-    + '</div>';
+  return '<div class="miao-below">' + vline + ref + grad + advice + '</div>';
 }
 
 // 一键把当前角色面板导出为长图 PNG（html2canvas，内嵌官方背景图，无 CORS 问题）
 function exportCard(btn){
-  var card = btn.closest('.mp');
+  var wrapEl = btn.closest('.miao-wrap');
+  var card = wrapEl && wrapEl.querySelector('.miao');
   if (!card){ return; }
   if (typeof html2canvas === 'undefined'){ qmsg('当前环境未加载导出组件，请通过「启动服务.bat」打开本页', 'bad'); return; }
   var name = card.getAttribute('data-name') || '角色';
   var total = card.getAttribute('data-total') || '';
   var old = btn.textContent;
   btn.disabled = true; btn.textContent = '生成中…';
-  html2canvas(card, { scale: 2, backgroundColor: '#0a1626', useCORS: true, logging: false }).then(function(canvas){
+  html2canvas(card, { scale: 2, backgroundColor: '#0c1520', useCORS: true, logging: false }).then(function(canvas){
     var a = document.createElement('a');
     a.download = name + '_圣遗物面板_' + total + '分.png';
     a.href = canvas.toDataURL('image/png');
@@ -1907,7 +2184,11 @@ function renderAuto(){
     + '<span class="' + (okCount === ENKA.results.length ? 'ok' : 'bad') + '">面板核对 ' + okCount + '/' + ENKA.results.length + ' 通过</span>'
     + '<span class="asum-note">评分与 AxiuCN/miao-plugin 同口径 · 副词条显示与游戏内一致 · 悬浮查看服务器精确值</span>'
     + '</div>';
-  wrap.innerHTML = summary + autoCard(x.d, x.r, x.v, x.i);
+  var toolbar = '<div class="miao-toolbar">'
+    + '<button class="btn" data-export>保存为图片</button>'
+    + '<button class="btn" data-apply="' + x.i + '">载入手动微调</button>'
+    + '</div>';
+  wrap.innerHTML = summary + '<div class="miao-wrap">' + toolbar + autoCard(x.d, x.r, x.v, x.i) + autoBelow(x.d, x.r, x.v) + '</div>';
   wrap.querySelectorAll('[data-apply]').forEach(function(btn){
     btn.addEventListener('click', function(){ applyToTool(ENKA.list[+btn.dataset.apply]); });
   });
@@ -1944,6 +2225,9 @@ function doQuery(uidArg){
     }
     ENKA.data = data;
     ENKA.uid = uid;
+    var now = new Date();
+    var pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
+    ENKA.time = pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     ENKA.list = data.avatarInfoList.map(buildEnkaAvatar);
     ENKA.results = ENKA.list.map(function(d, i){
       var s = enkaState(d);

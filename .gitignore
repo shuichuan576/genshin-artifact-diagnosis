@@ -18,3 +18,9 @@ enka_*.json
 # 系统杂项
 .DS_Store
 Thumbs.db
+# 大体积生成物（build_assets.py 可再生，约 2 分钟）
+assets.json
+
+# 验证截图产物
+verify/shot_*.png
+verify/exp_*.png
