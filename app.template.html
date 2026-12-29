@@ -995,6 +995,7 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
   .art-foot,.qbar .btn{display:none}
 }
 </style>
+<style>/*__GACHA_CSS__*/</style>
 </head>
 <body>
 
@@ -1008,10 +1009,14 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
       <span id="metaMiao">评分算法：AxiuCN/miao-plugin</span>
       <span>离线单文件</span>
     </div>
+    <nav class="app-tabs" aria-label="功能切换">
+      <button type="button" class="app-tab on" data-view="panel">角色面板</button>
+      <button type="button" class="app-tab" data-view="gacha">抽卡分析 <i>NEW</i></button>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="panelView">
 
   <section class="card" id="queryCard">
     <h2><em>00</em>UID 绑定 · 自动读取分析<small>绑定一次 → 自动读取展柜全部角色的武器 / 等级 / 圣遗物 → 自动评分与毕业判定，面板与游戏实测逐项核对</small></h2>
@@ -1213,6 +1218,91 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
   </details>
 
 </main>
+
+<!-- ================= 抽卡分析 · 祈愿记录 ================= -->
+<main class="wrap gacha-wrap" id="gachaView">
+  <div class="ga-shell">
+    <section class="ga-top" id="gaTop"></section>
+    <div class="ga-body">
+      <aside class="ga-side" id="gaSide"></aside>
+      <div class="ga-stage" id="gaStage"></div>
+    </div>
+    <section class="ga-analysis" id="gaAnalysis" style="display:none"></section>
+  </div>
+</main>
+
+<!-- 设置 -->
+<div class="ga-mask" id="gaSettingsMask" role="dialog" aria-modal="true" aria-label="抽卡分析设置">
+  <div class="ga-modal">
+    <div class="ga-mhead"><h3>设置</h3><button type="button" class="ga-mclose" data-ga="close-mask" data-mask="gaSettingsMask" aria-label="关闭">×</button></div>
+    <div class="ga-set-row">
+      <div class="txt"><b>隐藏玩家信息</b><span>隐藏昵称、头像与 UID</span></div>
+      <button type="button" class="ga-switch" data-ga="set" data-key="hideInfo" role="switch" aria-label="隐藏玩家信息"></button>
+    </div>
+    <div class="ga-set-row">
+      <div class="txt"><b>展示四星</b><span>在五星条目下列出期间抽到的四星角色</span></div>
+      <button type="button" class="ga-switch" data-ga="set" data-key="show4" role="switch" aria-label="展示四星"></button>
+    </div>
+    <div class="ga-set-row">
+      <div class="txt"><b>显示日期</b><span>在五星条目右侧显示抽到的日期</span></div>
+      <button type="button" class="ga-switch" data-ga="set" data-key="showDate" role="switch" aria-label="显示日期"></button>
+    </div>
+    <div class="ga-set-row">
+      <div class="txt"><b>默认更新方式</b><span>「更新」按钮直接使用的方式</span></div>
+      <div class="ga-set-seg">
+        <button type="button" data-ga="defupd" data-v="cache">游戏缓存</button>
+        <button type="button" data-ga="defupd" data-v="link">祈愿链接</button>
+      </div>
+    </div>
+    <div class="ga-set-row">
+      <div class="txt"><b>祈愿登录状态</b><span>本工具不代登录账号、不保存登录凭据；只在读取时使用一次性的祈愿链接。</span></div>
+      <button type="button" class="ga-icon-btn" data-ga="menu" data-act="link">用祈愿链接更新</button>
+    </div>
+    <div class="ga-set-foot">
+      <div class="note">记录仅保存在本机浏览器（IndexedDB），不上传任何服务器。</div>
+      <button type="button" class="btn small" data-ga="menu" data-act="export">导出备份</button>
+      <button type="button" class="btn small" data-ga="menu" data-act="import">导入 UIGF</button>
+      <button type="button" class="btn small ghost" data-ga="menu" data-act="clear">清空记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 祈愿链接 -->
+<div class="ga-mask" id="gaLinkMask" role="dialog" aria-modal="true" aria-label="用祈愿链接更新">
+  <div class="ga-modal wide">
+    <div class="ga-mhead"><h3>用祈愿链接更新</h3><button type="button" class="ga-mclose" data-ga="close-mask" data-mask="gaLinkMask" aria-label="关闭">×</button></div>
+    <div class="sub">把游戏里「祈愿 → 历史记录」的链接粘贴到下面。链接必须包含 <code>authkey</code>，只在本次读取中使用，不会保存到本机或上传。</div>
+    <textarea id="gaLinkInput" spellcheck="false" placeholder="https://hk4e-api.mihoyo.com/event/gacha_info/api/getGachaLog?authkey=…&amp;game_biz=hk4e_cn&amp;region=cn_gf01"></textarea>
+    <div class="ga-note" id="gaLinkNote"></div>
+    <div class="ga-mfoot">
+      <button type="button" class="btn ghost" data-ga="close-mask" data-mask="gaLinkMask">取消</button>
+      <button type="button" class="btn primary" data-ga="link-submit">读取记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 说明 / 问题指引 -->
+<div class="ga-mask" id="gaHelpMask" role="dialog" aria-modal="true" aria-label="提示">
+  <div class="ga-modal wide">
+    <div class="ga-mhead"><h3 id="gaHelpTitle">提示</h3><button type="button" class="ga-mclose" data-ga="close-mask" data-mask="gaHelpMask" aria-label="关闭">×</button></div>
+    <div class="sub" id="gaHelpSub"></div>
+    <div id="gaHelpBody"></div>
+    <div class="ga-mfoot" id="gaHelpFoot"></div>
+  </div>
+</div>
+
+<!-- 更新进度 -->
+<div class="ga-loading" id="gaLoading" role="status" aria-live="polite">
+  <div class="ga-loadbox">
+    <b id="gaLoadTitle">正在更新祈愿记录</b>
+    <div class="st" id="gaLoadText">正在连接…</div>
+    <div class="bar"><i></i></div>
+    <div class="cntr"><span id="gaLoadCount"></span><span id="gaLoadStep"></span></div>
+  </div>
+</div>
+<div class="ga-toast" id="gaToast" role="status" aria-live="polite"></div>
+<input type="file" id="gaFileInput" accept=".json,application/json" style="display:none">
+
 <footer>查询角色面板工具 · 本地单文件工具 · 查询功能需通过「启动服务.bat」运行 server.py 转发 Enka 请求</footer>
 
 <script>/*__DATA_JS__*/</script>
@@ -3824,5 +3914,6 @@ init();
 
 })();
 </script>
+<!--__GACHA_JS__-->
 </body>
 </html>
