@@ -71,7 +71,7 @@ await page.screenshot({ path: path.join(HERE, 'shot_full.png'), fullPage: true }
 
 const exportLen = await page.evaluate(async () => {
   const el = document.querySelector('.miao')
-  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#fbfaf8', useCORS: true, logging: false })
+  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#070b15', useCORS: true, logging: false })
   const url = canvas.toDataURL('image/png')
   window.__exportUrl = url
   return url.length
