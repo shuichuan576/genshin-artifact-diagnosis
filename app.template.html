@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>圣遗物诊断台 · 全角色 miao 评分与毕业分析</title>
+<title>查询角色面板工具 · 全角色 miao 评分与毕业分析</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -546,8 +546,8 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
 
 <header>
   <div class="wrap">
-    <div class="kicker">Genshin Impact · Artifact Lab</div>
-    <h1>圣遗物诊断台</h1>
+    <div class="kicker">Genshin Impact · Character Panel</div>
+    <h1>查询角色面板工具</h1>
     <p>绑定 UID 自动读取角色展柜：武器、等级、命座、五件圣遗物全部自动分析，面板与游戏实测逐项核对；miao-plugin 同口径评分、毕业档位与刷取方向。也支持全角色手动录入。</p>
     <div class="meta">
       <span id="metaChars">全角色</span>
@@ -663,7 +663,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
   </section>
 
   <section class="card" id="resultCard">
-    <h2><em>03</em>诊断结果<small>实时计算</small></h2>
+    <h2><em>03</em>分析结果<small>实时计算</small></h2>
     <div class="verdict" id="verdict">
       <div class="v-badge" id="vBadge">—</div>
       <div class="v-info">
@@ -683,7 +683,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
 
     <div class="grid2">
       <div class="box">
-        <h3>诊断</h3>
+        <h3>面板分析</h3>
         <ul class="diag" id="diagList"></ul>
       </div>
       <div class="box">
@@ -715,7 +715,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
           <li><b>毕业档位</b>：统一按 <b>miao 总评</b>（五件合计 /350）：175 及格 · 210 小毕业 · 245 大毕业 · 280 极限。与 miao-plugin 评分同口径，避免"双暴高但 miao 总分低"被误判大毕业。</li>
           <li><b>圣遗物评级</b>：按五件平均分 D&lt;7 · C&lt;14 · B&lt;21 · A&lt;28 · S&lt;35 · SS&lt;42 · SSS&lt;49 · ACE&lt;56 · MAX，与总分并列展示。</li>
           <li><b>双暴分</b>（面板暴击×2 + 爆伤，180/200/240/260）与<b>有效词条</b>（权重&gt;0 副词条，18/24/30/35）：仅作参考指标展示，不再单独决定毕业档。</li>
-          <li><b>距下一档</b>：诊断区给出距下一毕业档还差多少分、以及拖累最明显的部位。</li>
+          <li><b>距下一档</b>：分析区给出距下一毕业档还差多少分、以及拖累最明显的部位。</li>
         </ul>
         <p>miao 总评与原版 ArtisMark.js 输出一致（已对照校验）。其评分只认角色权重，低权重词条（例如某些角色权重为 0 的增伤杯）不计分，因此总分可能低于双暴观感；毕业判定以该总分为准。双暴分档位来自社区通行标准（米游社 / NGA），仅作参照。</p>
       </div>
@@ -733,7 +733,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
       </div>
       <div class="rule">
         <h4>UID 绑定说明</h4>
-        <p>绑定后 UID 保存在本机浏览器（localStorage），每次打开自动读取并分析。Enka.Network 只提供游戏内「角色展柜」里展示的角色（最多 8 人），所以查询到的角色数量取决于展柜里放了多少人，并非账号全部角色。要分析展柜外的角色：在游戏内「资料 → 角色展示」把角色放进展柜（可分批更换后点「重新读取」），或在 01 直接选择该角色手动录入。角色详情需设为公开。点卡片上的「载入手动微调」会把该角色以 <b>Enka 精确模式</b>载入下方诊断台：主词条取游戏实测值、套装按实际件数生效、突破/精炼按服务器值，结果与自动分析完全一致；之后修改 01/02 任意输入即转为手动估算口径。</p>
+        <p>绑定后 UID 保存在本机浏览器（localStorage），每次打开自动读取并分析。Enka.Network 只提供游戏内「角色展柜」里展示的角色（最多 8 人），所以查询到的角色数量取决于展柜里放了多少人，并非账号全部角色。要分析展柜外的角色：在游戏内「资料 → 角色展示」把角色放进展柜（可分批更换后点「重新读取」），或在 01 直接选择该角色手动录入。角色详情需设为公开。点卡片上的「载入手动微调」会把该角色以 <b>Enka 精确模式</b>载入下方手动查询面板：主词条取游戏实测值、套装按实际件数生效、突破/精炼按服务器值，结果与自动分析完全一致；之后修改 01/02 任意输入即转为手动估算口径。</p>
       </div>
       <div class="rule">
         <h4>口径说明</h4>
@@ -744,7 +744,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
   </details>
 
 </main>
-<footer>圣遗物诊断台 · 本地单文件工具 · 查询功能需通过「启动服务.bat」运行 server.py 转发 Enka 请求</footer>
+<footer>查询角色面板工具 · 本地单文件工具 · 查询功能需通过「启动服务.bat」运行 server.py 转发 Enka 请求</footer>
 
 <script>/*__DATA_JS__*/</script>
 <script>/*__RULES_JS__*/</script>
@@ -2053,7 +2053,7 @@ function verifyPanel(panel, ref){
   return { ok:allOk, items:items, maxDiff:maxDiff };
 }
 
-/* Enka 角色 → 诊断状态（全自动） */
+/* Enka 角色 → 查询状态（全自动） */
 function enkaState(d){
   var weapon = null;
   if (d.weapon){
@@ -2364,7 +2364,7 @@ function autoCard(d, r, v, i){
     + '<div class="profile-cont">' + pinfoHtml + basic
     + '<div class="profile-detail">' + markCont + '<div class="artis">' + weaponHtml + piecesHtml + '</div></div>'
     + dmgHtml
-    + '<div class="copyright">' + brandLogo + '<span class="version">圣遗物诊断台</span> &amp; <span class="version">Miao-Plugin ' + esc(DATA.meta.commit || '') + '</span></div>'
+    + '<div class="copyright">' + brandLogo + '<span class="version">查询角色面板工具</span> &amp; <span class="version">Miao-Plugin ' + esc(DATA.meta.commit || '') + '</span></div>'
     + '</div></div>';
 }
 /* 面板之外的工具区：核对 / 实测参考 / 毕业判定 / 发展方向（不进入导出长图） */
@@ -2393,7 +2393,7 @@ function exportCard(btn){
   btn.disabled = true; btn.textContent = '生成中…';
   html2canvas(card, { scale: 2, backgroundColor: '#0c1520', useCORS: true, logging: false }).then(function(canvas){
     var a = document.createElement('a');
-    a.download = name + '_圣遗物面板_' + total + '分.png';
+    a.download = name + '_角色面板_' + total + '分.png';
     a.href = canvas.toDataURL('image/png');
     document.body.appendChild(a); a.click(); a.remove();
     btn.disabled = false; btn.textContent = old;
@@ -2514,7 +2514,7 @@ function doQuery(uidArg){
     qmsg('已绑定 ' + uid + '：自动读取展柜 ' + ENKA.list.length + ' 名角色，武器 / 等级 / 命座 / 五件圣遗物全部自动分析完成。'
       + (okCount === ENKA.results.length ? '所有角色面板与游戏实测逐项一致。' : okCount + '/' + ENKA.results.length + ' 面板核对通过，偏差见卡片红标。')
       + ' 用「单独查看角色」下拉切换某一个角色。Enka 只返回「角色展柜」里的角色（最多 8 人）：展柜外的角色请在游戏内放进展柜后点「重新读取」，或在下方 01 手动选择。', 'ok');
-    // ?apply=N：分析后选中并把第 N 个角色载入手动诊断台
+    // ?apply=N：分析后选中并把第 N 个角色载入手动查询面板
     var ap = /[?&]apply=(\d+)/.exec(location.search || '');
     if (ap && ENKA.list[+ap[1]]){
       ENKA.pick = +ap[1];
@@ -2542,7 +2542,7 @@ function unbindUid(){
   qmsg('已解绑。输入新 UID 可重新绑定；下方手动模式不受影响。');
 }
 
-/* 把 Enka 角色载入手动诊断台（微调用） */
+/* 把 Enka 角色载入手动查询面板（微调用） */
 function applyToTool(d){
   if (!d || !d.arts.length) return;
   ENKA.ref = { name: d.name, panel: d.ref };
@@ -2602,7 +2602,7 @@ function applyToTool(d){
   LOAD_EXACT = enkaState(d);
   LOAD_EXACT.exact = true;
   render();
-  qmsg('已把 ' + d.name + ' 载入下方手动诊断台（Enka 精确模式：主词条、套装件数、突破均取游戏实测值，结果与 00 自动分析完全一致）。修改任意输入后转为手动估算口径。', 'ok');
+  qmsg('已把 ' + d.name + ' 载入下方手动查询面板（Enka 精确模式：主词条、套装件数、突破均取游戏实测值，结果与 00 自动分析完全一致）。修改任意输入后转为手动估算口径。', 'ok');
   var el = $('setupCard');
   if (el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'start'});
 }

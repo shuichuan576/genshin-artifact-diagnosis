@@ -7,7 +7,7 @@ import path from 'node:path'
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
 const uid = process.argv[2] || '351327816'
-const base = process.argv[3] || 'http://127.0.0.1:8765/圣遗物诊断台.html'
+const base = process.argv[3] || 'http://127.0.0.1:8765/查询角色面板工具.html'
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: 'new', args: ['--no-sandbox', '--disable-gpu', '--allow-file-access-from-files'] })

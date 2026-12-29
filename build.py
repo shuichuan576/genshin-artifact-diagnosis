@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""拼装单文件 HTML：模板 + data.json + rules.js + loc.json + engine.js + assets.json -> 圣遗物诊断台.html
+"""拼装单文件 HTML：模板 + data.json + rules.js + loc.json + engine.js + assets.json -> 查询角色面板工具.html
 用法：python build.py [输出目录]   （缺省输出到本脚本所在目录）"""
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else HERE
-OUT_FILE = os.path.join(OUT_DIR, '圣遗物诊断台.html')
+OUT_FILE = os.path.join(OUT_DIR, '查询角色面板工具.html')
 
 tpl = open(os.path.join(HERE, 'app.template.html'), encoding='utf-8').read()
 data_txt = open(os.path.join(HERE, 'data.json'), encoding='utf-8').read().strip()

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-圣遗物诊断台 · 本地查询服务
-- 静态托管 圣遗物诊断台.html
+查询角色面板工具 · 本地查询服务
+- 静态托管 查询角色面板工具.html
 - /api/enka?uid=xxxx  转发 Enka.Network 请求，规避浏览器跨域限制
 仅使用 Python 标准库，无需安装任何依赖。
 """
@@ -19,7 +19,7 @@ import webbrowser
 ROOT = os.path.dirname(os.path.abspath(__file__))
 HOST = '127.0.0.1'
 PORT = 8765
-UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) miao-artifact-panel/1.0'
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) character-panel-tool/1.0'
 ENKA = 'https://enka.network/api/uid/'
 
 _cache = {}
@@ -83,7 +83,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             code, data = fetch_enka(uid)
             return self._send_json(code, data)
         if u.path == '/':
-            self.path = '/%E5%9C%A3%E9%81%97%E7%89%A9%E8%AF%8A%E6%96%AD%E5%8F%B0.html'
+            self.path = '/%E6%9F%A5%E8%AF%A2%E8%A7%92%E8%89%B2%E9%9D%A2%E6%9D%BF%E5%B7%A5%E5%85%B7.html'
         return super().do_GET()
 
 
@@ -102,7 +102,7 @@ def main():
         return
     url = 'http://%s:%d/' % (HOST, port)
     print('=' * 52)
-    print('  圣遗物诊断台 · 本地服务已启动')
+    print('  查询角色面板工具 · 本地服务已启动')
     print('  页面地址：' + url)
     print('  查询接口：' + url + 'api/enka?uid=你的UID')
     print('  关闭本窗口即停止服务')
