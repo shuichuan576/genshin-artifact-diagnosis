@@ -10,7 +10,7 @@
 - **面板零误差**：副词条按强化 roll ID 精确还原（与 miao-plugin 同一张精确值表），主词条取 Enka 服务器精确值，等级 / 突破用 Enka 显式 promote，补齐角色静态被动与全部 2 件套效果；每个角色的面板与 fightPropMap 逐项核对并在卡片上给出 ✓/✗。
 - **miao 同口径评分**：逐行移植 miao-plugin 的 `ArtisMark.js` / `ArtisMarkCfg.js`（含同分排序 tie-break），单件 0–70、五件满分 350；随角色白值、武器精炼、套装条件（绝缘 4、西风系列、绿剑 / 护摩 / 薙刀 / 猎人之径等）与 78 份角色自定义规则动态变化。
 - **毕业判定**：统一按 miao 总评 —— 175 及格 / 210 小毕业 / 245 大毕业 / 280 极限；双暴分与有效词条仅作参考指标，分析区点名拖累部位与距下一档差距。
-- **自有排版风格 V6「星轨终端 / NEXUS」**：深空玻璃拟态 HUD。深空蓝黑底（#080d1a）+ 蓝紫/青径向光晕，玻璃卡片（半透明深蓝渐变 + 1px 蓝白描边），青 #5fe6ff / 靛紫 #7b8cff / 琥珀金 #f0cf8e 点缀；全站页面外壳（页头、卡片、输入框、按钮、快照卡、展柜、敏感度）同步暗色玻璃主题。主视觉为深空立绘横幅 + 48px HUD 网格 + 青色取景角标 + 左侧青色发丝线，角色名 48px 霞鹜文楷带青色辉光。评分卡：132px 环形总分仪表（蓝→紫→金渐变弧 + 深色轨道，标签/总分/评级用 flex 严格垂直居中），右侧三列九宫格有效词条（满权重青点 + 金色数值）。天赋 70px 元素纹章大图标（内嵌技能图 64%、等级胶囊挂在图标下沿、+3 渐变 / 满级皇冠、下方「普通攻击 / 元素战技 / 元素爆发」标注）；命之座 44px 图标分栏展示。属性为 2 列玻璃小卡（40px 图标格 + 20px 数值 + 权重芯片 + 基础/加成）。装备为 136×176 深色静物展示台（琥珀聚光 + 四角取景框 + 底边渐隐，武器 contain 完整显示），右侧 22px 武器名与琥珀精炼徽章、被动 64px 可滚动。圣遗物为独立玻璃卡片行（68px 玻璃图标格 + 青色内发光、琥珀 +20 胶囊、2 列副词条含青色 ×N 强化次数、右侧单件分与彩色评级）。伤害表为深色玻璃表格（暴击纯白 / 期望青色、单值行跨列居中）。导出长图同步底色 #070b15；数值口径、评分与全部功能不变。
+- **自有排版风格 V6「星轨终端 / NEXUS」（2026-12-30 精工升级）**：深空玻璃拟态 HUD。深空蓝黑底（#080d1a）+ 蓝紫/青径向光晕，玻璃卡片（半透明深蓝渐变 + 1px 蓝白描边），青 #5fe6ff / 靛紫 #7b8cff / 琥珀金 #f0cf8e 点缀；全站页面外壳（页头、卡片、输入框、按钮、快照卡、展柜、敏感度）同步暗色玻璃主题。主视觉为深空立绘横幅 + 48px HUD 网格 + 青色取景角标 + 左侧青色发丝线，角色名 48px Noto Sans SC 加粗带青色辉光。评分卡：132px 环形总分仪表（蓝→紫→金渐变弧 + 深色轨道，标签/总分/评级用 flex 严格垂直居中），右侧三列九宫格有效词条（满权重青点 + 金色数值）。天赋 70px 元素纹章大图标（内嵌技能图 64%、等级胶囊挂在图标下沿、+3 渐变 / 满级皇冠、下方「普通攻击 / 元素战技 / 元素爆发」标注）；命之座 44px 图标分栏展示。属性为 2 列玻璃小卡（40px 图标格 + 20px 数值 + 权重芯片 + 基础/加成）。装备为 142px 金框玻璃展示卡（金渐变圆角描边 + 深蓝内胆 + 顶部暖光高光，288px PNG 底座在网页与 html2canvas 导出一致；武器图 80% 居中 + 底部 ★ 星级），右侧 24px 武器名与琥珀精炼徽章、被动 64px 可滚动。圣遗物为独立玻璃卡片行（70px 同款金框底座 + 图标 82%、金色渐变 +20 徽章压在图标下沿、2 列副词条含青色 ×N 强化次数、右侧单件分与彩色评级）。伤害表为深色玻璃表格（暴击纯白 / 期望青色、单值行跨列居中）。历史快照新增结论横幅：明确给出「这次更换：变强了 / 变弱了 / 基本持平」、miao 总分差值、变好与变差的单项标签与一句话结论，指标卡带 ▲/▼ 箭头与正负色边框。导出长图同步底色 #070b15；数值口径、评分与全部功能不变。
 - **miao 原版面板 1:1 复刻（元素/内容不变）**：按 miao-plugin `profile-detail` 模板与 CSS 逐块复刻——元素官方背景整图 + splash 头部立绘（原版同几何裁切，左全身 + 右特写）、角色名 / UID / 等级 / 命座徽标 / 好感、100px 天赋圆图标（命座加成金标 / 满级皇冠）、属性行（权重 + 白值 + 绿值）、命座六图标、总分 + 评级 + 评分规则 + 词条 eff 九宫格、武器卡（精炼 / 等级 / 攻击 / 技能描述）、五件部件卡（部件名 / 单件分 / 评级 / 强化等级 / 主副词条含 eff 与 roll 箭头）、伤害计算表、底部品牌署名。
 - **玩家信息条**：面板顶部展示玩家头像 / 昵称 Lv / 个性签名 / 当前深渊层数（X-Y，来自 Enka）/ 世界等级；角色行保留 UID / 等级 / 命座 / 好感。
 - **站街 / 进战面板切换**：触发型自增益单独预览——安娜丝塔夏工具条有「进战面板 · +40%攻击 / +48%暴伤」按钮，点击后面板同时叠加施放 E 后「荣勋」暴伤 +48%（4×12%，与 miao `calc.js` 同口径）与「银昼」被动「白冕的遗礼」攻击力 +40%（按武器精炼现算），站街 2,639.5 / 178.3% 变为进战 3,018.0 / 226.3%，下方注明「站街 → 触发后」并重算伤害表；换掉「银昼」后只保留荣勋暴伤。面板核对始终按站街值与 Enka 实测对照。
@@ -22,7 +22,7 @@
 - **伤害表目标等级可调**：工具条「目标」下拉可在 90 / 100 / 103 / 110 级间切换（默认 103，与原版 miao profile 口径一致），按新等级重算伤害表防御乘区（星烁反应类伤害按 miao 引擎口径不计防御，数值不随目标等级变化；默认 103 口径下的 oracle 逐行比对仍零误差）。
 - **流派选择**：玩家信息条上的「流派·推荐 ⇄」胶囊（点击循环）与工具条下拉可切换 推荐（miao 原版权重）/ 输出 / 辅助 / 生存，单件分、总评、评级、评分规则标题与词条权重实时重算（默认 miao，与官方口径完全一致）。
 - **自有品牌图标**：自绘 logo（青绿渐变圆角方块 + 金色四角星 + 右下对勾小圆章）用于网页 favicon、面板顶栏与底部署名。
-- **字体**：角色名 / 分区标题 = 霞鹜文楷（内嵌子集），面板正文与数字 = 系统 Bahnschrift / Segoe UI / 微软雅黑（随系统渲染，导出长图同样生效）；站酷快乐体与 Fredoka 子集仍随包内嵌（页面其他区块与旧版字段沿用），fontTools 子集化为 woff2（`fonts_dl/` 存原始 TTF）。
+- **字体**：中文 = Noto Sans SC（wght 100-900 变量字体，内嵌 woff2 子集），数字与英文 = Rajdhani SemiBold / Bold（内嵌子集，HUD 风格几何数字）；面板与整页外壳统一使用 `HUD, CN` 字体栈（英文/数字走 Rajdhani、中文自动回退 Noto Sans SC），导出长图同样生效。fontTools 子集化，`fonts_dl/` 存原始 TTF（OFL 1.1）。
 - **伤害计算内容一致**：伤害表不是视觉模仿——逐行移植 miao 原版 dmg 引擎（`DmgCalc/DmgAttr/DmgBuffs/DmgMastery/DmgCalcMeta` + 武器/套装/133 份角色 `calc.js`），目标 103 级与原版 profile 默认一致；oracle 脚本直接运行原版核心文件（真实 lodash + 原版 Meta/Format/Weapon/ArtifactSet）同输入逐行比对**零误差**。页内不显示任何 QQ 机器人命令提示文案。
 - **角色官方图**：splash 与元素背景 / 天赋框 / 命座图标等全部取自 miao-plugin 自带官方资源，压缩内嵌单文件（129 角色全覆盖，旅行者按元素兜底），离线可用、导出无跨域问题。
 - **一键面板长图导出**：「保存为图片」用内嵌 html2canvas 把整张面板（含背景图、自动隐藏操作按钮）导出为单张 PNG 长图，文件名含角色名与总分，分享只需一张图。
@@ -91,7 +91,7 @@ python build_assets.py
 python build.py
 ```
 
-`char_imgs.json`（129 角色压缩立绘）、`engine.js`（伤害引擎）、`html2canvas.min.js`（导出组件）与 `fonts_dl/`（三款 OFL 原始字体）已随仓库提供；`assets.json`（面板立绘/图标/贴纸/字体子集，约 45MB）体积较大**不入库**，需要时执行第 5 步约 2 分钟再生。只想换字体/贴纸而不重做 300+ 图标时，可在已有 `assets.json` 的基础上用 `FONTS_ONLY=1 python build_assets.py` 快速路径（仅重跑字体子集段）。成品 `查询角色面板工具.html` 已内嵌全部资产，克隆后无需执行第 3–5 步即可直接运行。
+`char_imgs.json`（129 角色压缩立绘）、`engine.js`（伤害引擎）、`html2canvas.min.js`（导出组件）与 `fonts_dl/`（OFL 原始字体（Noto Sans SC / Rajdhani））已随仓库提供；`assets.json`（面板立绘/图标/贴纸/字体子集，约 45MB）体积较大**不入库**，需要时执行第 5 步约 2 分钟再生。只想换字体/贴纸而不重做 300+ 图标时，可在已有 `assets.json` 的基础上用 `FONTS_ONLY=1 python build_assets.py` 快速路径（仅重跑字体子集段）。成品 `查询角色面板工具.html` 已内嵌全部资产，克隆后无需执行第 3–5 步即可直接运行。
 
 ## 验证脚本（Node.js ≥ 22.15）
 
@@ -133,8 +133,8 @@ build_char_imgs.py    从 miao-plugin 官方图生成压缩立绘资产（需 Pi
 char_imgs.json        129 角色压缩官方立绘 base64（生成物）
 build_engine.py       打包 miao 原版伤害引擎 -> engine.js（一次性）
 engine.js             伤害引擎（原版 dmg 模型逐行 + shim + 133 份角色/武器/套装 calc.js，生成物）
-build_assets.py       生成面板立绘/图标/品牌标/字体子集资产（需 Pillow + fonttools，一次性）
-fonts_dl/             原始字体 TTF（站酷快乐体 / 霞鹜文楷 Medium / Fredoka，OFL 1.1，供 build_assets.py 子集化）
+build_assets.py       生成面板立绘/图标/品牌标/字体子集/金色展示框资产（需 Pillow + fonttools，一次性；仅更新字体可用 build_fonts.py，仅更新金框可用 build_frame.py）
+fonts_dl/             原始字体 TTF（Noto Sans SC 变量字体 / Rajdhani SemiBold / Rajdhani Bold，OFL 1.1，供 build_assets.py / build_fonts.py 子集化）
 assets.json           立绘/命座/天赋/武器/部件图标 + 贴纸 + UI 雪碧图 + 字体子集 base64（生成物，不入库，build_assets.py 再生）
 html2canvas.min.js    面板导出长图组件（MIT，html2canvas 1.4.1）
 data.json             角色/武器/套装/精确值表/权重等静态数据（生成物）
@@ -146,7 +146,7 @@ verify/               oracle 对照与真实数据验证脚本
 ## 数据来源与致谢
 
 - [miao-plugin](https://github.com/TimeBubbles/miao-plugin)（MIT，Copyright (c) 2023 Yoimiya）及 [AxiuCN fork](https://github.com/AxiuCN/miao-plugin)（对齐 commit `285c22e`，2026-12-23）：角色 / 武器 / 圣遗物数据、精确值表、评分算法与角色规则。原始许可证文本见 [NOTICE](NOTICE)。
-- 字体（[SIL Open Font License 1.1](https://openfontlicense.org)）：[ZCOOL KuaiLe 站酷快乐体](https://fonts.google.com/specimen/ZCOOL+KuaiLe)、[LXGW WenKai 霞鹜文楷](https://github.com/lxgw/LxgwWenKai)、[Fredoka](https://fonts.google.com/specimen/Fredoka)；页面内为子集化 woff2，原始 TTF 见 `fonts_dl/`。
+- 字体（[SIL Open Font License 1.1](https://openfontlicense.org)）：[Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)、[Rajdhani](https://fonts.google.com/specimen/Rajdhani)；页面内为子集化 woff2，原始 TTF 见 `fonts_dl/`。
 - 面板版式参照小黑盒（Heybox）原神角色面板的信息层次与栅格，仅作设计参考，未使用其任何代码、图标或美术素材。
 - [Enka.Network](https://enka.network)：UID 公开展柜数据 API。
 - [html2canvas](https://github.com/niklasvh/html2canvas)（MIT）：面板导出长图。

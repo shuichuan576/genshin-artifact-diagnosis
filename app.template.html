@@ -31,7 +31,7 @@
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-family:HUD,CN,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
   font-size:14px;line-height:1.6;
   background:
     radial-gradient(1100px 520px at 88% -8%, #eae4d9 0%, transparent 60%),
@@ -114,9 +114,10 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .asum-note{font-size:12px;color:var(--ink3);width:100%}
 .acard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
 /* ---- miao-plugin 原版面板 1:1 复刻（profile-detail.css / common.css 同口径，600px 宽） ---- */
-@font-face{font-family:'Number';src:url('__FONT_NUM__') format('woff2');font-display:swap}
-@font-face{font-family:'NZBZ';src:url('__FONT_TITLE__') format('woff2');font-display:swap}
-@font-face{font-family:'YS';src:url('__FONT_BODY__') format('woff2');font-display:swap}
+/* 字体：Noto Sans SC 变量字体（中文）+ Rajdhani（数字 / 英文 HUD 字体） */
+@font-face{font-family:'HUD';src:url('__FONT_NUM__') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'HUD';src:url('__FONT_TITLE__') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'CN';src:url('__FONT_BODY__') format('woff2');font-weight:100 900;font-display:swap}
 .miao-wrap{margin-top:14px;overflow-x:auto}
 .miao-toolbar{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:flex-end;align-items:center;margin:0 0 8px}
 .flow-lab{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);font-weight:700}.flow-lab select{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;color:var(--ink);font-family:inherit;font-size:13px}
@@ -143,7 +144,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .mp-save{background:rgba(6,20,16,.72);border:1px solid #86efac;color:#bbf7d0}
 .mp-save:disabled{opacity:.6;cursor:default}
 .mp-apply{background:rgba(8,24,44,.72);border:1px solid #38bdf8;color:#bae6fd}
-.miao{width:600px;margin:0 auto;padding:20px 15px 10px;background-color:#0c1520;background-size:contain;color:#fff;font-size:18px;font-family:Number,YS,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;box-shadow:0 8px 30px rgba(4,16,30,.45)}
+.miao{width:600px;margin:0 auto;padding:20px 15px 10px;background-color:#0c1520;background-size:contain;color:#fff;font-size:18px;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif;overflow:hidden;box-shadow:0 8px 30px rgba(4,16,30,.45)}
 .miao *{margin:0;padding:0;box-sizing:border-box}
 .miao ul,.miao li{list-style:none}
 .miao .profile-cont{padding:0 10px;margin-right:5px}
@@ -152,7 +153,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .basic:after{content:"";display:block;position:absolute;left:8px;top:115px;bottom:0;right:8px;box-shadow:0 0 2px 0 #fff;border-radius:5px;z-index:1}
 .miao .main-pic{width:1400px;height:500px;background-size:contain;background-repeat:no-repeat;background-position:center;margin-left:-545px;position:relative;z-index:2}
 .miao .detail{position:absolute;right:20px;top:20px;color:#fff;z-index:3}
-.miao .char-name{font-size:50px;font-family:Number,NZBZ,YS,"PingFang SC",sans-serif;text-shadow:0 0 3px #000,2px 2px 4px rgba(0,0,0,.7);text-align:right;line-height:1.15}
+.miao .char-name{font-size:50px;font-family:HUD,CN,'PingFang SC',sans-serif;text-shadow:0 0 3px #000,2px 2px 4px rgba(0,0,0,.7);text-align:right;line-height:1.15}
 .miao .char-lv{margin-bottom:20px;text-shadow:0 0 3px #000,2px 2px 4px rgba(0,0,0,.7);text-align:right;font-size:16px}
 .miao .char-lv .cons{margin-left:5px;vertical-align:bottom;display:inline-block;padding:0 5px;border-radius:4px;font-size:14px}
 .miao .cons-0{background:#666;color:#fff}.miao .cons-1{background:#5cbac2;color:#fff}.miao .cons-2{background:#339d61;color:#fff}.miao .cons-3{background:#3e95b9;color:#fff}.miao .cons-4{background:#3955b7;color:#fff}.miao .cons-5{background:#531ba9cf;color:#fff}.miao .cons-6{background:#ff5722;color:#fff}
@@ -279,7 +280,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .copyright{font-size:14px;text-align:center;color:#fff;position:relative;padding-left:10px;text-shadow:1px 1px 1px #000;margin:10px 0}
 .miao .copyright .version{color:#d3bc8e;display:inline-block;padding:0 3px}
 /* ==== 自有排版风格 V6「星轨终端 / NEXUS」：深空玻璃拟态 HUD —— 电影感立绘 + 居中环形总分卡 + 徽章化大图标（天赋 70px / 命座 44px / 武器 136px 展示台 / 圣遗物 68px 玻璃格）+ 玻璃清单，元素与功能全部保留 ==== */
-.miao{width:880px;max-width:100%;margin:0 auto;padding:0!important;border:1px solid rgba(120,170,255,.20);border-radius:22px;overflow:hidden;color:#eef3ff;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;letter-spacing:0;text-shadow:none;
+.miao{width:880px;max-width:100%;margin:0 auto;padding:0!important;border:1px solid rgba(120,170,255,.20);border-radius:22px;overflow:hidden;color:#eef3ff;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;letter-spacing:0;text-shadow:none;
   background:radial-gradient(760px 340px at 88% -70px,rgba(74,124,255,.24),transparent 62%),radial-gradient(620px 300px at -8% 5%,rgba(60,220,255,.10),transparent 58%),#080d1a;
   box-shadow:0 30px 80px -34px rgba(0,8,30,.9),0 0 0 1px rgba(255,255,255,.03) inset}
 .miao .profile-cont{padding:0!important;margin:0!important;background:transparent}
@@ -288,9 +289,9 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:54px;padding:0 28px;background:rgba(8,13,26,.72);border-bottom:1px solid rgba(130,170,255,.12)}
 .miao .xf-brand{display:flex;align-items:center;gap:9px;min-width:0}
 .miao .xf-brand .brand-logo{width:22px;height:22px;border-radius:6px;display:block;flex:none}
-.miao .xf-brand span{font-family:YS,serif;font-size:15px;font-weight:700;letter-spacing:2.8px;color:#f2f6ff;white-space:nowrap}
+.miao .xf-brand span{font-family:HUD,CN,serif;font-size:15px;font-weight:700;letter-spacing:2.8px;color:#f2f6ff;white-space:nowrap}
 .miao .xf-brand i{display:block;width:1px;height:12px;background:rgba(130,170,255,.28);margin:0 2px}
-.miao .xf-brand em{font-style:normal;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:8.5px;font-weight:600;letter-spacing:3px;color:#5fe6ff;white-space:nowrap}
+.miao .xf-brand em{font-style:normal;font-family:HUD,CN,sans-serif;font-size:8.5px;font-weight:600;letter-spacing:3px;color:#5fe6ff;white-space:nowrap}
 .miao .xf-meta{display:flex;align-items:center;gap:14px;font-size:9.5px;color:#7d8fb0;letter-spacing:1.2px;white-space:nowrap}
 .miao .xf-meta b{color:#9fb6da;font-weight:600;letter-spacing:1.4px}
 
@@ -313,10 +314,10 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-eyebrow i{display:block;width:22px;height:2px;background:#5fe6ff;flex:none;border-radius:1px}
 .miao .xf-eyebrow span{font-size:10px;letter-spacing:4.5px;color:#9fe9ff;font-weight:600;white-space:nowrap}
 .miao .xf-eyebrow em{font-style:normal;font-size:8px;letter-spacing:3px;color:rgba(255,255,255,.36);white-space:nowrap}
-.miao .xf-hero .char-name{margin:14px 0 0!important;font-family:YS,serif;font-size:48px;font-weight:700;line-height:1.14;letter-spacing:6px;color:#fff!important;text-align:left!important;text-shadow:0 0 34px rgba(95,230,255,.32),0 4px 24px rgba(0,0,0,.6)!important;white-space:nowrap}
+.miao .xf-hero .char-name{margin:14px 0 0!important;font-family:HUD,CN,serif;font-size:48px;font-weight:700;line-height:1.14;letter-spacing:6px;color:#fff!important;text-align:left!important;text-shadow:0 0 34px rgba(95,230,255,.32),0 4px 24px rgba(0,0,0,.6)!important;white-space:nowrap}
 .miao .xf-hero .xf-rule{width:58px;height:2px;margin:15px 0 15px;background:linear-gradient(90deg,#5fe6ff,rgba(95,230,255,0))}
 .miao .xf-hero .xf-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.miao .xf-hero .xf-tags span{display:inline-block;height:24px;line-height:22px;padding:0 10px;border-radius:6px;background:rgba(10,20,42,.55);border:1px solid rgba(130,180,255,.22);color:#cfe0ff!important;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:10.5px;letter-spacing:.4px;white-space:nowrap;text-shadow:none!important}
+.miao .xf-hero .xf-tags span{display:inline-block;height:24px;line-height:22px;padding:0 10px;border-radius:6px;background:rgba(10,20,42,.55);border:1px solid rgba(130,180,255,.22);color:#cfe0ff!important;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif;font-size:10.5px;letter-spacing:.4px;white-space:nowrap;text-shadow:none!important}
 .miao .xf-hero .xf-tags span.cons{background:linear-gradient(135deg,#5fe6ff,#7b8cff)!important;border-color:transparent!important;color:#04101f!important;font-weight:700}
 .miao .xf-hero .xf-tags .ppill b{color:#f0cf8e;font-weight:600;margin-left:4px}
 .miao .xf-hero .xf-tags .ppill{color:#9fb6da!important}
@@ -325,10 +326,10 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-hero .pinfo .pava{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid rgba(95,230,255,.55);background:#1b2338;overflow:hidden;padding:1px}
 .miao .xf-hero .pinfo .pava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .miao .xf-hero .pinfo .pmain{flex:1;min-width:0}
-.miao .xf-hero .pinfo .pname{display:flex;align-items:center;gap:6px;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;line-height:18px;font-weight:600;color:#fff;letter-spacing:.6px;text-shadow:none;white-space:nowrap;overflow:hidden}
-.miao .xf-hero .pinfo .pname small{flex:none;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:9px;line-height:14px;font-weight:600;color:#8fe9ff;background:rgba(95,230,255,.12);border:1px solid rgba(95,230,255,.28);border-radius:999px;padding:0 6px;margin:0;letter-spacing:.6px}
+.miao .xf-hero .pinfo .pname{display:flex;align-items:center;gap:6px;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif;font-size:12.5px;line-height:18px;font-weight:600;color:#fff;letter-spacing:.6px;text-shadow:none;white-space:nowrap;overflow:hidden}
+.miao .xf-hero .pinfo .pname small{flex:none;font-family:HUD,CN,sans-serif;font-size:9px;line-height:14px;font-weight:600;color:#8fe9ff;background:rgba(95,230,255,.12);border:1px solid rgba(95,230,255,.28);border-radius:999px;padding:0 6px;margin:0;letter-spacing:.6px}
 .miao .xf-hero .pinfo .psign{font-size:10.5px;line-height:15px;color:#8ea3c4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.miao .xf-hero .pinfo .flow-chip{flex:none;display:inline-block;margin:0 0 0 10px;padding:0 11px;height:26px;line-height:24px;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:10px;font-weight:600;border-radius:999px;border:1px solid rgba(95,230,255,.5);background:rgba(95,230,255,.06);color:#8fe9ff;letter-spacing:.6px;cursor:pointer;vertical-align:middle;text-shadow:none;white-space:nowrap}
+.miao .xf-hero .pinfo .flow-chip{flex:none;display:inline-block;margin:0 0 0 10px;padding:0 11px;height:26px;line-height:24px;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif;font-size:10px;font-weight:600;border-radius:999px;border:1px solid rgba(95,230,255,.5);background:rgba(95,230,255,.06);color:#8fe9ff;letter-spacing:.6px;cursor:pointer;vertical-align:middle;text-shadow:none;white-space:nowrap}
 .miao .xf-hero .pinfo .flow-chip:hover{background:rgba(95,230,255,.16)}
 
 /* ---- 主体 ---- */
@@ -345,8 +346,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-ring .bar{stroke:url(#xfRingGrad);stroke-linecap:round}
 .miao .arti-mark-cont .arti-stat-ret{position:absolute!important;left:0!important;top:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:132px!important;height:132px!important;padding:0!important;margin:0!important;text-align:center;line-height:1!important}
 .miao .arti-mark-cont .arti-stat-ret>span{display:block!important;height:auto!important;font-size:9px!important;line-height:12px!important;letter-spacing:2.4px;color:#8fa6ca;text-shadow:none;margin:0 0 1px;padding:0}
-.miao .arti-mark-cont .arti-stat-ret strong.xf-total{display:block!important;height:auto!important;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700;font-size:33px;line-height:36px;letter-spacing:.5px;color:#fff;text-shadow:0 0 22px rgba(95,230,255,.35);margin:0;padding:0}
-.miao .arti-mark-cont .arti-stat-ret strong[class*="mark-"]{position:static!important;display:block!important;height:auto!important;padding:0!important;margin:1px 0 0!important;border:none!important;border-radius:0;background:transparent!important;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700;font-size:12px;line-height:15px;letter-spacing:2.6px;transform:none;text-shadow:none}
+.miao .arti-mark-cont .arti-stat-ret strong.xf-total{display:block!important;height:auto!important;font-family:HUD,CN,sans-serif;font-weight:700;font-size:33px;line-height:36px;letter-spacing:.5px;color:#fff;text-shadow:0 0 22px rgba(95,230,255,.35);margin:0;padding:0}
+.miao .arti-mark-cont .arti-stat-ret strong[class*="mark-"]{position:static!important;display:block!important;height:auto!important;padding:0!important;margin:1px 0 0!important;border:none!important;border-radius:0;background:transparent!important;font-family:HUD,CN,sans-serif;font-weight:700;font-size:12px;line-height:15px;letter-spacing:2.6px;transform:none;text-shadow:none}
 .miao .arti-mark-cont .arti-stat-ret strong.mark-ACE,.miao .arti-mark-cont .arti-stat-ret strong.mark-MAX,.miao .arti-mark-cont .arti-stat-ret strong.mark-SSS,.miao .arti-mark-cont .arti-stat-ret strong.mark-SS{color:#f0cf8e}
 .miao .arti-mark-cont .arti-stat-ret strong.mark-S,.miao .arti-mark-cont .arti-stat-ret strong.mark-A{color:#8fe9ff}
 .miao .arti-mark-cont .arti-stat-ret strong.mark-B,.miao .arti-mark-cont .arti-stat-ret strong.mark-C,.miao .arti-mark-cont .arti-stat-ret strong.mark-D{color:#7d8fb0;letter-spacing:1.5px}
@@ -354,7 +355,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-score-info{width:100%;min-width:0}
 .miao .xf-eff-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(130,170,255,.14)}
 .miao .xf-eff-head span{font-size:11.5px;font-weight:600;letter-spacing:1.8px;color:#cfe0ff}
-.miao .xf-eff-head em{font-style:normal;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.6px;color:#5f7398}
+.miao .xf-eff-head em{font-style:normal;font-family:HUD,CN,sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.6px;color:#5f7398}
 .miao .arti-mark-cont .arti-all-attr{width:100%;min-width:0;height:auto!important}
 .miao .arti-info{width:100%!important;min-width:0;display:block!important}
 .miao .arti-mark-cont .arti-info ul.arti-attr{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0 20px;width:100%!important;height:auto!important;margin:0!important;padding:0!important;position:static!important;background:transparent!important;border-radius:0!important;overflow:visible!important;backdrop-filter:none!important}
@@ -362,7 +363,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .arti-mark-cont .arti-info ul.arti-attr li.empty{opacity:.16}
 .miao .arti-mark-cont .arti-info ul.arti-attr li span.title{display:inline-flex!important;align-items:center;flex:0 1 auto;min-width:0;width:auto!important;padding:0!important;font-size:11px!important;line-height:29px;letter-spacing:.3px;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
 .miao .arti-mark-cont .arti-info ul.arti-attr li span.title::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#3d4d6b;margin-right:7px;flex:none}
-.miao .arti-mark-cont .arti-info ul.arti-attr li span.val{display:block!important;flex:none;padding:0!important;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:600;font-size:11.5px!important;color:inherit;line-height:29px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.miao .arti-mark-cont .arti-info ul.arti-attr li span.val{display:block!important;flex:none;padding:0!important;font-family:HUD,CN,sans-serif;font-weight:600;font-size:11.5px!important;color:inherit;line-height:29px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .miao .arti-mark-cont .arti-info ul.arti-attr li.great{color:#f4f7ff}
 .miao .arti-mark-cont .arti-info ul.arti-attr li.great span.title{font-weight:700}
 .miao .arti-mark-cont .arti-info ul.arti-attr li.great span.title::before{background:#5fe6ff;box-shadow:0 0 6px rgba(95,230,255,.8)}
@@ -381,13 +382,13 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-kit-cons{flex:1}
 .miao .xf-kit-div{width:1px;flex:none;background:linear-gradient(180deg,transparent,rgba(130,170,255,.22) 18%,rgba(130,170,255,.22) 82%,transparent)}
 .miao .xf-kit-label{display:flex;align-items:baseline;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:1.6px;color:#9fb6da;white-space:nowrap}
-.miao .xf-kit-label em{font-style:normal;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:8px;font-weight:600;letter-spacing:2.4px;color:#5f7398}
-.miao .xf-kit-label b{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:10px;font-weight:700;color:#8fe9ff;letter-spacing:.8px;margin-left:2px}
+.miao .xf-kit-label em{font-style:normal;font-family:HUD,CN,sans-serif;font-size:8px;font-weight:600;letter-spacing:2.4px;color:#5f7398}
+.miao .xf-kit-label b{font-family:HUD,CN,sans-serif;font-size:10px;font-weight:700;color:#8fe9ff;letter-spacing:.8px;margin-left:2px}
 .miao .xf-kit .char-talents{display:flex!important;width:auto!important;margin:0!important;gap:16px}
 .miao .xf-kit .char-talents .talent-item{flex:none!important;display:flex;flex-direction:column;align-items:center;width:74px}
 .miao .xf-kit .talent-icon{position:relative;width:70px!important;height:70px!important;padding:0!important;display:block!important;border-radius:50%!important;margin:0!important;background-size:114% 114%!important;background-repeat:no-repeat!important;background-position:center center!important;background-color:transparent!important;box-shadow:0 10px 22px -10px rgba(0,0,0,.85);z-index:1}
 .miao .xf-kit .talent-icon .talent-icon-img{position:absolute!important;top:50%!important;left:50%!important;width:64%!important;height:64%!important;margin:-32% 0 0 -32%!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center center!important}
-.miao .xf-kit .talent-icon strong{position:absolute!important;left:50%!important;bottom:-8px!important;width:34px!important;height:18px!important;line-height:17px!important;margin:0 0 0 -17px!important;padding:0!important;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:11px;font-weight:700;text-align:center;border-radius:999px;background:#0b1428!important;color:#8fe9ff!important;border:1px solid rgba(95,230,255,.5);box-shadow:0 0 0 2px #0a1122,0 4px 10px rgba(0,0,0,.5)!important;letter-spacing:0;text-shadow:none}
+.miao .xf-kit .talent-icon strong{position:absolute!important;left:50%!important;bottom:-8px!important;width:34px!important;height:18px!important;line-height:17px!important;margin:0 0 0 -17px!important;padding:0!important;font-family:HUD,CN,sans-serif;font-size:11px;font-weight:700;text-align:center;border-radius:999px;background:#0b1428!important;color:#8fe9ff!important;border:1px solid rgba(95,230,255,.5);box-shadow:0 0 0 2px #0a1122,0 4px 10px rgba(0,0,0,.5)!important;letter-spacing:0;text-shadow:none}
 .miao .xf-kit .talent-icon.talent-plus strong{background:linear-gradient(135deg,#5fe6ff,#7b8cff)!important;color:#04101f!important;border-color:transparent}
 .miao .xf-kit .talent-icon.talent-crown:after{content:""!important;display:block!important;position:absolute!important;left:50%!important;top:-9px!important;width:20px!important;height:20px!important;margin-left:-10px!important;background-size:contain!important;background-repeat:no-repeat!important}
 .miao .xf-kit .talent-cap{display:block;margin-top:15px;font-size:10px;line-height:12px;letter-spacing:1.6px;color:#8ea3c4;text-align:center;white-space:nowrap}
@@ -400,9 +401,9 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 
 /* ---- 分区标题 ---- */
 .miao .xf-sec{display:flex;align-items:center;gap:10px;padding:22px 2px 12px}
-.miao .xf-sec b{display:flex;align-items:center;gap:8px;flex:none;font-family:YS,serif;font-size:15px;font-weight:700;line-height:20px;color:#f4f7ff;letter-spacing:2.4px;white-space:nowrap}
-.miao .xf-sec b span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:18px;border-radius:5px;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:10px;font-weight:700;color:#8fe9ff;letter-spacing:.5px;background:rgba(95,230,255,.10);border:1px solid rgba(95,230,255,.35)}
-.miao .xf-sec em{font-style:normal;flex:none;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.8px;color:#5f7398;white-space:nowrap}
+.miao .xf-sec b{display:flex;align-items:center;gap:8px;flex:none;font-family:HUD,CN,serif;font-size:15px;font-weight:700;line-height:20px;color:#f4f7ff;letter-spacing:2.4px;white-space:nowrap}
+.miao .xf-sec b span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:18px;border-radius:5px;font-family:HUD,CN,sans-serif;font-size:10px;font-weight:700;color:#8fe9ff;letter-spacing:.5px;background:rgba(95,230,255,.10);border:1px solid rgba(95,230,255,.35)}
+.miao .xf-sec em{font-style:normal;flex:none;font-family:HUD,CN,sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.8px;color:#5f7398;white-space:nowrap}
 .miao .xf-sec i{flex:1;height:1px;background:linear-gradient(90deg,rgba(130,170,255,.32),rgba(130,170,255,0))}
 .miao .xf-sec u{flex:none;text-decoration:none;font-size:9.5px;letter-spacing:.3px;color:#6d7e9e;white-space:nowrap}
 
@@ -414,107 +415,99 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-main .char-attr li .icon i{display:block;width:16px!important;height:16px!important;background-size:auto 16px!important}
 .miao .xf-main .char-attr li .title{grid-column:2;grid-row:1;align-self:end;font-size:10.5px;line-height:14px;color:#8ea3c4;letter-spacing:.6px;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:auto!important;padding:0!important}
 .miao .xf-main .char-attr li .weight{grid-column:3;grid-row:1;align-self:end;justify-self:end;width:auto!important;margin:0!important;line-height:1}
-.miao .xf-main .char-attr li .weight span{display:block;width:auto!important;height:16px!important;line-height:15px!important;padding:0 6px;margin:0!important;border-radius:5px;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:600;font-size:9px;letter-spacing:.3px;background:rgba(130,170,255,.10);color:#9fb6da;border:1px solid transparent}
+.miao .xf-main .char-attr li .weight span{display:block;width:auto!important;height:16px!important;line-height:15px!important;padding:0 6px;margin:0!important;border-radius:5px;font-family:HUD,CN,sans-serif;font-weight:600;font-size:9px;letter-spacing:.3px;background:rgba(130,170,255,.10);color:#9fb6da;border:1px solid transparent}
 .miao .xf-main .char-attr li .weight span.gold{background:rgba(240,207,142,.12);color:#f0cf8e;border-color:rgba(240,207,142,.28)}
-.miao .xf-main .char-attr li .value{grid-column:2;grid-row:2;align-self:start;width:auto!important;padding:0!important;text-align:left!important;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:600;font-size:20px;line-height:25px;color:#fff;text-shadow:none;white-space:nowrap;letter-spacing:.3px;font-variant-numeric:tabular-nums}
-.miao .xf-main .char-attr li .value2{grid-column:3;grid-row:2;align-self:start;display:flex!important;flex-direction:column;align-items:flex-end;justify-content:flex-start;width:auto!important;height:auto!important;padding:0!important;background:transparent!important;line-height:12px!important;text-align:right!important;white-space:nowrap;font-family:"Bahnschrift","Segoe UI",sans-serif}
+.miao .xf-main .char-attr li .value{grid-column:2;grid-row:2;align-self:start;width:auto!important;padding:0!important;text-align:left!important;font-family:HUD,CN,sans-serif;font-weight:600;font-size:20px;line-height:25px;color:#fff;text-shadow:none;white-space:nowrap;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.miao .xf-main .char-attr li .value2{grid-column:3;grid-row:2;align-self:start;display:flex!important;flex-direction:column;align-items:flex-end;justify-content:flex-start;width:auto!important;height:auto!important;padding:0!important;background:transparent!important;line-height:12px!important;text-align:right!important;white-space:nowrap;font-family:HUD,CN,sans-serif}
 .miao .xf-main .char-attr li .value2 span{display:block;height:auto!important;line-height:13px!important;font-size:9px;color:#6d7e9e;text-shadow:none;padding:0;letter-spacing:.1px}
 .miao .xf-main .char-attr li .value2 .plus{color:#f0cf8e;font-weight:600}
 .miao .xf-main .char-attr li .value2 .base.zero{color:#3d4d6b}
 
-/* ---- 装备：大号静物展示台 ---- */
+/* ---- 装备：金框静物卡 ---- */
 .miao .artis{display:block!important;width:auto!important;margin:0!important;padding:0!important;flex-wrap:nowrap!important;background:transparent!important}
 .miao .artis-weapon{width:100%!important;margin:0!important}
-.miao .artis-weapon .item.weapon{display:grid!important;grid-template-columns:136px minmax(0,1fr);grid-template-rows:auto auto;position:relative;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid rgba(130,170,255,.16)!important;border-radius:16px!important;overflow:hidden!important;background:linear-gradient(180deg,rgba(20,31,56,.72),rgba(10,17,32,.86))!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 16px 36px -24px rgba(0,0,0,.8)!important}
-.miao .artis-weapon .weapon .img{position:relative!important;grid-row:1/3;grid-column:1;left:auto!important;top:auto!important;right:auto!important;width:136px!important;height:auto!important;min-height:176px;background-color:#070d1b!important;background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;border-right:1px solid rgba(130,170,255,.12)!important;z-index:1}
-.miao .artis-weapon .weapon .img:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(240,207,142,.20),rgba(240,207,142,.05) 42%,transparent 70%),linear-gradient(0deg,rgba(7,13,27,.85),rgba(7,13,27,0) 38%)}
-.miao .artis-weapon .weapon .img:after{content:"";position:absolute;left:10px;top:10px;right:10px;bottom:10px;pointer-events:none;opacity:.55;
-  background:
-   linear-gradient(#5fe6ff,#5fe6ff) 0 0/16px 1px no-repeat,
-   linear-gradient(#5fe6ff,#5fe6ff) 0 0/1px 16px no-repeat,
-   linear-gradient(#5fe6ff,#5fe6ff) 100% 0/16px 1px no-repeat,
-   linear-gradient(#5fe6ff,#5fe6ff) 100% 0/1px 16px no-repeat,
-   linear-gradient(#5fe6ff,#5fe6ff) 0 100%/16px 1px no-repeat,
-   linear-gradient(#5fe6ff,#5fe6ff) 0 100%/1px 16px no-repeat,
-   linear-gradient(#5fe6ff,#5fe6ff) 100% 100%/16px 1px no-repeat,
-   linear-gradient(#5fe6ff,#5fe6ff) 100% 100%/1px 16px no-repeat}
-.miao .artis-weapon .weapon .head{position:static!important;grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:3px;height:auto!important;min-height:0!important;padding:16px 22px 8px 20px!important;border:none!important;border-radius:0!important;background:transparent!important;z-index:auto;text-shadow:none}
-.miao .artis-weapon .weapon .head strong{display:block;max-width:100%;margin:0!important;font-family:YS,serif;font-size:22px;font-weight:700;line-height:28px;letter-spacing:1.6px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.miao .artis-weapon .weapon .head .info{display:flex;align-items:center;gap:0;margin:0!important;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:10.5px;line-height:16px;color:#8ea3c4;white-space:nowrap;letter-spacing:.4px}
-.miao .artis-weapon .weapon .affix{display:inline-block;width:auto!important;height:20px!important;line-height:18px!important;margin:0 8px 0 0!important;padding:0 8px!important;border-radius:5px;background:rgba(240,207,142,.12)!important;border:1px solid rgba(240,207,142,.35);color:#f0cf8e!important;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.6px}
+.miao .artis-weapon .item.weapon{display:grid!important;grid-template-columns:160px minmax(0,1fr);grid-template-rows:auto auto;position:relative;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid rgba(240,207,142,.22)!important;border-radius:18px!important;overflow:hidden!important;background:linear-gradient(135deg,rgba(36,29,24,.55),rgba(14,19,34,.94) 48%,rgba(9,14,27,.97))!important;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 38px -26px rgba(0,0,0,.85)!important}
+.miao .artis-weapon .weapon .wico{position:relative;grid-row:1/3;grid-column:1;align-self:center;justify-self:center;width:142px;height:142px;padding:0;border:none;background:url('__UI_GOLDFRAME__') center/100% 100% no-repeat;z-index:1}
+.miao .artis-weapon .weapon .img{position:absolute!important;left:10%!important;top:10%!important;right:auto!important;width:80%!important;height:80%!important;min-height:0!important;margin:0!important;background-color:transparent!important;background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;border:none!important;border-radius:0!important;box-shadow:none!important;z-index:2}
+.miao .artis-weapon .weapon .wstar{position:absolute;left:0;right:0;bottom:8px;font-style:normal;font-family:HUD,CN,sans-serif;font-size:9px;line-height:10px;letter-spacing:2px;text-align:center;color:#f5d795;text-shadow:0 1px 3px rgba(0,0,0,.9);z-index:3;white-space:nowrap}
+.miao .artis-weapon .weapon .head{position:static!important;grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:3px;height:auto!important;min-height:0!important;padding:15px 20px 8px 16px!important;border:none!important;border-radius:0!important;background:transparent!important;z-index:auto;text-shadow:none}
+.miao .artis-weapon .weapon .head strong{display:block;max-width:100%;margin:0!important;font-family:HUD,CN,serif;font-size:24px;font-weight:700;line-height:30px;letter-spacing:1.6px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miao .artis-weapon .weapon .head .info{display:flex;align-items:center;gap:0;margin:0!important;font-family:HUD,CN,sans-serif;font-size:10.5px;line-height:16px;color:#8ea3c4;white-space:nowrap;letter-spacing:.4px}
+.miao .artis-weapon .weapon .affix{display:inline-block;width:auto!important;height:20px!important;line-height:18px!important;margin:0 8px 0 0!important;padding:0 8px!important;border-radius:5px;background:rgba(240,207,142,.12)!important;border:1px solid rgba(240,207,142,.35);color:#f0cf8e!important;font-family:HUD,CN,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.6px}
 .miao .artis-weapon .weapon .affix::after{content:none!important}
 .miao .artis-weapon .weapon .weapon-attr{position:static!important;display:flex!important;flex-wrap:wrap;gap:6px 26px;width:auto!important;height:auto!important;margin-top:5px;padding:0!important;background:transparent!important;line-height:1;text-align:left;text-shadow:none}
-.miao .artis-weapon .weapon .weapon-attr div{flex:none;width:auto!important;padding:0!important;border:none!important;background:transparent!important;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;line-height:18px;color:#eef3ff;white-space:nowrap;font-weight:600;letter-spacing:.2px}
+.miao .artis-weapon .weapon .weapon-attr div{flex:none;width:auto!important;padding:0!important;border:none!important;background:transparent!important;font-family:HUD,CN,sans-serif;font-size:13px;line-height:18px;color:#eef3ff;white-space:nowrap;font-weight:600;letter-spacing:.2px}
 .miao .artis-weapon .weapon .weapon-attr div span{margin-right:5px;color:#6d7e9e;font-weight:500;letter-spacing:.4px}
 .miao .artis-weapon .weapon .weapon-desc-cont{grid-column:2;grid-row:2;display:block;height:64px!important;margin:0!important;border-radius:0!important;border:none!important;border-top:1px solid rgba(130,170,255,.10)!important;background:rgba(5,10,20,.36)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(95,230,255,.4) transparent;padding-right:4px}
 .miao .artis-weapon .weapon .weapon-desc-cont::-webkit-scrollbar{width:4px}
 .miao .artis-weapon .weapon .weapon-desc-cont::-webkit-scrollbar-track{background:transparent}
 .miao .artis-weapon .weapon .weapon-desc-cont::-webkit-scrollbar-thumb{background:rgba(95,230,255,.35);border-radius:4px}
-.miao .artis-weapon .weapon .weapon-desc{display:block!important;height:auto!important;min-height:100%;padding:7px 10px 7px 20px!important;background:transparent!important;font-size:10.5px;line-height:17px;letter-spacing:.15px;color:#a7b6d4}
-.miao .weapon-desc nobr{color:#f0cf8e;background:rgba(240,207,142,.10);border-radius:3px;padding:0 3px;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-weight:600}
+.miao .artis-weapon .weapon .weapon-desc{display:block!important;height:auto!important;min-height:100%;padding:7px 10px 7px 16px!important;background:transparent!important;font-size:10.5px;line-height:17px;letter-spacing:.15px;color:#a7b6d4}
+.miao .weapon-desc nobr{color:#f0cf8e;background:rgba(240,207,142,.10);border-radius:3px;padding:0 3px;font-family:HUD,CN,sans-serif;font-weight:600}
 .miao .weapon-desc .affix-badge,.miao .weapon-desc strong{color:#eef3ff}
 
-/* ---- 圣遗物：玻璃卡片行 + 68px 图标格 ---- */
+/* ---- 圣遗物：玻璃卡片行 + 金框 70px 图标格 ---- */
 .miao .xf-relics{margin:0;border:none;border-radius:0;overflow:visible;background:transparent;box-shadow:none}
 .miao .xf-rhead{display:grid;grid-template-columns:84px 158px 118px minmax(0,1fr) 64px;align-items:center;height:26px;background:transparent;color:#5f7398;border-bottom:none}
-.miao .xf-rhead div{padding:0 10px;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:8.5px;font-weight:600;line-height:26px;letter-spacing:1.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miao .xf-rhead div{padding:0 10px;font-family:HUD,CN,sans-serif;font-size:8.5px;font-weight:600;line-height:26px;letter-spacing:1.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .miao .xf-rhead div:first-child{text-align:center;padding:0}
 .miao .xf-rhead div:last-child{text-align:center;padding:0}
 .miao .xf-rhead em{font-style:normal;color:#8fe9ff;letter-spacing:.4px;font-weight:600}
 .miao .xf-relics .item.arti{display:grid!important;grid-template-columns:84px 158px 118px minmax(0,1fr) 64px;align-items:center;width:100%!important;height:auto!important;margin:0 0 8px!important;padding:0!important;border:1px solid rgba(130,170,255,.11)!important;border-bottom:1px solid rgba(130,170,255,.11)!important;border-radius:14px!important;background:rgba(255,255,255,.025)!important;box-shadow:0 1px 0 rgba(255,255,255,.03) inset!important;overflow:hidden!important}
 .miao .xf-relics .item.arti:last-child{border-bottom:1px solid rgba(130,170,255,.11)!important;margin-bottom:0!important}
-.miao .xf-relics .item.arti .arti-icon{position:static!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important;padding:11px 0 9px;margin:0;background:transparent;z-index:auto}
-.miao .xf-relics .item.arti .arti-icon .img{width:68px!important;height:68px!important;flex:none;margin:0;border-radius:16px;background-color:#0b1426!important;background-size:92% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid rgba(130,170,255,.24);box-shadow:0 0 20px -6px rgba(95,230,255,.35) inset,0 1px 0 rgba(255,255,255,.07) inset,0 10px 18px -10px rgba(0,0,0,.8);-webkit-mask:none!important;mask:none!important}
-.miao .xf-relics .item.arti .arti-icon span{position:static!important;display:block;margin:5px 0 0!important;height:16px!important;line-height:15px!important;padding:0 7px!important;border-radius:999px;background:rgba(240,207,142,.12)!important;border:1px solid rgba(240,207,142,.36);color:#f0cf8e!important;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:9.5px;font-weight:600;letter-spacing:.4px}
+.miao .xf-relics .item.arti .arti-icon{position:static!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important;padding:12px 0 10px;margin:0;background:transparent;z-index:auto}
+.miao .xf-relics .item.arti .arti-icon .ico{position:relative;width:72px;height:72px;padding:0;border:none;background:url('__UI_GOLDFRAME__') center/100% 100% no-repeat;flex:none}
+.miao .xf-relics .item.arti .arti-icon .img{position:absolute!important;left:9%!important;top:9%!important;right:auto!important;width:82%!important;height:82%!important;flex:none;margin:0;border-radius:0;background-color:transparent!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;border:none;box-shadow:none!important;-webkit-mask:none!important;mask:none!important;z-index:2}
+.miao .xf-relics .item.arti .arti-icon span{position:static!important;display:block;margin:-7px 0 0!important;height:18px!important;line-height:17px!important;padding:0 8px!important;border-radius:999px;background:linear-gradient(135deg,#ffe9b8,#e0b262)!important;border:1.5px solid #12182a;color:#241806!important;font-family:HUD,CN,sans-serif;font-size:10px;font-weight:700;letter-spacing:.4px;z-index:3;box-shadow:0 3px 8px rgba(0,0,0,.55)}
 .miao .xf-relics .item.arti .head{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;height:auto!important;padding:9px 8px 9px 10px!important;border:none!important;background:transparent!important;text-shadow:none!important}
-.miao .xf-relics .item.arti .head strong{display:block;width:auto;max-width:100%;margin:0;font-family:YS,serif;font-size:13.5px;font-weight:700;line-height:19px;color:#f4f7ff;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.miao .xf-relics .item.arti .head .slot{display:block;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:10px;line-height:15px;color:#6d7e9e;letter-spacing:.8px;white-space:nowrap}
+.miao .xf-relics .item.arti .head strong{display:block;width:auto;max-width:100%;margin:0;font-family:HUD,CN,serif;font-size:13.5px;font-weight:700;line-height:19px;color:#f4f7ff;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miao .xf-relics .item.arti .head .slot{display:block;font-family:HUD,CN,sans-serif;font-size:10px;line-height:15px;color:#6d7e9e;letter-spacing:.8px;white-space:nowrap}
 .miao .xf-mainstat{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:9px 10px 9px 14px;border-left:1px solid rgba(130,170,255,.09);min-width:0}
 .miao .xf-mainstat .k{display:block;font-size:10px;line-height:14px;color:#6d7e9e;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.miao .xf-mainstat .v{display:block;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:600;font-size:16px;line-height:21px;color:#fff;letter-spacing:.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.miao .xf-mainstat .v{display:block;font-family:HUD,CN,sans-serif;font-weight:700;font-size:17px;line-height:21px;color:#fff;letter-spacing:.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .miao .xf-relics .item.arti ul.detail{display:grid!important;grid-template-columns:1fr 1fr;align-content:center;gap:2px 14px;width:100%!important;height:auto!important;margin:0;padding:9px 10px 9px 14px;border-left:1px solid rgba(130,170,255,.09);background:transparent!important;border-radius:0!important;overflow:visible!important;position:static!important;backdrop-filter:none!important}
 .miao .xf-relics .item.arti ul.detail li{position:static!important;display:flex!important;align-items:center;justify-content:space-between;gap:4px;width:auto!important;height:19px!important;line-height:19px!important;padding:0!important;margin:0!important;font-size:11px!important;border:none!important;background:transparent!important;white-space:nowrap;overflow:hidden;opacity:1}
 .miao .xf-relics .item.arti ul.detail li span.title{display:inline-flex!important;align-items:center;flex:0 1 auto;min-width:0;width:auto!important;padding:0!important;font-size:11px!important;line-height:19px;color:#8ea3c4;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
-.miao .xf-relics .item.arti ul.detail li span.val{display:block!important;flex:none;padding:0!important;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:600;font-size:11.5px;line-height:19px;color:#dbe6fb;white-space:nowrap;text-shadow:none;font-variant-numeric:tabular-nums}
+.miao .xf-relics .item.arti ul.detail li span.val{display:block!important;flex:none;padding:0!important;font-family:HUD,CN,sans-serif;font-weight:600;font-size:12px;line-height:19px;color:#dbe6fb;white-space:nowrap;text-shadow:none;font-variant-numeric:tabular-nums}
 .miao .xf-relics .item.arti ul.detail li.great span.title{color:#f4f7ff;font-weight:700}
 .miao .xf-relics .item.arti ul.detail li.great span.val{color:#f0cf8e}
 .miao .xf-relics .item.arti ul.detail li.nouse{opacity:.55}
 .miao .xf-relics .item.arti ul.detail li.nouse span.title{color:#8ea3c4;font-weight:400}
 .miao .xf-relics .item.arti ul.detail li.nouse span.val{color:#dbe6fb;font-weight:500}
-.miao .xf-relics ul.detail li i.roll{display:inline-block;flex:none;font-style:normal;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700;font-size:9px;line-height:inherit;padding:0!important;margin-left:3px;border-radius:0;background:transparent!important;color:#8fe9ff;letter-spacing:.2px}
+.miao .xf-relics ul.detail li i.roll{display:inline-block;flex:none;font-style:normal;font-family:HUD,CN,sans-serif;font-weight:700;font-size:9.5px;line-height:inherit;padding:0!important;margin-left:3px;border-radius:0;background:transparent!important;color:#8fe9ff;letter-spacing:.2px}
 .miao .xf-relics ul.detail li.nouse i.roll{color:#5b6c8a}
 .miao .xf-relics ul.detail li i.eff,.miao .xf-relics ul.detail li i.up-num{display:none!important}
 .miao .xf-relics .item.arti .mark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;align-self:stretch;margin:0!important;padding:9px 0!important;border:none!important;border-left:1px solid rgba(130,170,255,.09)!important;border-radius:0!important;background:transparent!important;text-shadow:none}
-.miao .xf-relics .item.arti .mark b{display:block;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700;font-size:16px;line-height:19px;color:#fff;letter-spacing:.2px}
-.miao .xf-relics .item.arti .mark span{display:block;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:9.5px;font-weight:600;line-height:14px;letter-spacing:1px;color:#6d7e9e}
+.miao .xf-relics .item.arti .mark b{display:block;font-family:HUD,CN,sans-serif;font-weight:700;font-size:17px;line-height:19px;color:#fff;letter-spacing:.2px}
+.miao .xf-relics .item.arti .mark span{display:block;font-family:HUD,CN,sans-serif;font-size:9.5px;font-weight:600;line-height:14px;letter-spacing:1px;color:#6d7e9e}
 .miao .xf-relics .item.arti .mark.mark-SS span,.miao .xf-relics .item.arti .mark.mark-SSS span{color:#f0cf8e}
 .miao .xf-relics .item.arti .mark.mark-ACE span,.miao .xf-relics .item.arti .mark.mark-MAX span{color:#f0cf8e}
 .miao .xf-relics .item.arti .mark.mark-S span,.miao .xf-relics .item.arti .mark.mark-A span{color:#8fe9ff}
 
 /* ---- 伤害：深空玻璃表格 ---- */
 .miao .dmg-cont{display:block!important;margin:0 0 4px!important;width:auto!important;padding:0;border:none!important;border-radius:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;border-collapse:separate;color:#eef3ff}
-.miao .dmg-cont .cont-title{display:flex;align-items:baseline;gap:9px;height:auto!important;padding:0 2px 9px!important;background:transparent!important;color:#f4f7ff;font-family:YS,serif;font-size:14.5px;font-weight:700;letter-spacing:1.8px;border:none!important;border-radius:0!important;text-align:left;text-shadow:none}
+.miao .dmg-cont .cont-title{display:flex;align-items:baseline;gap:9px;height:auto!important;padding:0 2px 9px!important;background:transparent!important;color:#f4f7ff;font-family:HUD,CN,serif;font-size:14.5px;font-weight:700;letter-spacing:1.8px;border:none!important;border-radius:0!important;text-align:left;text-shadow:none}
 .miao .dmg-cont .cont-title .ct-ico{display:inline-block;width:6px;height:6px;background:#5fe6ff;flex:none;margin-left:0!important;border-radius:1px;box-shadow:0 0 8px rgba(95,230,255,.8)}
-.miao .dmg-cont .cont-title em{margin-left:auto;font-style:normal;font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.6px;color:#5f7398}
+.miao .dmg-cont .cont-title em{margin-left:auto;font-style:normal;font-family:HUD,CN,sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.6px;color:#5f7398}
 .miao .dmg-cont .cont-table{display:block;width:100%;border-top:1px solid rgba(130,170,255,.16);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.02)}
 .miao .dmg-cont .tr{display:grid!important;grid-template-columns:minmax(0,1fr) 132px 132px;align-items:center;width:auto!important;margin:0;border-bottom:1px solid rgba(130,170,255,.08);box-shadow:none!important;background:transparent!important}
 .miao .dmg-cont .tr:last-child{border-bottom:none}
 .miao .dmg-cont .tr.thead{height:30px;background:rgba(130,170,255,.05)!important;border-bottom:1px solid rgba(130,170,255,.12)!important}
-.miao .dmg-cont .tr.thead>div{display:block!important;height:30px;line-height:30px;padding:0 12px;background:transparent!important;box-shadow:none!important;text-align:right;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:9px;font-weight:600;letter-spacing:1.4px;color:#6d7e9e;white-space:nowrap}
+.miao .dmg-cont .tr.thead>div{display:block!important;height:30px;line-height:30px;padding:0 12px;background:transparent!important;box-shadow:none!important;text-align:right;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif;font-size:9px;font-weight:600;letter-spacing:1.4px;color:#6d7e9e;white-space:nowrap}
 .miao .dmg-cont .tr.thead>div.dmg-idx{display:none!important}
 .miao .dmg-cont .tr.thead>div.title.dmg-title{text-align:left;padding-left:14px;width:auto!important;min-width:0}
-.miao .dmg-cont .tr>div.value{display:block!important;width:auto!important;min-width:0;height:auto!important;line-height:normal!important;padding:10px 14px!important;text-align:right;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:600;font-size:15.5px;letter-spacing:.3px;color:#f4f7ff;background:transparent!important;box-shadow:none!important;border-left:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.miao .dmg-cont .tr>div.value{display:block!important;width:auto!important;min-width:0;height:auto!important;line-height:normal!important;padding:10px 14px!important;text-align:right;font-family:HUD,CN,sans-serif;font-weight:600;font-size:15.5px;letter-spacing:.3px;color:#f4f7ff;background:transparent!important;box-shadow:none!important;border-left:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .miao .dmg-cont .tr>div.value:not(.value-full):not(.value-none) + div.value{color:#8fe9ff}
 .miao .dmg-cont .tr>div.value.value-full{grid-column:2/4;border-left:none;text-align:center;color:#dbe6fb;padding:10px 12px!important;font-size:15.5px}
 .miao .dmg-cont .tr>div.value.value-none{display:none!important}
-.miao .dmg-cont .tr .title.dmg-title{display:block;width:auto!important;min-width:0;padding:10px 12px 10px 14px!important;background:transparent!important;box-shadow:none!important;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:500;line-height:1.55;letter-spacing:.2px;color:#c3d0e6;text-align:left;white-space:normal;overflow-wrap:break-word;text-shadow:none}
+.miao .dmg-cont .tr .title.dmg-title{display:block;width:auto!important;min-width:0;padding:10px 12px 10px 14px!important;background:transparent!important;box-shadow:none!important;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif;font-size:12.5px;font-weight:500;line-height:1.55;letter-spacing:.2px;color:#c3d0e6;text-align:left;white-space:normal;overflow-wrap:break-word;text-shadow:none}
 .miao .dmg-cont .cont-footer{padding:10px 4px 0!important;background:transparent!important;border-top:1px solid rgba(130,170,255,.12);border-radius:0!important;font-size:9.5px;line-height:15px;letter-spacing:.4px;color:#6d7e9e;text-shadow:none}
 .miao .dmg-cont .cont-footer .dmg-desc{color:#6d7e9e}
 .miao .dmg-cont .cont-footer .dmg-desc strong{color:#f0cf8e;font-weight:600}
 .miao .dmg-cont .dmg-created-by{float:right;padding-left:8px}
 
 /* ---- 页脚 ---- */
-.miao .copyright{display:flex!important;align-items:center;justify-content:center;gap:8px;margin-top:18px;padding:16px 0 20px!important;border-top:1px solid rgba(130,170,255,.12);background:transparent!important;color:#6d7e9e!important;font-family:"Bahnschrift","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;font-size:9.5px!important;letter-spacing:1.2px;text-align:center!important;text-shadow:none!important;position:static!important}
+.miao .copyright{display:flex!important;align-items:center;justify-content:center;gap:8px;margin-top:18px;padding:16px 0 20px!important;border-top:1px solid rgba(130,170,255,.12);background:transparent!important;color:#6d7e9e!important;font-family:HUD,CN,'PingFang SC','Microsoft YaHei',sans-serif!important;font-size:9.5px!important;letter-spacing:1.2px;text-align:center!important;text-shadow:none!important;position:static!important}
 .miao .copyright .brand-logo{width:16px;height:16px;border-radius:5px;display:block;flex:none}
 .miao .copyright .version{display:inline-block;color:#9fb6da;padding:0!important;font-weight:600}
 .miao .copyright span{color:#5f7398;white-space:nowrap}
@@ -711,6 +704,26 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:10px 0 34px}
 .snap-parts .pt b{color:#6b5426}
 .snap-parts .pt.up{border-color:rgba(28,122,85,.4);background:#eef8f2}
 .snap-parts .pt.down{border-color:rgba(178,58,48,.35);background:#fcf1ef}
+.snap-verdict{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(168,122,48,.28);background:rgba(255,255,255,.62)}
+.snap-verdict .sv-mark{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;background:#a87a30;color:#fff}
+.snap-verdict.up .sv-mark{background:#1c7a55}
+.snap-verdict.down .sv-mark{background:#b23a30}
+.snap-verdict.flat .sv-mark{background:#7b8494}
+.snap-verdict .sv-body{flex:1;min-width:0}
+.snap-verdict .sv-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.snap-verdict .sv-head b{font-size:14.5px;font-weight:800;color:#3f3420}
+.snap-verdict.up .sv-head b{color:#1c7a55}
+.snap-verdict.down .sv-head b{color:#b23a30}
+.snap-verdict .sv-delta{font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(168,122,48,.14);color:#6b5426;font-variant-numeric:tabular-nums}
+.snap-verdict .sv-note{font-size:11px;color:#8a7448}
+.snap-verdict p{margin:5px 0 0;font-size:12px;line-height:1.75;color:#4a3c20}
+.snap-verdict em{font-style:normal;font-weight:800;padding:0 4px;margin:0 3px 0 0;border-radius:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.snap-verdict em.up{color:#1c7a55;background:rgba(28,122,85,.10)}
+.snap-verdict em.down{color:#b23a30;background:rgba(178,58,48,.10)}
+.snap-verdict .sv-lb{margin-right:4px;font-size:11px;font-weight:800}
+.snap-verdict .sv-lb.good{color:#1c7a55}
+.snap-verdict .sv-lb.bad{color:#b23a30;margin-left:4px}
+.snap-verdict .sv-concl{margin-left:6px;font-weight:700;color:#3f3420}
 .snap-chart{flex:1 1 300px;min-width:240px;max-width:420px}
 .snap-chart svg{width:100%;height:auto;display:block}
 .snap-chart .cap{font-size:11.5px;color:#8a7448;margin-top:4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -906,6 +919,28 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
 .snap-delta-grid .sd,.sd{background:rgba(255,255,255,.04)!important;border:1px solid rgba(240,207,142,.18)!important}
 .sd .k{color:#9a8a68!important}
 .sd .now{color:#f4f7ff!important}
+.snap-verdict{border:1px solid rgba(240,207,142,.22)!important;background:rgba(255,255,255,.04)!important}
+.snap-verdict.up{border-color:rgba(95,230,255,.42)!important;background:rgba(95,230,255,.08)!important}
+.snap-verdict.down{border-color:rgba(255,123,123,.42)!important;background:rgba(255,123,123,.08)!important}
+.snap-verdict .sv-mark{background:linear-gradient(135deg,#f0cf8e,#c99b4d);color:#1b1408}
+.snap-verdict.up .sv-mark{background:#5fe6ff;color:#04101f}
+.snap-verdict.down .sv-mark{background:#ff7b7b;color:#1b0606}
+.snap-verdict.flat .sv-mark{background:#8a94a8;color:#0a1122}
+.snap-verdict .sv-head b{color:#f4f7ff!important}
+.snap-verdict.up .sv-head b{color:#8fe9ff!important}
+.snap-verdict.down .sv-head b{color:#ff9d9d!important}
+.snap-verdict .sv-delta{background:rgba(255,255,255,.07)!important;color:#e6cfa0!important}
+.snap-verdict .sv-note{color:#8a94a8!important}
+.snap-verdict p{color:#c3d0e6!important}
+.snap-verdict em.up{color:#8fe9ff!important;background:rgba(95,230,255,.12)!important}
+.snap-verdict em.down{color:#ff9d9d!important;background:rgba(255,123,123,.12)!important}
+.snap-verdict .sv-lb.good{color:#8fe9ff!important}
+.snap-verdict .sv-lb.bad{color:#ff9d9d!important}
+.snap-verdict .sv-concl{color:#f4f7ff!important}
+.sd.up{border-color:rgba(95,230,255,.36)!important}
+.sd.down{border-color:rgba(255,123,123,.32)!important}
+.sd .dl.up{color:#8fe9ff!important}
+.sd .dl.down{color:#ff9d9d!important}
 .sd .dl.flat{color:#8a94a8!important}
 .snap-parts{color:#c3d0e6!important}
 .snap-parts-title{color:#f0cf8e!important}
@@ -2755,7 +2790,7 @@ function autoCard(d, r, v, i){
     var bonusIsPct = bonusKey && (DATA.attrMap[bonusKey] || {}).format === 'pct';
     weaponHtml = '<div class="xf-sec"><b><span>01</span>装备</b><em>WEAPON</em><i></i></div>'
       + '<div class="artis-weapon"><div class="item weapon">'
-      + '<div class="img" style="background-image:url(\'' + wIcon + '\')"></div>'
+      + '<div class="wico"><div class="img" style="background-image:url(\'' + wIcon + '\')"></div><i class="wstar">' + (function(){ var st = 5; (DATA.weapons || []).forEach(function(q){ if (q.name === d.weapon.name && q.star) st = q.star; }); return '★★★★★'.slice(0, st); })() + '</i></div>'
       + '<div class="head"><strong>' + esc(d.weapon.name) + '</strong>'
       + '<span class="info"><span class="affix affix-' + d.weapon.affix + '">精' + d.weapon.affix + '</span> Lv.' + fmt(d.weapon.level) + '</span>'
       + '<div class="weapon-attr"><div><span>攻击</span>+' + fmt(wb.atkBase, 1) + '</div>'
@@ -2777,7 +2812,7 @@ function autoCard(d, r, v, i){
         + '</span><span class="val">+' + miaoAttrVal(s.key, s.value) + '</span></li>';
     }).join('');
     return '<div class="item arti arti-class-' + row.cls + '">'
-      + '<div class="arti-icon"><div class="img" style="background-image:url(\'' + aIcon + '\')"></div><span>+' + a.level + '</span></div>'
+      + '<div class="arti-icon"><div class="ico"><div class="img" style="background-image:url(\'' + aIcon + '\')"></div></div><span>+' + a.level + '</span></div>'
       + '<div class="head"><strong>' + esc(pieceName) + '</strong><span class="slot">' + (SLOT_CN[a.slotKey] || '') + '</span></div>'
       + '<div class="xf-mainstat"><span class="k">' + attrTitle(a.main.key) + '</span><span class="v">+' + miaoAttrVal(a.main.key, a.main.value) + '</span></div>'
       + '<ul class="detail attr">' + subs + '</ul>'
@@ -3073,8 +3108,8 @@ function snapSectionHtml(x){
     var df = snapDiff(prev, cur);
     var cardsHtml = df.items.map(function(it){
       var cls = it.d > 0.0005 ? 'up' : (it.d < -0.0005 ? 'down' : 'flat');
-      var dl = Math.abs(it.d) <= 0.0005 ? '持平' : dTxt(it.d, it.prec, it.unit || '');
-      return '<div class="sd"><div class="k">' + it.k + '</div><div class="now">' + fmt(it.to, it.prec) + (it.unit || '') + '</div><div class="dl ' + cls + '">' + dl + '</div></div>';
+      var dl = cls === 'flat' ? '— 持平' : ((cls === 'up' ? '▲ ' : '▼ ') + dTxt(it.d, it.prec, it.unit || ''));
+      return '<div class="sd ' + cls + '"><div class="k">' + it.k + '</div><div class="now">' + fmt(it.to, it.prec) + (it.unit || '') + '</div><div class="dl ' + cls + '">' + dl + '</div></div>';
     }).join('');
     var partsHtml = '';
     if (df.extra.length) partsHtml += df.extra.map(function(t){ return '<span class="pt">' + esc(t) + '</span>'; }).join('');
@@ -3082,9 +3117,36 @@ function snapSectionHtml(x){
     var anyDelta = df.items.some(function(it){ return Math.abs(it.d) > 0.0005; });
     if (!partsHtml && !anyDelta) partsHtml = '<span class="pt">与上次快照完全一致：没有检测到换装、强化、升级或天赋变化。</span>';
     else if (!partsHtml) partsHtml = '<span class="pt">面板变化来自角色等级 / 天赋 / 武器调整（五件圣遗物未变）。</span>';
-    body = '<div class="snap-body"><div class="snap-cols">'
+    /* 本次更换到底变强还是变弱：以 miao 总分变化为结论，同时列出变好 / 变差的单项 */
+    var totalD = df.items[0].d;
+    var vCls = !anyDelta ? 'flat' : (totalD > 0.05 ? 'up' : (totalD < -0.05 ? 'down' : 'flat'));
+    var vMark = vCls === 'up' ? '▲' : (vCls === 'down' ? '▼' : '＝');
+    var vTitle = vCls === 'up' ? '这次更换：变强了' : (vCls === 'down' ? '这次更换：变弱了' : (anyDelta ? '这次更换：基本持平' : '本次核对：与上次完全一致'));
+    var good = [], bad = [];
+    df.items.slice(1).forEach(function(it){
+      if (it.d > 0.0005) good.push('<em class="up">' + it.k + ' ' + dTxt(it.d, it.prec, it.unit || '') + '</em>');
+      else if (it.d < -0.0005) bad.push('<em class="down">' + it.k + ' ' + dTxt(it.d, it.prec, it.unit || '') + '</em>');
+    });
+    var vConcl = vCls === 'up'
+      ? '整体评分上升 ' + fmt(Math.abs(totalD), 1) + ' 分，这次更换更划算。'
+      : (vCls === 'down' ? '整体评分下降 ' + fmt(Math.abs(totalD), 1) + ' 分，这次更换不如上一次。' : '总分没有变化，属于词条之间的取舍，按配平需求选择即可。');
+    var vLine = '';
+    if (anyDelta){
+      vLine = (good.length ? '<span class="sv-lb good">变好</span>' + good.join('') : '')
+        + (bad.length ? '<span class="sv-lb bad">变差</span>' + bad.join('') : '')
+        + '<span class="sv-concl">' + vConcl + '</span>';
+    } else {
+      vLine = '没有检测到角色等级、命座、武器或圣遗物变化。';
+    }
+    var vHtml = '<div class="snap-verdict ' + vCls + '"><div class="sv-mark">' + vMark + '</div><div class="sv-body">'
+      + '<div class="sv-head"><b>' + vTitle + '</b>'
+      + (anyDelta ? '<span class="sv-delta">miao 总分 ' + dTxt(totalD, 1) + '</span>' : '')
+      + '<span class="sv-note">第 ' + (hist.length - 1) + ' 次 → 第 ' + hist.length + ' 次'
+      + (ENKA.snapAdded && ENKA.snapAdded[x.d.id] === false ? ' · 本次核对未变，以下为最近一次实际更换' : '') + '</span></div>'
+      + '<p>' + vLine + '</p></div></div>';
+    body = '<div class="snap-body">' + vHtml + '<div class="snap-cols">'
       + '<div class="snap-deltas"><div class="snap-delta-grid">' + cardsHtml + '</div>'
-      + '<div class="snap-parts"><span class="snap-parts-title">' + (ENKA.snapAdded && ENKA.snapAdded[x.d.id] === false ? '最近一次变化（本次核对无变化）：' : '较上次变化：') + '</span>' + partsHtml + '</div></div>'
+      + '<div class="snap-parts"><span class="snap-parts-title">第 ' + (hist.length - 1) + ' → ' + hist.length + ' 次变化明细：</span>' + partsHtml + '</div></div>'
       + '<div class="snap-chart">' + snapChartSvg(hist, metric)
       + '<div class="cap"><span>' + metric.name + ' · 最近 ' + hist.length + ' 次快照</span><span>' + (prev ? '上次 ' + fmtTs(prev.ts) : '') + '</span></div></div>'
       + '</div></div>';
@@ -3096,10 +3158,10 @@ function snapSectionHtml(x){
       + '<td>' + fmt(s.panel.cpct, 1) + '%</td><td>' + fmt(s.panel.cdmg, 1) + '%</td><td>' + fmt(s.panel.atk, 1) + '</td><td>' + fmt(s.rolls, 1) + '</td>'
       + '<td>' + (isLast ? '' : '<button type="button" class="snap-act" data-snap-del="' + i + '">删除</button>') + '</td></tr>';
   }).join('');
-  var freshNote = (ENKA.snapAdded && ENKA.snapAdded[x.d.id] === false) ? ' · 本次核对无变化' : '';
+  var freshNote = (ENKA.snapAdded && ENKA.snapAdded[x.d.id] === false) ? ' · 本次核对未变（同最近一条快照）' : '';
   return '<div class="snapbox">'
     + '<div class="snap-head"><div class="snap-title">历史快照 <span class="snap-badge">第 ' + hist.length + ' 次</span></div>'
-    + '<div class="snap-meta">' + (prev ? '对比上次 ' + fmtTs(prev.ts) : '首次记录 ' + fmtTs(cur.ts)) + freshNote + ' · 自动存于本机浏览器' + (cur.seen && cur.seen !== cur.ts ? ' · 最近核对 ' + fmtTs(cur.seen) : '') + '</div>'
+    + '<div class="snap-meta">' + (prev ? '对比上次（第 ' + (hist.length - 1) + ' 次 · ' + fmtTs(prev.ts) + '）' : '首次记录 ' + fmtTs(cur.ts)) + freshNote + ' · 自动存于本机浏览器' + (cur.seen && cur.seen !== cur.ts ? ' · 最近核对 ' + fmtTs(cur.seen) : '') + '</div>'
     + '<div class="snap-tabs">' + tabs + '</div></div>'
     + body
     + '<details class="snap-details"><summary>全部历史记录（' + hist.length + ' 条）与清理</summary>'

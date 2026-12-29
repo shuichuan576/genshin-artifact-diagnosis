@@ -53,6 +53,7 @@ css_map = {
     '__UI_CROWN__': ui.get('crown', ''),
     '__UI_ICON__': ui.get('icon', ''),
     '__UI_CARDBG__': ui.get('cardBg', ''),
+    '__UI_GOLDFRAME__': ui.get('goldFrame', ''),
     '__UI_UP0__': ui.get('up0', ''),
     '__UI_UP1__': ui.get('up1', ''),
     '__UI_UP2__': ui.get('up2', ''),

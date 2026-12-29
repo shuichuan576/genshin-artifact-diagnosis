@@ -5,7 +5,7 @@
 - weapons: 武器 icon；artis: 每套 5 件部件 icon
 - ui: 属性图标雪碧图 / 强化箭头 / 卡片底纹 / 皇冠 / 元素天赋框 / 元素背景 / 普攻图标
 - stickers: 自有手账贴纸（和纸胶带 / 星星 / 猫爪，Pillow 绘制）
-- fonts: 站酷快乐体（标题/名字）+ 霞鹜文楷 Medium（正文）+ Fredoka SemiBold（数字），全部子集化 woff2，OFL 开源
+- fonts: Noto Sans SC 变量字体（中文，wght 100-900）+ Rajdhani SemiBold/Bold（数字与英文 HUD 字体），全部子集化 woff2，OFL 开源
 用法：MIAO_REPO=<miao仓库> python build_assets.py
 """
 import os, io, json, base64, re, glob, math, string
@@ -337,14 +337,14 @@ u, s = make_lock(64); stk['lock'] = u; add(s)
 u, s = make_dust(220, 7); stk['dust'] = u; add(s)
 print('stickers ok:', len(stk), flush=True)
 
-# ---------------- 字体（OFL 开源：站酷快乐体 / 霞鹜文楷 Medium / Fredoka SemiBold） ----------------
+# ---------------- 字体（OFL 开源：Noto Sans SC 变量字体 / Rajdhani SemiBold / Rajdhani Bold） ----------------
 from fontTools.ttLib import TTFont
 from fontTools import subset
 
 FONT_DIR = os.path.join(HERE, 'fonts_dl')
-FONT_TITLE = os.path.join(FONT_DIR, 'ZCOOLKuaiLe-Regular.ttf')
-FONT_BODY = os.path.join(FONT_DIR, 'LXGWWenKai-Medium.ttf')
-FONT_NUM = os.path.join(FONT_DIR, 'Fredoka.ttf')
+FONT_BODY = os.path.join(FONT_DIR, 'NotoSansSC-VF.ttf')
+FONT_NUM = os.path.join(FONT_DIR, 'Rajdhani-SemiBold.ttf')
+FONT_TITLE = os.path.join(FONT_DIR, 'Rajdhani-Bold.ttf')
 
 def subset_font(path, text, flavor='woff2', variations=None):
     font = TTFont(path)
@@ -370,6 +370,11 @@ texts = []
 texts.append('生命值攻击力防御力元素精通暴击率暴击伤害元素充能伤害加成圣遗物总分评级评分规则通用伤害计算期望类型目标为级小宝使用命令可指定等级来源数据源面板变换暂无未装备武器散件生之花死之羽时之沙空之杯理之冠普攻战技爆发精炼命座方向建议核对一致偏差最大服务器精确值悬浮查看毕业判定及格小大极限未参考双暴分有效词条距下一档还差拖累最明显部位五件分值较平均差距主要来自整体词条档位不高只认角色权重低不计反映副词条质量而非面板错误进战溢出上限百分点配平良好相对偏低下同词条数换成更划算优先补直到接近理想非输出模板培养副看高方向重刷收益最高已达到线循环卡手自行取舍触发条件层数可能影响实际结果供参考娱乐喵喵版规则详情创建者冰翼墨痕 Aluxes Created By Miao-Plugin Yunzai TR55 &·%+-><#「」『』：，。、（）()[]0123456789.-')
 texts.append('手账版认证查询角色面板工具已校准原版引擎传家宝极品优等良小毕业大毕业极限未及格敌人等级目标伤害来源★玩家个性签名当前深渊层数未挑战世界等级这个人很懒什么都没写好 感技能元素伤害加成物理暴击输出平均类型套选择流派遣散件评分总数据原神')
 texts.append('推荐输出辅助生存阳性查询角色面板工具分析结果查看手动' )
+for _fn in ('app.template.html', 'loc.json'):
+    try:
+        texts.append(open(os.path.join(HERE, _fn), encoding='utf-8').read())
+    except Exception:
+        pass
 for c in data['chars']:
     texts.append(c['name'] + (c.get('abbr') or ''))
 for st in data['sets']:
@@ -393,28 +398,30 @@ out['fonts']['body'] = b64(b, 'font/woff2'); add(len(b))
 print('body subset KB:', round(len(b) / 1024, 1), flush=True)
 
 # 标题/名字：角色名 + 武器名 + 部件名 + 标题与贴纸固定文案
-title_texts = ['圣遗物总分评级评分规则伤害计算期望暴击率敌人等级目标传家宝极品优等认证查询角色面板工具分析结果已校准原版引擎手账版毕业判定伤害计算为级', '0123456789.%+-· Lv.' + string.ascii_letters, '未毕业及格小大极限推荐输出辅助生存原神查询角色面板工具评分']
-title_texts += names
-title_texts += [w['name'] for w in data['weapons']]
-for st in data['sets']:
-    for piece in (data.get('artiPieces') or {}).get(st['name'], {}).values():
-        title_texts.append(piece)
-title_text = ''.join(sorted(set(''.join(title_texts))))
-print('title charset:', len(title_text), '| subsetting title (ZCOOL KuaiLe)...', flush=True)
+title_text = ''.join(sorted(set(string.ascii_letters + string.digits + string.punctuation + ' ·×→←↑↓▲▼★%')))
+print('title charset:', len(title_text), '| subsetting title (Rajdhani Bold)...', flush=True)
 b = subset_font(FONT_TITLE, title_text)
 out['fonts']['title'] = b64(b, 'font/woff2'); add(len(b))
 print('title subset KB:', round(len(b) / 1024, 1), flush=True)
 
-# 数字：Fredoka 变体实例化到 SemiBold(600)/标准宽度，子集到 ASCII
-num_text = ''.join(sorted(set(string.ascii_letters + string.digits + string.punctuation + ' ·')))
-print('subsetting num (Fredoka 600)...', flush=True)
+# 数字：Rajdhani SemiBold / Bold 子集到 ASCII
+num_text = ''.join(sorted(set(string.ascii_letters + string.digits + string.punctuation + ' ·×→←↑↓▲▼★%')))
+print('subsetting num (Rajdhani SemiBold)...', flush=True)
 try:
-    b = subset_font(FONT_NUM, num_text, variations={'wght': 600, 'wdth': 100})
+    b = subset_font(FONT_NUM, num_text)
 except Exception as e:
     print('num subset fail:', e, flush=True)
-    b = subset_font(FONT_NUM, num_text, variations={'wght': 600})
+    b = subset_font(FONT_NUM, num_text)
 out['fonts']['num'] = b64(b, 'font/woff2'); add(len(b))
 print('num subset KB:', round(len(b) / 1024, 1), flush=True)
+
+try:
+    from build_frame import make_frame
+    _gf = 'data:image/png;base64,' + base64.b64encode(make_frame()).decode('ascii')
+    out['ui']['goldFrame'] = _gf; add(len(_gf))
+    print('goldFrame KB:', round(len(_gf) / 1024, 1), flush=True)
+except Exception as e:
+    print('goldFrame fail:', e, flush=True)
 
 json.dump(out, open(os.path.join(HERE, 'assets.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('assets.json MB:', round(os.path.getsize(os.path.join(HERE, 'assets.json')) / 1024 / 1024, 2), '| raw total KB:', round(total / 1024, 1))
