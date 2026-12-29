@@ -34,14 +34,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ----------------------------------------
 
-字体（SIL Open Font License 1.1，允许随软件分发与子集化，原始 TTF 见 fonts_dl/）：
+字体（原始 TTF 见 fonts_dl/）：
 
-  ZCOOL KuaiLe 站酷快乐体（标题/角色名）
-    https://fonts.google.com/specimen/ZCOOL+KuaiLe
-  LXGW WenKai 霞鹜文楷 Medium（正文）
-    https://github.com/lxgw/LxgwWenKai
-  Fredoka（数字，可变字体实例化为 wght600）
-    https://fonts.google.com/specimen/Fredoka
+  MiSans（常规 / 半粗 / 粗体；小米字体，依《MiSans 字体知识产权许可协议》免费商用，
+    允许免费用于商业与非商业用途，详见 https://hyperos.mi.com/font ）
+    https://hyperos.mi.com/font
+
+  Manrope（数字 / 英文，SIL Open Font License 1.1）
+    https://fonts.google.com/specimen/Manrope
 
 页面内的品牌图标（favicon 与面板底部署名 logo）由 build_assets.py 使用
 Pillow 自行绘制生成，不含第三方素材；面板版式按 miao-plugin profile-detail

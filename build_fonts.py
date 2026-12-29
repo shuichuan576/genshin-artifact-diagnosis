@@ -1,17 +1,21 @@
 # -*- coding: utf-8 -*-
 """只重建 assets.json 的 fonts 字段（不重新抓取图片）：
-   body  = Noto Sans SC 变量字体（中文正文/标题，wght 100-900）
-   num   = Rajdhani SemiBold(600)（数字与英文小标）
-   title = Rajdhani Bold(700)（数字与英文强调）
+   body  = MiSans Regular（中文正文，wght 300-500）
+   bodyM = MiSans Semibold（中文强调，wght 600）
+   bodyB = MiSans Bold（中文标题，wght 700-900）
+   num   = Manrope SemiBold（数字 / 英文小标）
+   title = Manrope ExtraBold（数字 / 英文强调）
 用法：python build_fonts.py
 """
-import io, json, os, re, string, sys
+import io, json, os, string
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(HERE, 'fonts_dl')
-FONT_BODY = os.path.join(FONT_DIR, 'NotoSansSC-VF.ttf')
-FONT_NUM = os.path.join(FONT_DIR, 'Rajdhani-SemiBold.ttf')
-FONT_TITLE = os.path.join(FONT_DIR, 'Rajdhani-Bold.ttf')
+FONT_BODY = os.path.join(FONT_DIR, 'MiSans-Regular.ttf')
+FONT_BODY_M = os.path.join(FONT_DIR, 'MiSans-Semibold.ttf')
+FONT_BODY_B = os.path.join(FONT_DIR, 'MiSans-Bold.ttf')
+FONT_NUM = os.path.join(FONT_DIR, 'Manrope-VF.ttf')
+FONT_TITLE = os.path.join(FONT_DIR, 'Manrope-VF.ttf')
 
 from fontTools.ttLib import TTFont
 from fontTools import subset
@@ -52,21 +56,24 @@ for fn in ('app.template.html', 'loc.json', 'data.json'):
         if 0x7f < o < 0x10000:
             chars.add(ch)
 ascii_txt = ''.join(chr(c) for c in range(0x20, 0x7f))
-sym = '·×→←↑↓▲▼●○★☆…—–「」『』、。，；：？！（）【】《》“”‘’±％'
+sym = '·×→←↑↓▲▼●○★☆…—–「」『』、。，；：？！（）【】《》“”‘’±%'
 body_text = ''.join(sorted(set(''.join(chars) + ascii_txt + sym)))
 print('cn charset:', len(body_text), flush=True)
-raw = subset_font(FONT_BODY, body_text)
-fonts['body'] = b64(raw, 'font/woff2')
-print('body (Noto Sans SC VF) subset KB:', round(len(raw) / 1024, 1), flush=True)
+for key, path, label in (('body', FONT_BODY, 'MiSans Regular'),
+                          ('bodyM', FONT_BODY_M, 'MiSans Semibold'),
+                          ('bodyB', FONT_BODY_B, 'MiSans Bold')):
+    raw = subset_font(path, body_text)
+    fonts[key] = b64(raw, 'font/woff2')
+    print(key, '(' + label + ') subset KB:', round(len(raw) / 1024, 1), flush=True)
 
 num_text = ''.join(sorted(set(string.ascii_letters + string.digits + string.punctuation + ' ·×→←↑↓▲▼★%')))
-raw = subset_font(FONT_NUM, num_text)
+raw = subset_font(FONT_NUM, num_text, variations={'wght': 600})
 fonts['num'] = b64(raw, 'font/woff2')
-print('num (Rajdhani SemiBold) subset KB:', round(len(raw) / 1024, 1), flush=True)
+print('num (Manrope 600) subset KB:', round(len(raw) / 1024, 1), flush=True)
 
-raw = subset_font(FONT_TITLE, num_text)
+raw = subset_font(FONT_TITLE, num_text, variations={'wght': 800})
 fonts['title'] = b64(raw, 'font/woff2')
-print('title (Rajdhani Bold) subset KB:', round(len(raw) / 1024, 1), flush=True)
+print('title (Manrope 800) subset KB:', round(len(raw) / 1024, 1), flush=True)
 
 assets['fonts'] = fonts
 tmp = assets_path + '.tmp'

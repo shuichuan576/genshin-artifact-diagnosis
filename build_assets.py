@@ -5,7 +5,8 @@
 - weapons: 武器 icon；artis: 每套 5 件部件 icon
 - ui: 属性图标雪碧图 / 强化箭头 / 卡片底纹 / 皇冠 / 元素天赋框 / 元素背景 / 普攻图标
 - stickers: 自有手账贴纸（和纸胶带 / 星星 / 猫爪，Pillow 绘制）
-- fonts: Noto Sans SC 变量字体（中文，wght 100-900）+ Rajdhani SemiBold/Bold（数字与英文 HUD 字体），全部子集化 woff2，OFL 开源
+- fonts: MiSans Regular/Semibold/Bold（中文）+ Manrope 600/800（数字与英文），全部子集化 woff2
+- ui: 圣遗物玻璃底板 / 武器氛围光环 PNG（build_plates.py），与网页 / 导出长图渲染一致
 用法：MIAO_REPO=<miao仓库> python build_assets.py
 """
 import os, io, json, base64, re, glob, math, string
@@ -22,8 +23,8 @@ from PIL import Image
 SPLASH_W, SPLASH_Q = 1000, 40
 CONS_PX, CONS_Q = 64, 60
 TALENT_PX, TALENT_Q = 96, 60
-WEAP_PX, WEAP_Q = 160, 50
-ARTI_PX, ARTI_Q = 128, 50
+WEAP_PX, WEAP_Q = 256, 84
+ARTI_PX, ARTI_Q = 256, 84
 
 data = json.load(open(os.path.join(HERE, 'data.json'), encoding='utf-8'))
 names = sorted({c['name'] for c in data['chars']})
@@ -337,14 +338,16 @@ u, s = make_lock(64); stk['lock'] = u; add(s)
 u, s = make_dust(220, 7); stk['dust'] = u; add(s)
 print('stickers ok:', len(stk), flush=True)
 
-# ---------------- 字体（OFL 开源：Noto Sans SC 变量字体 / Rajdhani SemiBold / Rajdhani Bold） ----------------
+# ---------------- 字体（MiSans 免费商用：Regular / Semibold / Bold；Manrope（OFL）：600 / 800） ----------------
 from fontTools.ttLib import TTFont
 from fontTools import subset
 
 FONT_DIR = os.path.join(HERE, 'fonts_dl')
-FONT_BODY = os.path.join(FONT_DIR, 'NotoSansSC-VF.ttf')
-FONT_NUM = os.path.join(FONT_DIR, 'Rajdhani-SemiBold.ttf')
-FONT_TITLE = os.path.join(FONT_DIR, 'Rajdhani-Bold.ttf')
+FONT_BODY = os.path.join(FONT_DIR, 'MiSans-Regular.ttf')
+FONT_BODY_M = os.path.join(FONT_DIR, 'MiSans-Semibold.ttf')
+FONT_BODY_B = os.path.join(FONT_DIR, 'MiSans-Bold.ttf')
+FONT_NUM = os.path.join(FONT_DIR, 'Manrope-VF.ttf')
+FONT_TITLE = os.path.join(FONT_DIR, 'Manrope-VF.ttf')
 
 def subset_font(path, text, flavor='woff2', variations=None):
     font = TTFont(path)
@@ -391,29 +394,24 @@ for f in glob.glob(os.path.join(META, 'character', '*', 'calc.js')) + glob.glob(
     texts.extend(re.findall(r'title:/s*`([^`]*)`', txt))
 for v in (data.get('attrMap') or {}).values():
     texts.append(v.get('title') or '')
-body_text = ''.join(sorted(set(''.join(texts))))
-print('body charset:', len(body_text), '| subsetting body (LXGW WenKai Medium)...', flush=True)
-b = subset_font(FONT_BODY, body_text)
-out['fonts']['body'] = b64(b, 'font/woff2'); add(len(b))
-print('body subset KB:', round(len(b) / 1024, 1), flush=True)
+body_text = ''.join(sorted(set(''.join(texts) + string.ascii_letters + string.digits + string.punctuation + ' ·×→←↑↓▲▼●○★☆…—–「」『』、。，；：？！（）【】《》“”‘’±％')))
+print('body charset:', len(body_text), '| subsetting body (MiSans Regular / Semibold / Bold)...', flush=True)
+for key, path, label in (('body', FONT_BODY, 'MiSans Regular'),
+                          ('bodyM', FONT_BODY_M, 'MiSans Semibold'),
+                          ('bodyB', FONT_BODY_B, 'MiSans Bold')):
+    b = subset_font(path, body_text)
+    out['fonts'][key] = b64(b, 'font/woff2'); add(len(b))
+    print(key + ' (' + label + ') subset KB:', round(len(b) / 1024, 1), flush=True)
 
-# 标题/名字：角色名 + 武器名 + 部件名 + 标题与贴纸固定文案
-title_text = ''.join(sorted(set(string.ascii_letters + string.digits + string.punctuation + ' ·×→←↑↓▲▼★%')))
-print('title charset:', len(title_text), '| subsetting title (Rajdhani Bold)...', flush=True)
-b = subset_font(FONT_TITLE, title_text)
-out['fonts']['title'] = b64(b, 'font/woff2'); add(len(b))
-print('title subset KB:', round(len(b) / 1024, 1), flush=True)
-
-# 数字：Rajdhani SemiBold / Bold 子集到 ASCII
+# 数字 / 英文：Manrope 600 / 800 子集到 ASCII
 num_text = ''.join(sorted(set(string.ascii_letters + string.digits + string.punctuation + ' ·×→←↑↓▲▼★%')))
-print('subsetting num (Rajdhani SemiBold)...', flush=True)
-try:
-    b = subset_font(FONT_NUM, num_text)
-except Exception as e:
-    print('num subset fail:', e, flush=True)
-    b = subset_font(FONT_NUM, num_text)
+print('subsetting num (Manrope 600 / 800)...', flush=True)
+b = subset_font(FONT_NUM, num_text, variations={'wght': 600})
 out['fonts']['num'] = b64(b, 'font/woff2'); add(len(b))
 print('num subset KB:', round(len(b) / 1024, 1), flush=True)
+b = subset_font(FONT_TITLE, num_text, variations={'wght': 800})
+out['fonts']['title'] = b64(b, 'font/woff2'); add(len(b))
+print('title subset KB:', round(len(b) / 1024, 1), flush=True)
 
 try:
     from build_frame import make_frame
@@ -422,6 +420,16 @@ try:
     print('goldFrame KB:', round(len(_gf) / 1024, 1), flush=True)
 except Exception as e:
     print('goldFrame fail:', e, flush=True)
+try:
+    from build_plates import make_arti_plate, make_weapon_aura, png_b64
+    for _k, _im in (('artiPlate', make_arti_plate()),
+                    ('weapAura', make_weapon_aura(accent=(255, 206, 128))),
+                    ('weapAuraP', make_weapon_aura(accent=(192, 164, 255)))):
+        _u, _s = png_b64(_im)
+        out['ui'][_k] = _u; add(_s)
+        print(_k, 'KB:', round(_s / 1024, 1), flush=True)
+except Exception as e:
+    print('plates fail:', e, flush=True)
 
 json.dump(out, open(os.path.join(HERE, 'assets.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('assets.json MB:', round(os.path.getsize(os.path.join(HERE, 'assets.json')) / 1024 / 1024, 2), '| raw total KB:', round(total / 1024, 1))
