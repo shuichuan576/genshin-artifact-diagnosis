@@ -47,9 +47,10 @@ const info = await page.evaluate(() => {
   return {
     name: card.getAttribute('data-name'),
     total: card.getAttribute('data-total'),
-    dmgRows: card.querySelectorAll('.dmg.tr').length - 1,
+    dmgRows: card.querySelectorAll('.dmg.tr').length,
     pieces: card.querySelectorAll('.artis .item.arti').length,
-    hasSplash: !!card.querySelector('.main-pic') && getComputedStyle(card.querySelector('.main-pic')).backgroundImage.length > 30,
+    hasSplash: !!card.querySelector('.xf-hero-art') && getComputedStyle(card.querySelector('.xf-hero-art')).backgroundImage.length > 30,
+    consBadge: (card.querySelector('.cons-badge') || {}).textContent || '',
     talents: Array.from(card.querySelectorAll('.char-talents strong')).map((x) => x.textContent),
     attrRows: Array.from(card.querySelectorAll('.char-attr li')).map((li) => li.querySelector('.title').textContent + '=' + li.querySelector('.value').textContent + ' (' + li.querySelector('.value2').textContent + ')'),
     weapon: (card.querySelector('.weapon .head strong') || {}).textContent,
@@ -70,7 +71,7 @@ await page.screenshot({ path: path.join(HERE, 'shot_full.png'), fullPage: true }
 
 const exportLen = await page.evaluate(async () => {
   const el = document.querySelector('.miao')
-  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#f5efe2', useCORS: true, logging: false })
+  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#fbfaf8', useCORS: true, logging: false })
   const url = canvas.toDataURL('image/png')
   window.__exportUrl = url
   return url.length
