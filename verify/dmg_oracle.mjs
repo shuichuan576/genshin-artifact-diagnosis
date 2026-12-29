@@ -181,11 +181,22 @@ for (const av of ENKA.avatarInfoList) {
   }
   for (let i = 0; i < oracle.ret.length; i++) {
     const a = port.ret[i], b = oracle.ret[i]
-    const dDmg = (a.dmg == null || isNaN(a.dmg)) ? (b.dmg == null ? 0 : Infinity) : Math.abs(a.dmg - b.dmg)
-    const dAvg = Math.abs((a.avg || 0) - (b.avg || 0))
-    const ok = dDmg < 0.51 && dAvg < 0.51 && a.title === b.title
+    const isNum = (v) => typeof v === 'number' && isFinite(v)
+    const fmt = (v) => (v == null ? '—' : (isNum(v) ? v.toFixed(1) : String(v)))
+    let ok, diffTxt
+    if (a.type === 'text' || b.type === 'text' || typeof a.avg === 'string' || typeof b.avg === 'string') {
+      // 文本行（如「E攻击力提升 40.0%」）：avg 是格式化字符串，按字符串一致比对
+      const sa = a.avg == null ? '—' : String(a.avg), sb = b.avg == null ? '—' : String(b.avg)
+      ok = sa === sb && a.title === b.title
+      diffTxt = `text ${ok ? 'eq' : 'DIFF'}`
+    } else {
+      const dDmg = (a.dmg == null || isNaN(a.dmg)) ? (b.dmg == null ? 0 : Infinity) : Math.abs(a.dmg - b.dmg)
+      const dAvg = Math.abs((a.avg || 0) - (b.avg || 0))
+      ok = dDmg < 0.51 && dAvg < 0.51 && a.title === b.title
+      diffTxt = `diff ${dDmg.toFixed(3)}/${dAvg.toFixed(3)}`
+    }
     if (!ok) fail++
-    console.log(`  ${ok ? 'OK ' : 'BAD'} ${b.title} | port ${a.dmg == null ? '—' : a.dmg.toFixed(1)}/${a.avg.toFixed(1)} oracle ${b.dmg == null ? '—' : b.dmg.toFixed(1)}/${b.avg.toFixed(1)} diff ${dDmg.toFixed(3)}/${dAvg.toFixed(3)}`)
+    console.log(`  ${ok ? 'OK ' : 'BAD'} ${b.title} | port ${fmt(a.dmg)}/${fmt(a.avg)} oracle ${fmt(b.dmg)}/${fmt(b.avg)} ${diffTxt}`)
   }
 }
 console.log(fail ? `\n${fail} ROW(S) FAILED` : '\nALL DMG ROWS MATCH ORIGINAL MIAO ENGINE（内容一致）')

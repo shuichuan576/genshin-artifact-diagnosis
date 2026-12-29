@@ -430,9 +430,10 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .artis-weapon{width:100%!important;margin:0!important}
 .miao .artis-weapon .item.weapon{display:grid!important;grid-template-columns:188px minmax(0,1fr);grid-template-rows:auto auto;position:relative;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid rgba(130,170,255,.16)!important;border-radius:20px!important;overflow:hidden!important;background:linear-gradient(100deg,rgba(46,38,28,.78) 0%,rgba(18,23,38,.93) 30%,rgba(12,19,35,.96) 58%,rgba(9,14,27,.98) 100%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 44px -28px rgba(0,0,0,.9)!important}
 .miao .artis-weapon .item.weapon.w-r4{background:linear-gradient(100deg,rgba(40,35,68,.78) 0%,rgba(18,22,40,.93) 30%,rgba(12,19,35,.96) 58%,rgba(9,14,27,.98) 100%)!important}
-.miao .artis-weapon .weapon .wico{position:relative;grid-row:1/3;grid-column:1;align-self:stretch;justify-self:stretch;display:flex;align-items:center;justify-content:center;width:auto;height:auto;padding:0;border:none;background:url('__UI_WEAPONAURA__') center/204px 204px no-repeat;z-index:1}
-.miao .artis-weapon .item.weapon.w-r4 .wico{background-image:url('__UI_WEAPONAURA_P__')}
-.miao .artis-weapon .weapon .img{position:relative!important;left:auto!important;top:auto!important;right:auto!important;width:150px!important;height:150px!important;min-height:0!important;margin:0!important;background-color:transparent!important;background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;border:none!important;border-radius:0!important;box-shadow:none!important;z-index:2;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
+.miao .artis-weapon .weapon .wico{display:grid;place-items:center;grid-row:1/3;grid-column:1;position:static;align-self:stretch;justify-self:stretch;width:auto;height:auto;padding:0;border:none;background:none!important;z-index:auto;overflow:visible}
+.miao .artis-weapon .weapon .wico .waura{grid-area:1/1;display:block!important;position:static!important;width:210px!important;height:210px!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;pointer-events:none}
+.miao .artis-weapon .weapon .wico .wimg{grid-area:1/1;display:block!important;position:static!important;width:162px!important;height:162px!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.miao .artis-weapon .weapon .img{position:relative!important;left:auto!important;top:auto!important;right:auto!important;width:150px!important;height:150px!important;min-height:0!important;margin:0!important;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;z-index:2}
 .miao .artis-weapon .weapon .head{position:static!important;grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:5px;height:auto!important;min-height:0!important;padding:17px 24px 8px 2px!important;border:none!important;border-radius:0!important;background:transparent!important;z-index:auto;text-shadow:none}
 .miao .artis-weapon .weapon .wtitle{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
 .miao .artis-weapon .weapon .head strong{display:block;max-width:100%;margin:0!important;font-family:HUD,CN,sans-serif;font-size:27px;font-weight:700;line-height:32px;letter-spacing:1.2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2795,9 +2796,13 @@ function autoCard(d, r, v, i){
     var bonusIsPct = bonusKey && (DATA.attrMap[bonusKey] || {}).format === 'pct';
     var wStar = 5;
     (DATA.weapons || []).forEach(function(q){ if (q.name === d.weapon.name && q.star) wStar = q.star; });
+    var wAura = (typeof ASSETS !== 'undefined' && ASSETS.ui) ? (wStar >= 5 ? (ASSETS.ui.weapAura || '') : (ASSETS.ui.weapAuraP || '')) : '';
     weaponHtml = '<div class="xf-sec"><b><span>01</span>装备</b><em>WEAPON</em><i></i></div>'
       + '<div class="artis-weapon"><div class="item weapon ' + (wStar >= 5 ? 'w-r5' : 'w-r4') + '">'
-      + '<div class="wico"><div class="img" style="background-image:url(\'' + wIcon + '\')"></div></div>'
+      + '<div class="wico">'
+      + (wAura ? '<img class="waura" src="' + wAura + '" alt="">' : '')
+      + (wIcon ? '<img class="wimg" src="' + wIcon + '" alt="">' : '')
+      + '</div>'
       + '<div class="head"><div class="wtitle"><strong>' + esc(d.weapon.name) + '</strong><i class="wstar">' + '★★★★★'.slice(0, wStar) + '</i></div>'
       + '<span class="info"><span class="affix affix-' + d.weapon.affix + '">精' + d.weapon.affix + '</span> Lv.' + fmt(d.weapon.level) + '</span>'
       + '<div class="weapon-attr"><div><span>攻击</span>+' + fmt(wb.atkBase, 1) + '</div>'
@@ -2896,7 +2901,7 @@ function exportCard(btn){
   var total = card.getAttribute('data-total') || '';
   var old = btn.textContent;
   btn.disabled = true; btn.textContent = '生成中…';
-  html2canvas(card, { scale: 2, backgroundColor: '#f5efe2', useCORS: true, logging: false }).then(function(canvas){
+  html2canvas(card, { scale: 2, backgroundColor: '#070b15', useCORS: true, logging: false }).then(function(canvas){
     var a = document.createElement('a');
     a.download = name + '_角色面板_' + total + '分.png';
     a.href = canvas.toDataURL('image/png');

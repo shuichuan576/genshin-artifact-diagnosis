@@ -68,6 +68,7 @@ var Format = {
     return n.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
   },
   pct: function(n, d){ d = (d === undefined) ? 1 : d; return (Number(n)||0).toFixed(d) + '%'; },
+  percent: function(n, d){ d = (d === undefined) ? 1 : d; return (Number(n) * 100 || 0).toFixed(d) + '%'; },
   elemName: function(el){ return (DATA.elemCN||{})[el] || el; },
   isElem: function(key){ return ['pyro','hydro','cryo','electro','anemo','geo','dendro'].indexOf(key) >= 0; },
   sameElem: function(a, b){ return a === b || (DATA.elemCN||{})[a] === (DATA.elemCN||{})[b]; },
