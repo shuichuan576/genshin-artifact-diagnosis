@@ -254,7 +254,8 @@ function calcProfileDmg(p){
   var originalAttr = DmgAttr.getAttr({ attr: p.attr, weapon: p.weapon, char: { weaponTypeName: p.weaponTypeName, elem: p.elem }, game: 'gs' });
   var buffs = DmgBuffs.getBuffs({ weapon: p.weapon, artis: p.setCounts }, rule.buffs || [], 'gs');
   var defParams = lodash.isFunction(rule.defParams) ? rule.defParams(meta) : (rule.defParams || {});
-  var enemyLv = 103;
+  // 目标等级默认 103（与原版 profile 口径一致）；页面「目标」下拉可传 enemyLv 覆盖
+  var enemyLv = (p && p.enemyLv) ? (+p.enemyLv || 103) : 103;
   var ret = [];
   lodash.forEach(rule.details, function(detail){
     if (lodash.isFunction(detail)){
