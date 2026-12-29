@@ -21,9 +21,6 @@ h2c_txt = open(h2c_path, encoding='utf-8').read().strip() if os.path.exists(h2c_
 # miao 伤害引擎（build_engine.py 产物）；缺失则面板不显示伤害计算表
 engine_path = os.path.join(HERE, 'engine.js')
 engine_txt = open(engine_path, encoding='utf-8').read().strip() if os.path.exists(engine_path) else ''
-# 抽卡分析（祈愿记录）样式与脚本
-gacha_css = open(os.path.join(HERE, 'gacha.css'), encoding='utf-8').read()
-gacha_js = open(os.path.join(HERE, 'gacha.js'), encoding='utf-8').read()
 # miao 1:1 面板图像/字体资产（build_assets.py 产物）；缺失则面板无图无专用字体
 assets_path = os.path.join(HERE, 'assets.json')
 assets = json.load(open(assets_path, encoding='utf-8')) if os.path.exists(assets_path) else None
@@ -32,7 +29,7 @@ data_js = 'var DATA = ' + data_txt + ';\nvar LOC = ' + loc_txt + ';\nvar usefulA
 assets_js = ('var ASSETS = ' + json.dumps(assets, ensure_ascii=False, separators=(',', ':')) + ';') if assets else ''
 
 # 防止脚本闭合
-for name, js in (('DATA', data_js), ('RULES', rules_txt), ('H2C', h2c_txt), ('ENGINE', engine_txt), ('ASSETS', assets_js), ('GACHA', gacha_js)):
+for name, js in (('DATA', data_js), ('RULES', rules_txt), ('H2C', h2c_txt), ('ENGINE', engine_txt), ('ASSETS', assets_js)):
     if '</script' in js.lower():
         raise SystemExit('%s contains </script' % name)
 
@@ -44,9 +41,7 @@ html = (tpl.replace('/*__DATA_JS__*/', data_js)
            .replace('/*__RULES_JS__*/', rules_txt)
            .replace('<!--__ENGINE_JS__-->', engine_tag)
            .replace('<!--__ASSETS_JS__-->', assets_tag)
-           .replace('<!--__H2C_JS__-->', h2c_tag)
-           .replace('/*__GACHA_CSS__*/', gacha_css)
-           .replace('<!--__GACHA_JS__-->', '<script>' + gacha_js + '</script>'))
+           .replace('<!--__H2C_JS__-->', h2c_tag))
 
 # CSS 内嵌字体 / UI 图占位符（assets.json 提供 data URI）
 fonts = (assets or {}).get('fonts') or {}
