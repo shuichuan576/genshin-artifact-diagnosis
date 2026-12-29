@@ -59,6 +59,8 @@ css_map = {
     '__UI_ARTIPLATE__': ui.get('artiPlate', ''),
     '__UI_WEAPONAURA__': ui.get('weapAura', ''),
     '__UI_WEAPONAURA_P__': ui.get('weapAuraP', ''),
+    '__UI_WEAPCARD__': ui.get('weapCard', ''),
+    '__UI_WEAPCARD_P__': ui.get('weapCardP', ''),
     '__UI_UP0__': ui.get('up0', ''),
     '__UI_UP1__': ui.get('up1', ''),
     '__UI_UP2__': ui.get('up2', ''),

@@ -408,6 +408,12 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-sec em{font-style:normal;flex:none;font-family:HUD,CN,sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.8px;color:#5f7398;white-space:nowrap}
 .miao .xf-sec i{flex:1;height:1px;background:linear-gradient(90deg,rgba(130,170,255,.32),rgba(130,170,255,0))}
 .miao .xf-sec u{flex:none;text-decoration:none;font-size:9.5px;letter-spacing:.3px;color:#6d7e9e;white-space:nowrap}
+.miao .xf-sec .xf-legend{flex:none;display:flex;align-items:center;gap:4px;font-size:9.5px;line-height:14px;color:#8ea3c4;letter-spacing:.3px;white-space:nowrap}
+.miao .xf-sec .xf-legend i.lg{flex:none;width:6px;height:6px;border-radius:50%;margin:0 0 0 9px;box-sizing:border-box}
+.miao .xf-sec .xf-legend i.lg:first-child{margin-left:0}
+.miao .xf-sec .xf-legend i.lg-g{background:#f0cf8e!important;box-shadow:0 0 5px rgba(240,207,142,.75)}
+.miao .xf-sec .xf-legend i.lg-u{background:transparent!important;border:1.5px solid #5fe6ff}
+.miao .xf-sec .xf-legend i.lg-n{background:#44546f!important;width:4px;height:4px}
 
 /* ---- 属性：2 列玻璃小卡 ---- */
 .miao .xf-main .char-attr{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important;padding:0 0 2px!important;background:transparent!important;border-radius:0!important;overflow:visible!important;backdrop-filter:none!important}
@@ -428,13 +434,13 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 /* ---- 装备：悬浮武器立绘（无框，稀有度氛围光）+ 信息 ---- */
 .miao .artis{display:block!important;width:auto!important;margin:0!important;padding:0!important;flex-wrap:nowrap!important;background:transparent!important}
 .miao .artis-weapon{width:100%!important;margin:0!important}
-.miao .artis-weapon .item.weapon{display:grid!important;grid-template-columns:188px minmax(0,1fr);grid-template-rows:auto auto;position:relative;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid rgba(130,170,255,.16)!important;border-radius:20px!important;overflow:hidden!important;background:linear-gradient(100deg,rgba(46,38,28,.78) 0%,rgba(18,23,38,.93) 30%,rgba(12,19,35,.96) 58%,rgba(9,14,27,.98) 100%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 44px -28px rgba(0,0,0,.9)!important}
-.miao .artis-weapon .item.weapon.w-r4{background:linear-gradient(100deg,rgba(40,35,68,.78) 0%,rgba(18,22,40,.93) 30%,rgba(12,19,35,.96) 58%,rgba(9,14,27,.98) 100%)!important}
+.miao .artis-weapon .item.weapon{display:grid!important;grid-template-columns:188px minmax(0,1fr);grid-template-rows:auto auto;position:relative;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid rgba(130,170,255,.16)!important;border-radius:20px!important;overflow:hidden!important;background:#0c1322!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,54px 0 90px -70px rgba(255,190,110,.36) inset,0 22px 44px -28px rgba(0,0,0,.9)!important}
+.miao .artis-weapon .item.weapon.w-r4{background:#0e1226!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,54px 0 90px -70px rgba(150,130,255,.40) inset,0 22px 44px -28px rgba(0,0,0,.9)!important}
 .miao .artis-weapon .weapon .wico{display:grid;place-items:center;grid-row:1/3;grid-column:1;position:static;align-self:stretch;justify-self:stretch;width:auto;height:auto;padding:0;border:none;background:none!important;z-index:auto;overflow:visible}
 .miao .artis-weapon .weapon .wico .waura{grid-area:1/1;display:block!important;position:static!important;width:210px!important;height:210px!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;pointer-events:none}
-.miao .artis-weapon .weapon .wico .wimg{grid-area:1/1;display:block!important;position:static!important;width:162px!important;height:162px!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.miao .artis-weapon .weapon .wico .wimg{grid-area:1/1;display:block!important;position:static!important;width:182px!important;height:182px!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important;border-radius:0!important;background-color:transparent!important;background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;box-shadow:none!important;pointer-events:none}
 .miao .artis-weapon .weapon .img{position:relative!important;left:auto!important;top:auto!important;right:auto!important;width:150px!important;height:150px!important;min-height:0!important;margin:0!important;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;z-index:2}
-.miao .artis-weapon .weapon .head{position:static!important;grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:5px;height:auto!important;min-height:0!important;padding:17px 24px 8px 2px!important;border:none!important;border-radius:0!important;background:transparent!important;z-index:auto;text-shadow:none}
+.miao .artis-weapon .weapon .head{position:static!important;grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:5px;height:auto!important;min-height:0!important;padding:17px 24px 8px 22px!important;border:none!important;border-radius:0!important;background:transparent!important;z-index:auto;text-shadow:none}
 .miao .artis-weapon .weapon .wtitle{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
 .miao .artis-weapon .weapon .head strong{display:block;max-width:100%;margin:0!important;font-family:HUD,CN,sans-serif;font-size:27px;font-weight:700;line-height:32px;letter-spacing:1.2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .miao .artis-weapon .weapon .wstar{flex:none;font-style:normal;font-family:HUD,CN,sans-serif;font-size:10px;line-height:12px;letter-spacing:2.4px;color:#ffd98a;text-shadow:0 0 10px rgba(255,205,120,.5);white-space:nowrap}
@@ -444,7 +450,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .artis-weapon .weapon .weapon-attr{position:static!important;display:flex!important;flex-wrap:wrap;gap:8px;width:auto!important;height:auto!important;margin-top:4px;padding:0!important;background:transparent!important;line-height:1;text-align:left;text-shadow:none}
 .miao .artis-weapon .weapon .weapon-attr div{display:flex;align-items:center;gap:6px;flex:none;width:auto!important;height:28px;padding:0 10px!important;border:1px solid rgba(130,170,255,.15)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important;font-family:HUD,CN,sans-serif;font-size:14px;line-height:1;color:#fff;white-space:nowrap;font-weight:600;letter-spacing:.2px}
 .miao .artis-weapon .weapon .weapon-attr div span{margin:0;font-size:10.5px;color:#7d90b2;font-weight:500;letter-spacing:.5px}
-.miao .artis-weapon .weapon .weapon-desc-cont{grid-column:2;grid-row:2;display:block;height:82px!important;margin:2px 24px 16px 2px!important;border-radius:12px!important;border:1px solid rgba(130,170,255,.10)!important;background:rgba(4,9,19,.42)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(95,230,255,.4) transparent;padding-right:3px}
+.miao .artis-weapon .weapon .weapon-desc-cont{grid-column:2;grid-row:2;display:block;height:82px!important;margin:2px 24px 16px 22px!important;border-radius:12px!important;border:1px solid rgba(130,170,255,.10)!important;background:rgba(4,9,19,.42)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(95,230,255,.4) transparent;padding-right:3px}
 .miao .artis-weapon .weapon .weapon-desc-cont::-webkit-scrollbar{width:4px}
 .miao .artis-weapon .weapon .weapon-desc-cont::-webkit-scrollbar-track{background:transparent}
 .miao .artis-weapon .weapon .weapon-desc-cont::-webkit-scrollbar-thumb{background:rgba(95,230,255,.35);border-radius:4px}
@@ -475,11 +481,18 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-relics .item.arti ul.detail li{position:static!important;display:flex!important;align-items:center;justify-content:space-between;gap:4px;width:auto!important;height:19px!important;line-height:19px!important;padding:0!important;margin:0!important;font-size:11px!important;border:none!important;background:transparent!important;white-space:nowrap;overflow:hidden;opacity:1}
 .miao .xf-relics .item.arti ul.detail li span.title{display:inline-flex!important;align-items:center;flex:0 1 auto;min-width:0;width:auto!important;padding:0!important;font-size:11px!important;line-height:19px;color:#8ea3c4;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
 .miao .xf-relics .item.arti ul.detail li span.val{display:block!important;flex:none;padding:0!important;font-family:HUD,CN,sans-serif;font-weight:600;font-size:12px;line-height:19px;color:#dbe6fb;white-space:nowrap;text-shadow:none;font-variant-numeric:tabular-nums}
+.miao .xf-relics .item.arti ul.detail li i.dot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;margin-right:5px;box-sizing:border-box;background:#3d4d6b}
 .miao .xf-relics .item.arti ul.detail li.great span.title{color:#f4f7ff;font-weight:700}
 .miao .xf-relics .item.arti ul.detail li.great span.val{color:#f0cf8e}
-.miao .xf-relics .item.arti ul.detail li.nouse{opacity:.55}
-.miao .xf-relics .item.arti ul.detail li.nouse span.title{color:#8ea3c4;font-weight:400}
-.miao .xf-relics .item.arti ul.detail li.nouse span.val{color:#dbe6fb;font-weight:500}
+.miao .xf-relics .item.arti ul.detail li.great i.dot{background:#f0cf8e;box-shadow:0 0 6px rgba(240,207,142,.85)}
+.miao .xf-relics .item.arti ul.detail li.useful{margin:0 -5px 0 -8px!important;padding:0 5px 0 6px!important;border-left:2px solid rgba(95,230,255,.85)!important;border-radius:6px;background:linear-gradient(90deg,rgba(95,230,255,.15),rgba(95,230,255,.03) 88%)!important}
+.miao .xf-relics .item.arti ul.detail li.useful span.title{color:#c8d9f2;font-weight:600}
+.miao .xf-relics .item.arti ul.detail li.useful span.val{color:#93dcef}
+.miao .xf-relics .item.arti ul.detail li.useful i.dot{background:transparent;border:1.5px solid #5fe6ff}
+.miao .xf-relics .item.arti ul.detail li.nouse{opacity:.5}
+.miao .xf-relics .item.arti ul.detail li.nouse span.title{color:#7a8bab;font-weight:400}
+.miao .xf-relics .item.arti ul.detail li.nouse span.val{color:#8b9dbe;font-weight:500}
+.miao .xf-relics .item.arti ul.detail li.nouse i.dot{width:4px;height:4px;background:#3d4d6b}
 .miao .xf-relics ul.detail li i.roll{display:inline-block;flex:none;font-style:normal;font-family:HUD,CN,sans-serif;font-weight:700;font-size:9.5px;line-height:inherit;padding:0!important;margin-left:3px;border-radius:0;background:transparent!important;color:#8fe9ff;letter-spacing:.2px}
 .miao .xf-relics ul.detail li.nouse i.roll{color:#5b6c8a}
 .miao .xf-relics ul.detail li i.eff,.miao .xf-relics ul.detail li i.up-num{display:none!important}
@@ -2801,7 +2814,7 @@ function autoCard(d, r, v, i){
       + '<div class="artis-weapon"><div class="item weapon ' + (wStar >= 5 ? 'w-r5' : 'w-r4') + '">'
       + '<div class="wico">'
       + (wAura ? '<img class="waura" src="' + wAura + '" alt="">' : '')
-      + (wIcon ? '<img class="wimg" src="' + wIcon + '" alt="">' : '')
+      + (wIcon ? '<div class="wimg" style="background-image:url(\'' + wIcon + '\')"></div>' : '')
       + '</div>'
       + '<div class="head"><div class="wtitle"><strong>' + esc(d.weapon.name) + '</strong><i class="wstar">' + '★★★★★'.slice(0, wStar) + '</i></div>'
       + '<span class="info"><span class="affix affix-' + d.weapon.affix + '">精' + d.weapon.affix + '</span> Lv.' + fmt(d.weapon.level) + '</span>'
@@ -2819,7 +2832,7 @@ function autoCard(d, r, v, i){
     var aIcon = (AIC[a.setName] || [])[j] || '';
     var subs = (a.subs || []).map(function(s){
       var rc = (a.rollCounts || {})[s.key] || 0;
-      return '<li class="' + weightCls(w, s.key) + '"><span class="title">' + attrTitle(s.key)
+      return '<li class="' + weightCls(w, s.key) + '"><span class="title"><i class="dot"></i>' + attrTitle(s.key)
         + (rc > 1 ? '<i class="roll" title="强化命中 ' + rc + ' 次">×' + rc + '</i>' : '')
         + '</span><span class="val">+' + miaoAttrVal(s.key, s.value) + '</span></li>';
     }).join('');
@@ -2831,7 +2844,7 @@ function autoCard(d, r, v, i){
       + '<div class="mark mark-' + row.cls + '"><b>' + fmt(row.mark, 1) + '</b><span>' + row.cls + '</span></div>'
       + '</div>';
   }).join('');
-  var relicsBlock = '<div class="xf-sec"><b><span>02</span>圣遗物</b><em>RELICS</em><i></i><u>×N = 强化命中次数</u></div>'
+  var relicsBlock = '<div class="xf-sec"><b><span>02</span>圣遗物</b><em>RELICS</em><span class="xf-legend"><i class="lg lg-g"></i>有效<i class="lg lg-u"></i>半有效<i class="lg lg-n"></i>无效</span><i></i><u>×N = 强化命中次数</u></div>'
     + '<div class="xf-relics">'
     + '<div class="xf-rhead"><div>部位</div><div>圣遗物 · 评分</div><div>主词条</div><div>副词条</div><div>评级</div></div>'
     + piecesHtml + '</div>';

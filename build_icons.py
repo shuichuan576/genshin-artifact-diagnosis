@@ -4,9 +4,10 @@
 
    武器：源图 256px 原图 → 预处理成「可直接叠在光环上的高清居中立绘」
      1) 清掉源图 alpha<24 的半透明底噪（避免深色残块）
-     2) 按 alpha 外接框裁切 → 居中放入正方形画布（本体最长边占 84%，四周留渐隐带）
-     3) 预乘 alpha 下 LANCZOS 放大到 448px + 轻微 USM 锐化（162px 显示 / 2× 导出 324px 都清晰）
-     4) 正方形边界 + 四角柔和渐隐（边缘 alpha 渐隐为 0，任何底色下都不会出现硬方块）
+     2) 按 alpha 外接框裁切 → 居中放入正方形画布（本体最长边占 74%，四周 13% 为羽化留白带）
+     3) 预乘 alpha 下 LANCZOS 放大到 448px + 轻微 USM 锐化（182px 显示 / 2× 导出 364px 都清晰）
+     4) 外圈柔边羽化：本体范围内 alpha 不变（不发雾），仅外围留白带从 0.73 平滑淡出到画布边界归零，
+        四角额外削弱，再对 alpha 做小半径高斯模糊，形成真正的「模糊渐变」边缘
      输出 webp q84（method=4，编码快 50 倍）
    圣遗物：源图 256px 原分辨率重编码 webp q84
 
@@ -44,11 +45,12 @@ def smoothstep(e0, e1, x):
     return t * t * (3.0 - 2.0 * t)
 
 
-def feather_mask(n, art=0.84):
-    """方形边界渐隐（外圈 16% 渐隐带，本体边缘几乎不受影响）+ 四角额外柔化。"""
+def feather_mask(n, art=0.74):
+    """外圈柔边羽化：本体范围（<=art）内保持不透明、不发雾；只有外围留白带从 art 到
+    画布边界平滑淡出到 0，四角额外削弱，整幅图不会出现任何方形底色或直边。"""
     m = Image.new('L', (n, n), 0)
     mp = m.load()
-    f0 = art - 0.02
+    f0 = art - 0.01
     for y in range(n):
         ny = abs((y + 0.5) / n * 2.0 - 1.0)
         for x in range(n):
@@ -56,7 +58,7 @@ def feather_mask(n, art=0.84):
             edge = nx if nx > ny else ny
             rad = math.hypot(nx, ny) / 1.41421356
             f = 1.0 - smoothstep(f0, 0.995, edge)
-            f *= 1.0 - 0.55 * smoothstep(0.78, 1.0, rad)
+            f *= 1.0 - 0.62 * smoothstep(art - 0.02, 1.0, rad)
             mp[x, y] = int(round(255 * f))
     return m
 
@@ -64,7 +66,7 @@ def feather_mask(n, art=0.84):
 FEATHER_CACHE = {}
 
 
-def prep_weapon(im, out_px=WEAP_PX, art=0.84):
+def prep_weapon(im, out_px=WEAP_PX, art=0.74):
     im = im.convert('RGBA')
     r, g, b, a = im.split()
     # 1) 清掉半透明底噪（源图四角 alpha 1..21 的暗色残留）
@@ -98,6 +100,8 @@ def prep_weapon(im, out_px=WEAP_PX, art=0.84):
     if key not in FEATHER_CACHE:
         FEATHER_CACHE[key] = feather_mask(out_px, art)
     a3 = ImageChops.multiply(a2, FEATHER_CACHE[key])
+    # 6) alpha 再走一层小半径高斯模糊 → 真正的柔边过渡（RGB 不动，内部保持清晰）
+    a3 = a3.filter(ImageFilter.GaussianBlur(radius=max(1.0, out_px * 0.014)))
     return Image.merge('RGBA', (r2, g2, b2, a3))
 
 

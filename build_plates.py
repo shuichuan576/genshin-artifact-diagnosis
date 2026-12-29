@@ -200,6 +200,50 @@ def make_weapon_aura(out=480, accent=(255, 206, 128)):
     return canvas.resize((out, out), Image.LANCZOS)
 
 
+def make_weapon_card(out_w=1660, out_h=442, four=False):
+    """武器卡背景底图（替代 CSS 线性渐变：html2canvas 会把多段半透明渐变按元素框重绘出方块）。
+    100deg 方向、4 段半透明色带，预乘 alpha 插值，带 alpha 通道，与网页渐变视觉一致。"""
+    stops = ([(0.0, (40, 35, 68, 0.78)), (0.30, (18, 22, 40, 0.93)), (0.58, (12, 19, 35, 0.96)), (1.0, (9, 14, 27, 0.98))]
+             if four else
+             [(0.0, (46, 38, 28, 0.78)), (0.30, (18, 23, 38, 0.93)), (0.58, (12, 19, 35, 0.96)), (1.0, (9, 14, 27, 0.98))])
+    N = 1024
+    lut = []
+    for i in range(N):
+        t = i / (N - 1)
+        prev = stops[0]
+        for cur in stops[1:]:
+            if t <= cur[0]:
+                f = (t - prev[0]) / (cur[0] - prev[0])
+                r0, g0, b0, a0 = prev[1]
+                r1, g1, b1, a1 = cur[1]
+                w0, w1 = 1 - f, f
+                a = a0 * w0 + a1 * w1
+                r = (r0 * a0 * w0 + r1 * a1 * w1) / a
+                g = (g0 * a0 * w0 + g1 * a1 * w1) / a
+                b = (b0 * a0 * w0 + b1 * a1 * w1) / a
+                lut.append((int(round(r)), int(round(g)), int(round(b)), int(round(a * 255))))
+                break
+            prev = cur
+        else:
+            r, g, b, a = stops[-1][1]
+            lut.append((r, g, b, int(round(a * 255))))
+    ang = math.radians(100.0)
+    ux, uy = math.sin(ang), -math.cos(ang)
+    denom = out_w * ux + out_h * uy
+    im = Image.new('RGBA', (out_w, out_h))
+    px = im.load()
+    for y in range(out_h):
+        base = y * uy
+        for x in range(out_w):
+            t = (x * ux + base) / denom
+            if t < 0.0:
+                t = 0.0
+            elif t > 1.0:
+                t = 1.0
+            px[x, y] = lut[int(t * (N - 1))]
+    return im
+
+
 def png_b64(im):
     buf = io.BytesIO()
     im.save(buf, format='PNG', optimize=True)
@@ -213,7 +257,9 @@ def main():
     ui = assets.setdefault('ui', {})
     for key, im in (('artiPlate', make_arti_plate()),
                     ('weapAura', make_weapon_aura(accent=(255, 206, 128))),
-                    ('weapAuraP', make_weapon_aura(accent=(192, 164, 255)))):
+                    ('weapAuraP', make_weapon_aura(accent=(192, 164, 255))),
+                    ('weapCard', make_weapon_card(four=False)),
+                    ('weapCardP', make_weapon_card(four=True))):
         uri, sz = png_b64(im)
         ui[key] = uri
         print(key, 'PNG KB:', round(sz / 1024, 1), flush=True)
