@@ -114,7 +114,7 @@ if not FONTS_ONLY:
                     entry[key] = u
         out['chars'][nm] = entry
 
-    # 旅行者各元素图标
+    # 旅行者各元素图标（天赋 E/Q 与 miao CharImg.getImgs 同规则：取 talentCons 指向的 icons/cons-N.webp）
     for el in ELEMS:
         icons = os.path.join(CHAR, '旅行者', el, 'icons')
         entry = {}
@@ -128,8 +128,17 @@ if not FONTS_ONLY:
                 u = ''
             cons.append(u)
         entry['cons'] = cons
-        for key in ('e', 'q'):
-            p = os.path.join(icons, 'talent-%s.webp' % key)
+        tc = {}
+        try:
+            _ed = json.load(open(os.path.join(CHAR, '旅行者', el, 'data.json'), encoding='utf-8'))
+            tc = _ed.get('talentCons') or {}
+        except Exception:
+            tc = {}
+        for key, fallback in (('e', 5), ('q', 3)):
+            idx = tc.get(key) or fallback
+            p = os.path.join(icons, 'cons-%d.webp' % idx)
+            if not os.path.exists(p):
+                p = os.path.join(icons, 'talent-%s.webp' % key)
             if os.path.exists(p):
                 u, s = webp(Image.open(p).convert('RGBA'), TALENT_PX, TALENT_Q)
                 add(s)

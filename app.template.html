@@ -363,6 +363,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .arti-mark-cont .arti-info ul.arti-attr{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0 20px;width:100%!important;height:auto!important;margin:0!important;padding:0!important;position:static!important;background:transparent!important;border-radius:0!important;overflow:visible!important;backdrop-filter:none!important}
 .miao .arti-mark-cont .arti-info ul.arti-attr li{position:relative!important;display:flex!important;align-items:center;justify-content:space-between;gap:4px;width:auto!important;height:29px!important;line-height:29px!important;padding:0!important;margin:0!important;list-style:none;background:transparent!important;border:none!important;border-bottom:1px solid rgba(130,170,255,.08);border-radius:0!important;color:#8ea3c4;font-size:11px!important;white-space:nowrap;overflow:hidden;text-shadow:none;text-align:left;opacity:1}
 .miao .arti-mark-cont .arti-info ul.arti-attr li.empty{opacity:.16}
+.miao .arti-mark-cont .arti-info ul.arti-attr li.attr-empty{grid-column:1/-1;justify-content:flex-start;color:#6d7e9e;font-size:11px!important;letter-spacing:.4px;border-bottom:none}
+.miao .arti-mark-cont .arti-info ul.arti-attr li.attr-empty::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#3d4d6b;margin-right:7px;flex:none}
 .miao .arti-mark-cont .arti-info ul.arti-attr li span.title{display:inline-flex!important;align-items:center;flex:0 1 auto;min-width:0;width:auto!important;padding:0!important;font-size:11px!important;line-height:29px;letter-spacing:.3px;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
 .miao .arti-mark-cont .arti-info ul.arti-attr li span.title::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#3d4d6b;margin-right:7px;flex:none}
 .miao .arti-mark-cont .arti-info ul.arti-attr li span.val{display:block!important;flex:none;padding:0!important;font-family:HUD,CN,sans-serif;font-weight:600;font-size:11.5px!important;color:inherit;line-height:29px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -467,6 +469,11 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(165,
 .miao .xf-rhead em{font-style:normal;color:#8fe9ff;letter-spacing:.4px;font-weight:600}
 .miao .xf-relics .item.arti{display:grid!important;grid-template-columns:106px 150px 112px minmax(0,1fr) 58px;align-items:center;width:100%!important;height:auto!important;margin:0 0 8px!important;padding:0!important;border:1px solid rgba(130,170,255,.11)!important;border-bottom:1px solid rgba(130,170,255,.11)!important;border-radius:16px!important;background:rgba(255,255,255,.025)!important;box-shadow:0 1px 0 rgba(255,255,255,.03) inset!important;overflow:hidden!important}
 .miao .xf-relics .item.arti:last-child{border-bottom:1px solid rgba(130,170,255,.11)!important;margin-bottom:0!important}
+.miao .xf-relics .item.arti.arti-empty{display:flex!important;align-items:center;height:62px!important;padding:0 20px!important;border:1px solid rgba(130,170,255,.12)!important;background:rgba(255,255,255,.015)!important;box-shadow:none!important}
+.miao .xf-relics .item.arti.arti-empty .ehead{display:flex;align-items:baseline;gap:9px}
+.miao .xf-relics .item.arti.arti-empty .ehead strong{font-family:HUD,CN,sans-serif;font-size:13px;font-weight:700;color:#93a6c6;letter-spacing:.6px}
+.miao .xf-relics .item.arti.arti-empty .ehead .slot{font-family:HUD,CN,sans-serif;font-size:10px;color:#5f7398;letter-spacing:1px}
+.miao .xf-relics .item.arti.arti-empty .etip{margin-left:auto;font-size:10px;color:#4d5d7c;letter-spacing:.8px}
 .miao .xf-relics .item.arti .arti-icon{position:static!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important;padding:13px 0 12px;margin:0;background:transparent;z-index:auto}
 .miao .xf-relics .item.arti .arti-icon .ico{position:relative;width:94px;height:94px;padding:0;border:none;border-radius:0;flex:none;background:url('__UI_ARTIPLATE__') center/108px 108px no-repeat}
 .miao .xf-relics .item.arti .arti-icon .img{position:absolute!important;left:4%!important;top:4%!important;right:auto!important;width:92%!important;height:92%!important;flex:none;margin:0;border-radius:0;background-color:transparent!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;border:none;box-shadow:none!important;-webkit-mask:none!important;mask:none!important;z-index:2;filter:drop-shadow(0 8px 9px rgba(0,0,0,.5)) saturate(1.06)}
@@ -1231,6 +1238,8 @@ function r1(n){ return Math.round(n*10)/10; }
  * ============================================================ */
 var SLOTS = ['flower','plume','sands','goblet','circlet'];
 var SLOT_CN = {flower:'生之花', plume:'死之羽', sands:'时之沙', goblet:'空之杯', circlet:'理之冠'};
+/* 槽位名 → 1..5 编号；未知返回 0（用于 Enka 缺件 / 乱序时按真实部位取图标、编号与评分行） */
+function slotNo(slotName){ var k = SLOTS.indexOf(slotName); return k >= 0 ? k + 1 : 0; }
 var SLOT_SYM = {flower:'花', plume:'羽', sands:'沙', goblet:'杯', circlet:'冠'};
 var ELEM_CN = DATA.elemCN;
 
@@ -1444,7 +1453,7 @@ function makeArtisView(arts, setCounts){
     abbrs.push(nm + cnt);
   });
   var mainMap = {};
-  arts.forEach(function(a, i){ mainMap[i+1] = a.main ? a.main.key : ''; });
+  arts.forEach(function(a, i){ mainMap[slotNo(a.slot) || (i + 1)] = a.main ? a.main.key : ''; });
   return {
     abbrs: abbrs,
     is: function(check, pos){
@@ -1525,15 +1534,22 @@ function evaluateArtifacts(arts, char, weaponCtx, attr, elem, cons, setCounts){
   var ctx = { attr: attr, elem: elem, cons: cons, weapon: weaponCtx, artis: artis };
   var cfgInfo = miaoCharArtisCfg(char, ctx);
   var cfg = miaoGetCfg(char, cfgInfo);
-  var total = 0, rows = [];
+  var total = 0;
+  // rows 严格按 1..5 号部位对齐（缺件占位），Enka 只展柜部分圣遗物 / 未装备时不会错位或越界
+  var rows = emptyArtisRows();
   arts.forEach(function(a, i){
-    var idx = i + 1;
+    var idx = slotNo(a.slot) || (i + 1);
+    if (idx < 1 || idx > 5) return;
     var mark = miaoGetMark(cfg, idx, a);
     total += mark;
-    rows.push({ mark: mark, cls: miaoMarkClass(mark), pMax: miaoPosMax(cfg, idx, a.main ? a.main.key : '') });
+    rows[idx - 1] = { mark: mark, cls: miaoMarkClass(mark), pMax: miaoPosMax(cfg, idx, a.main ? a.main.key : ''), slot: SLOTS[idx - 1] };
   });
   var avg = total / 5; // miao getMarkDetail：总评等级按 totalMark/5
   return { cfg: cfg, cfgInfo: cfgInfo, rows: rows, total: total, avg: avg, cls: miaoMarkClass(avg), artis: artis };
+}
+/* 五件评分行的空占位（未装备部位），mark=0、cls='-' */
+function emptyArtisRows(){
+  return SLOTS.map(function(slot){ return { mark: 0, cls: '-', pMax: 0, slot: slot, empty: true }; });
 }
 
 /* ============================================================
@@ -2164,11 +2180,21 @@ function renderDiag(s, r){
     }
   });
 
-  // 7) 最弱部位
-  var weakI = 0;
-  for (var i=1;i<r.artis.rows.length;i++) if (r.artis.rows[i].mark < r.artis.rows[weakI].mark) weakI = i;
-  var weakTail = r.artis.rows[weakI].mark >= 45 ? '五件中最弱，但该件已属高分，提升空间有限。' : '替换该位置的收益最高。';
-  d.push({lv:'info', t:'<b>最弱部位：' + SLOT_CN[SLOTS[weakI]] + '</b>，miao ' + fmt(r.artis.rows[weakI].mark, 1) + '（' + r.artis.rows[weakI].cls + '），有效词条 ' + fmt(r.rolls.per[SLOTS[weakI]] || 0, 1) + ' 条。' + weakTail});
+  // 7) 最弱部位（缺件时按已装备部位判断；全空时提示先补齐）
+  var rowsA = r.artis.rows || [];
+  var equippedA = [];
+  for (var ia=0; ia<rowsA.length; ia++) if (!rowsA[ia].empty) equippedA.push(ia);
+  if (!equippedA.length){
+    d.push({lv:'info', t:'<b>尚未装备圣遗物</b>：当前五件全空，评分与有效词条均为 0；补齐五件后再看最弱部位与重刷建议。'});
+  } else {
+    var weakI = equippedA[0];
+    for (var ib=1; ib<equippedA.length; ib++){ if (rowsA[equippedA[ib]].mark < rowsA[weakI].mark) weakI = equippedA[ib]; }
+    var missingA = [];
+    for (var ic=0; ic<rowsA.length; ic++) if (rowsA[ic].empty) missingA.push(SLOT_CN[SLOTS[ic]]);
+    var weakTail = missingA.length ? '已装备部位中最弱；另有 ' + missingA.join('、') + ' 未装备，优先补齐。'
+      : (rowsA[weakI].mark >= 45 ? '五件中最弱，但该件已属高分，提升空间有限。' : '替换该位置的收益最高。');
+    d.push({lv:'info', t:'<b>最弱部位：' + SLOT_CN[SLOTS[weakI]] + '</b>，miao ' + fmt(rowsA[weakI].mark, 1) + '（' + rowsA[weakI].cls + '），有效词条 ' + fmt(r.rolls.per[SLOTS[weakI]] || 0, 1) + ' 条。' + weakTail});
+  }
 
   $('diagList').innerHTML = d.map(function(x){ return '<li class="' + x.lv + '">' + x.t + '</li>'; }).join('');
 }
@@ -2238,9 +2264,27 @@ function emAdviceHtml(s, w, p, ranked){
   return '<li><b>元素精通</b>（1 条 +19.8，miao 权重 ' + Math.round(w.mastery || 0) + '）：当前 ' + fmt(em, 1) + '。对' + parts.join('，') + '。精通只影响反应乘区，不打对应反应就没有收益，' + (ranked ? '所以不参与上面的排序，按队伍是否打反应取舍' : '按队伍是否打反应决定优先级') + '。</li>';
 }
 function weakHtml(r){
-  var weakI = 0;
-  for (var i=1;i<r.artis.rows.length;i++) if (r.artis.rows[i].mark < r.artis.rows[weakI].mark) weakI = i;
-  return '<li><b>优先重刷「' + SLOT_CN[SLOTS[weakI]] + '」</b>：miao ' + fmt(r.artis.rows[weakI].mark, 1) + '（' + r.artis.rows[weakI].cls + '），五件中最低；该件有效词条 ' + fmt(r.rolls.per[SLOTS[weakI]] || 0, 1) + ' 条。</li>';
+  var rows = r.artis.rows || [];
+  var missing = [], equipped = [];
+  for (var i=0;i<rows.length;i++){
+    if (rows[i].empty) missing.push(SLOT_CN[SLOTS[i]]);
+    else equipped.push(i);
+  }
+  if (!equipped.length){
+    return '<li><b>尚未装备圣遗物</b>：先为五个部位各配一件——生之花固定生命、死之羽固定攻击，时之沙 / 空之杯 / 理之冠按该角色权重挑主词条，副词条优先双暴与高权重词条。</li>';
+  }
+  var weakI = equipped[0];
+  for (var k=1;k<equipped.length;k++){
+    var j = equipped[k];
+    if (rows[j].mark < rows[weakI].mark) weakI = j;
+  }
+  var row = rows[weakI], eff = fmt(r.rolls.per[SLOTS[weakI]] || 0, 1);
+  if (missing.length){
+    return '<li><b>尚未装备「' + missing.join('、') + '」</b>：先补齐缺少的部位；已装备部位中最弱的是「'
+      + SLOT_CN[SLOTS[weakI]] + '」（miao ' + fmt(row.mark, 1) + ' · ' + row.cls + '，有效词条 ' + eff + ' 条），可作为后续替换重点。</li>';
+  }
+  var tail = row.mark >= 45 ? '五件中最弱，但该件已属高分，提升空间有限。' : '替换该位置的收益最高。';
+  return '<li><b>优先重刷「' + SLOT_CN[SLOTS[weakI]] + '」</b>：miao ' + fmt(row.mark, 1) + '（' + row.cls + '），五件中最低；该件有效词条 ' + eff + ' 条。' + tail + '</li>';
 }
 
 /* ---------- 主渲染 ---------- */
@@ -2658,11 +2702,14 @@ function flowScore(d, r, flow){
   var w = flowWeights(base.cfgInfo.attrWeight, flow);
   var cfgInfo = { title: ((d.charObj && (d.charObj.abbr || d.charObj.name)) || d.name) + '-' + flowName(flow), attrWeight: w };
   var cfg = miaoGetCfg(d.charObj, cfgInfo);
-  var total = 0, rows = [];
+  var total = 0;
+  var rows = emptyArtisRows();
   (d.arts || []).forEach(function(a, i){
-    var mark = miaoGetMark(cfg, i + 1, a);
+    var idx = slotNo(a.slot) || (i + 1);
+    if (idx < 1 || idx > 5) return;
+    var mark = miaoGetMark(cfg, idx, a);
     total += mark;
-    rows.push({ mark: mark, cls: miaoMarkClass(mark), pMax: miaoPosMax(cfg, i + 1, a.main ? a.main.key : '') });
+    rows[idx - 1] = { mark: mark, cls: miaoMarkClass(mark), pMax: miaoPosMax(cfg, idx, a.main ? a.main.key : ''), slot: SLOTS[idx - 1] };
   });
   var avg = total / 5;
   return {
@@ -2727,6 +2774,7 @@ function autoCard(d, r, v, i){
     var t = S_TITLE[attrTitle(attr.key)] || attrTitle(attr.key);
     return '<li class="' + weightCls(w, attr.key) + '"><span class="title">' + t + '</span><span class="val">+' + miaoAttrVal(attr.key, attr.value) + '</span></li>';
   }).join('');
+  if (!(d.arts && d.arts.length)) gridHtml = '<li class="attr-empty">尚未装备圣遗物，暂无有效词条统计</li>';
   var frac = Math.max(0.02, Math.min(1, (+rt.total || 0) / 350));
   var circ = 2 * Math.PI * 56;
   var dash = (circ * frac).toFixed(1) + ' ' + circ.toFixed(1);
@@ -2821,30 +2869,38 @@ function autoCard(d, r, v, i){
       + '<div class="weapon-attr"><div><span>攻击</span>+' + fmt(wb.atkBase, 1) + '</div>'
       + (bonusKey ? '<div><span>' + (W_TITLE[bonusKey] || bonusKey) + '</span>+' + (bonusIsPct ? miaoPct(wb.bonus, 1) : fmt(wb.bonus, 1)) + '</div>' : '')
       + '</div></div>'
-      + '<div class="weapon-desc-cont"><div class="weapon-desc">' + weaponDescHtml(d.weapon, d.weapon.affix) + '</div></div>'
+      + '<div class="weapon-desc-cont"><div class="weapon-desc">' + (weaponDescHtml(d.weapon, d.weapon.affix) || '<span style="color:#5f7398">该武器没有武器技能（新手武器，无被动效果）</span>') + '</div></div>'
       + '</div></div>';
   }
 
-  /* 圣遗物：玻璃卡片行 */
-  var piecesHtml = d.arts.map(function(a, j){
-    var row = rt.rows[j] || { mark:0, cls:'D' };
-    var pieceName = ((DATA.artiPieces || {})[a.setName] || {})[String(j + 1)] || (a.setName ? a.setName + '·' + SLOT_CN[a.slotKey] : SLOT_CN[a.slotKey]);
-    var aIcon = (AIC[a.setName] || [])[j] || '';
+  /* 圣遗物：玻璃卡片行（按 1..5 号部位对齐；缺件显示占位行，Enka 仅装备部分或完全未装备也能正常渲染） */
+  var artBySlot = {};
+  (d.arts || []).forEach(function(a){ var si = slotNo(a.slotKey); if (si) artBySlot[si] = a; });
+  var piecesHtml = '';
+  for (var ps = 1; ps <= 5; ps++){
+    var a = artBySlot[ps];
+    if (!a){
+      piecesHtml += '<div class="item arti arti-empty"><div class="ehead"><strong>未装备</strong><span class="slot">' + SLOT_CN[SLOTS[ps - 1]] + '</span></div><div class="etip">该部位暂无圣遗物 · 不计分</div></div>';
+      continue;
+    }
+    var row = rt.rows[ps - 1] || { mark:0, cls:'-' };
+    var pieceName = ((DATA.artiPieces || {})[a.setName] || {})[String(ps)] || (a.setName ? a.setName + '·' + SLOT_CN[a.slotKey] : SLOT_CN[a.slotKey]);
+    var aIcon = (AIC[a.setName] || [])[ps - 1] || '';
     var subs = (a.subs || []).map(function(s){
       var rc = (a.rollCounts || {})[s.key] || 0;
       return '<li class="' + weightCls(w, s.key) + '"><span class="title"><i class="dot"></i>' + attrTitle(s.key)
         + (rc > 1 ? '<i class="roll" title="强化命中 ' + rc + ' 次">×' + rc + '</i>' : '')
         + '</span><span class="val">+' + miaoAttrVal(s.key, s.value) + '</span></li>';
     }).join('');
-    return '<div class="item arti arti-class-' + row.cls + '">'
+    piecesHtml += '<div class="item arti arti-class-' + row.cls + '">'
       + '<div class="arti-icon"><div class="ico"><div class="img" style="background-image:url(\'' + aIcon + '\')"></div></div><span>+' + a.level + '</span></div>'
       + '<div class="head"><strong>' + esc(pieceName) + '</strong><span class="slot">' + (SLOT_CN[a.slotKey] || '') + '</span></div>'
       + '<div class="xf-mainstat"><span class="k">' + attrTitle(a.main.key) + '</span><span class="v">+' + miaoAttrVal(a.main.key, a.main.value) + '</span></div>'
       + '<ul class="detail attr">' + subs + '</ul>'
       + '<div class="mark mark-' + row.cls + '"><b>' + fmt(row.mark, 1) + '</b><span>' + row.cls + '</span></div>'
       + '</div>';
-  }).join('');
-  var relicsBlock = '<div class="xf-sec"><b><span>02</span>圣遗物</b><em>RELICS</em><span class="xf-legend"><i class="lg lg-g"></i>有效<i class="lg lg-u"></i>半有效<i class="lg lg-n"></i>无效</span><i></i><u>×N = 强化命中次数</u></div>'
+  }
+  var relicsBlock = '<div class="xf-sec"><b><span>' + (d.weapon ? '02' : '01') + '</span>圣遗物</b><em>RELICS</em><span class="xf-legend"><i class="lg lg-g"></i>有效<i class="lg lg-u"></i>半有效<i class="lg lg-n"></i>无效</span><i></i><u>×N = 强化命中次数</u></div>'
     + '<div class="xf-relics">'
     + '<div class="xf-rhead"><div>部位</div><div>圣遗物 · 评分</div><div>主词条</div><div>副词条</div><div>评级</div></div>'
     + piecesHtml + '</div>';
@@ -2869,7 +2925,7 @@ function autoCard(d, r, v, i){
       return '<div class="dmg tr"><div class="title dmg-idx"></div><div class="title dmg-title">' + esc(x.title) + '</div>'
         + '<div class="value">' + fmt(x.dmg, 0) + '</div><div class="value">' + fmt(x.avg, 0) + '</div></div>';
     }).join('');
-    dmgHtml = '<div class="xf-sec"><b><span>03</span>伤害</b><em>DAMAGE · CRIT / EXPECTED</em><i></i></div>'
+    dmgHtml = '<div class="xf-sec"><b><span>' + (d.weapon ? '03' : '02') + '</span>伤害</b><em>DAMAGE · CRIT / EXPECTED</em><i></i></div>'
       + '<div class="dmg-cont dmg-list cont">'
       + '<div class="cont-table"><div class="tr thead"><div class="title dmg-idx">#</div><div class="title dmg-title">伤害类型</div><div>暴击伤害</div><div>期望伤害</div></div>'
       + rows + '</div>'

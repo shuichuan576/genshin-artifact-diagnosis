@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""只重建 assets.json 的武器 / 圣遗物图标（不重抓角色图/字体）：
+"""只重建 assets.json 的部分图标（不重抓角色立绘/字体）：
    源图来自 miao-plugin 资源目录（MIAO_REPO 环境变量或 ../miao-plugin）
 
    武器：源图 256px 原图 → 预处理成「可直接叠在光环上的高清居中立绘」
@@ -10,8 +10,10 @@
         四角额外削弱，再对 alpha 做小半径高斯模糊，形成真正的「模糊渐变」边缘
      输出 webp q84（method=4，编码快 50 倍）
    圣遗物：源图 256px 原分辨率重编码 webp q84
+   旅行者：七元素 icons/cons-1..6 + 天赋 e/q（与 miao CharImg.getImgs 同规则：取 data.json 的
+        talentCons 指向的 cons-N.webp）——修掉 e/q 图标缺失导致天赋圆圈空白的问题
 
-用法：MIAO_REPO=<miao仓库> python build_icons.py [weapons|artis|all]
+用法：MIAO_REPO=<miao仓库> python build_icons.py [weapons|artis|trav|all]
 """
 import os, io, json, base64, sys, math
 from PIL import Image, ImageChops, ImageFilter, ImageMath
@@ -22,6 +24,9 @@ META = os.path.join(REPO, 'resources', 'meta-gs')
 
 WEAP_PX, WEAP_Q = 448, 84
 ARTI_PX, ARTI_Q = 256, 84
+CONS_PX, CONS_Q = 64, 60
+TALENT_PX, TALENT_Q = 96, 60
+TRAV_ELEMS = ['pyro', 'hydro', 'cryo', 'electro', 'anemo', 'geo', 'dendro']
 ONLY = (sys.argv[1] if len(sys.argv) > 1 else 'all').lower()
 
 data = json.load(open(os.path.join(HERE, 'data.json'), encoding='utf-8'))
@@ -142,6 +147,41 @@ if ONLY in ('all', 'artis'):
         artis[st['name']] = arr
     print('artis sets:', len(artis), 'KB:', round(atotal / 1024, 1), flush=True)
     assets['artis'] = artis
+
+if ONLY in ('all', 'trav'):
+    trav = {}
+    ttotal = 0
+    for el in TRAV_ELEMS:
+        folder = os.path.join(META, 'character', '旅行者', el)
+        icons = os.path.join(folder, 'icons')
+        tc = {}
+        try:
+            tc = (json.load(open(os.path.join(folder, 'data.json'), encoding='utf-8')).get('talentCons') or {})
+        except Exception:
+            tc = {}
+        entry = {}
+        cons = []
+        for i in range(1, 7):
+            p = os.path.join(icons, 'cons-%d.webp' % i)
+            if os.path.exists(p):
+                u, s = webp(Image.open(p).convert('RGBA'), CONS_PX, CONS_Q)
+                ttotal += s
+            else:
+                u = ''
+            cons.append(u)
+        entry['cons'] = cons
+        for key, fallback in (('e', 5), ('q', 3)):
+            idx = tc.get(key) or fallback
+            p = os.path.join(icons, 'cons-%d.webp' % idx)
+            if not os.path.exists(p):
+                p = os.path.join(icons, 'talent-%s.webp' % key)
+            if os.path.exists(p):
+                u, s = webp(Image.open(p).convert('RGBA'), TALENT_PX, TALENT_Q)
+                ttotal += s
+                entry[key] = u
+        trav[el] = entry
+    print('trav elems:', len(trav), 'KB:', round(ttotal / 1024, 1), flush=True)
+    assets['trav'] = trav
 
 tmp = assets_path + '.tmp'
 with open(tmp, 'w', encoding='utf-8') as f:
