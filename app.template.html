@@ -83,6 +83,13 @@ header p{margin:0;font-size:19px;line-height:1.65;letter-spacing:-.006em;color:v
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .meta span{font-family:var(--font-mono);font-size:12px;font-weight:500;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.82);color:var(--ink2);box-shadow:var(--shadow-sm);letter-spacing:.01em;backdrop-filter:blur(10px)}
 
+.modebar{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:#e9e9ee;margin:8px 0 4px}
+.mode-btn{appearance:none;border:0;background:transparent;padding:9px 20px;border-radius:10px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:background .22s var(--ease-out),color .22s var(--ease-out),box-shadow .22s var(--ease-out)}
+.mode-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.04)}
+@media (hover:hover) and (pointer:fine){
+  .mode-btn:not(.active):hover{color:var(--ink)}
+}
+.mode-btn:active{transform:scale(.97)}
 .card{position:relative;background:var(--surface);border:none;border-radius:var(--r);padding:32px 36px;margin:24px 0;box-shadow:var(--shadow)}
 .card h2{margin:0 0 22px;font-size:22px;line-height:1.3;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
 .card h2 em{font-style:normal;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-l);padding:3px 8px;border-radius:8px;transform:none}
@@ -856,7 +863,7 @@ header .rv{transition-duration:1s}
   <div class="wrap">
     <div class="kicker">原神 · 角色面板分析</div>
     <h1>查清每个角色的面板。</h1>
-    <p>绑定 UID 自动读取展柜角色，按 miao-plugin 口径给圣遗物打分，并和游戏内面板逐项核对。</p>
+    <p id="heroDesc">绑定 UID 自动读取展柜角色，按 miao-plugin 口径给圣遗物打分，并和游戏内面板逐项核对。</p>
     <div class="hero-stats">
       <div><b id="hsChars">—</b><span>可查角色</span></div>
       <div><b id="hsSets">—</b><span>圣遗物套装</span></div>
@@ -866,6 +873,10 @@ header .rv{transition-duration:1s}
 </header>
 
 <main class="wrap">
+  <div class="modebar" id="modeBar" role="tablist" aria-label="分析方式">
+    <button class="mode-btn active" id="modeUid" type="button" role="tab" aria-selected="true">UID 展柜分析</button>
+    <button class="mode-btn" id="modeManual" type="button" role="tab" aria-selected="false">单纯分析（手动录入）</button>
+  </div>
 
   <section class="card" id="queryCard">
     <h2><em>00</em>UID 绑定<small>绑定一次，之后打开自动读取展柜</small></h2>
@@ -893,6 +904,7 @@ header .rv{transition-duration:1s}
 
   <section class="card" id="setupCard">
     <h2><em>01</em>角色与武器</h2>
+    <div class="qhint" id="mqmsg" style="display:none"></div>
     <div class="setup-grid">
       <div class="field wide">
         <label for="charSel">角色</label>
@@ -900,7 +912,7 @@ header .rv{transition-duration:1s}
       </div>
       <div class="field">
         <label for="charLv">角色等级</label>
-        <input type="number" id="charLv" min="1" max="90" step="1" value="80">
+        <input type="number" id="charLv" min="1" max="100" step="1" value="80" title="90 级后用「无主的命星」可突破至 95 / 100 级">
       </div>
       <div class="field">
         <label for="consSel">命之座</label>
@@ -1441,18 +1453,24 @@ function charBaseStats(c, level, promote){
   var det = c.details || {};
   if (!det || !Object.keys(det).length){
     // 无成长表时按满级值近似（界面会注明）
-    var k = Math.pow(Math.max(level,1) / 90, 0.9);
+    var k = Math.pow(Math.max(level,1) / 100, 0.9);
     var b = c.baseAttr || {hp:10000, atk:250, def:700};
     var g = c.grow || {key:'atkPct', value:24};
     return { hpBase: b.hp * 0.92 * k, atkBase: b.atk * 0.92 * k, defBase: b.def * 0.92 * k,
-             ascKey: g.key || 'atkPct', asc: (g.value || 0) * (level >= 90 ? 1 : level / 90), approx: true };
+             ascKey: g.key || 'atkPct', asc: (g.value || 0) * (level >= 100 ? 1 : level / 100), approx: true };
   }
   if (promote === undefined || promote === null) promote = lvPromote(level, lvStep);
-  var lvLeft = 1, lvRight = 20, curr = 0;
-  for (var idx=0; idx<8; idx++){
-    if (curr === promote && level >= lvStep[idx] && level <= lvStep[idx+1]){ lvLeft = lvStep[idx]; lvRight = lvStep[idx+1]; break; }
-    curr++;
+  function findSpan(pm){
+    var curr = 0;
+    for (var idx=0; idx<lvStep.length-1; idx++){
+      if (curr === pm && level >= lvStep[idx] && level <= lvStep[idx+1]) return [lvStep[idx], lvStep[idx+1]];
+      curr++;
+    }
+    return null;
   }
+  // Enka 对 95 / 100 级可能给出超出 0..7 的突破档，按等级自动回退
+  var span = findSpan(promote) || findSpan(lvPromote(level, lvStep));
+  var lvLeft = span ? span[0] : 1, lvRight = span ? span[1] : 20;
   var left = det[lvLeft + '+'] || det[lvLeft] || det[String(lvLeft)] || [];
   var right = det[lvRight] || det[String(lvRight)] || [];
   function lin(i){
@@ -1674,7 +1692,7 @@ function readManualState(){
   var charName = $('charSel').value;
   var char0 = MANUAL_BY_NAME[charName] || TRAVELER;
   var weapon = WEAPON_BY_NAME[$('weaponSel').value] || null;
-  var level = clamp(parseInt($('charLv').value, 10) || 90, 1, 90);
+  var level = clamp(parseInt($('charLv').value, 10) || 90, 1, 100);
   var wlevel = clamp(parseInt($('wepLv').value, 10) || 90, 1, 90);
   var affix = clamp(parseInt($('refine').value, 10) || 1, 1, 5);
   var cons = clamp(parseInt($('consSel').value, 10) || 0, 0, 6);
@@ -2266,9 +2284,10 @@ var ENKA_SLOT = {EQUIP_BRACER:1, EQUIP_NECKLACE:2, EQUIP_SHOES:3, EQUIP_RING:4, 
 var ELEM_KEYS = ['pyro','hydro','cryo','electro','anemo','geo','dendro'];
 
 function qmsg(txt, cls){
-  var el = $('qmsg');
+  var el = $(document.body.classList.contains('mode-manual') ? 'mqmsg' : 'qmsg');
   el.className = 'qhint' + (cls ? ' ' + cls : '');
   el.textContent = txt;
+  el.style.display = '';
   el.removeAttribute('data-tw-b');
   if (typeof twApply === 'function') twApply(el);
 }
@@ -3326,7 +3345,7 @@ function importPack(obj){
   $('charSel').value = cname;
   if (obj.isTraveler && obj.elem) $('elemSel').value = obj.elem;
   rebuildWeaponOptions(obj.weapon && obj.weapon.name ? obj.weapon.name : '');
-  $('charLv').value = clamp(parseInt(obj.level, 10) || 90, 1, 90);
+  $('charLv').value = clamp(parseInt(obj.level, 10) || 90, 1, 100);
   $('consSel').value = clamp(parseInt(obj.cons, 10) || 0, 0, 6);
   if (obj.weapon && obj.weapon.name && WEAPON_BY_NAME[obj.weapon.name]){
     $('weaponSel').value = obj.weapon.name;
@@ -3597,6 +3616,7 @@ var FAB_BOUND = false;
 function syncFab(){
   var fb = $('fabRefresh');
   if (!fb) return;
+  if (document.body.classList.contains('mode-manual')){ fb.style.display = 'none'; return; }
   var show = false;
   if (FAB_BOUND){
     var r = $('btnRefresh').getBoundingClientRect();
@@ -3614,6 +3634,25 @@ function updateBindUI(){
   if ($('bindState')) $('bindState').textContent = bound ? '已绑定 UID：' + bound : '未绑定';
   updateUidPick();
   syncFab();
+}
+
+var MODE = 'uid';
+function setMode(m, save){
+  MODE = (m === 'manual') ? 'manual' : 'uid';
+  var manual = MODE === 'manual';
+  document.body.classList.toggle('mode-manual', manual);
+  $('queryCard').style.display = manual ? 'none' : '';
+  $('modeUid').classList.toggle('active', !manual);
+  $('modeManual').classList.toggle('active', manual);
+  $('modeUid').setAttribute('aria-selected', String(!manual));
+  $('modeManual').setAttribute('aria-selected', String(manual));
+  $('heroDesc').textContent = manual
+    ? '不绑 UID，直接填角色、武器和圣遗物，按 miao-plugin 口径算面板、圣遗物评分与提升方向。'
+    : '绑定 UID 自动读取展柜角色，按 miao-plugin 口径给圣遗物打分，并和游戏内面板逐项核对。';
+  var mq = $('mqmsg');
+  if (mq) mq.style.display = (manual && mq.textContent) ? '' : 'none';
+  if (save){ try { localStorage.setItem('sy_mode', MODE); } catch(e){} }
+  if (manual) render(); else syncFab();
 }
 
 function doQuery(uidArg){
@@ -3872,18 +3911,27 @@ function init(){
   });
   updateUidPick();
   updateBindUI();
+  $('modeUid').addEventListener('click', function(){
+    setMode('uid', true);
+    var u = ''; try { u = localStorage.getItem('sy_uid') || ''; } catch(e){}
+    if (u && !ENKA.results.length){ $('uid').value = u; doQuery(u); }
+  });
+  $('modeManual').addEventListener('click', function(){ setMode('manual', true); });
+  var savedMode = ''; try { savedMode = localStorage.getItem('sy_mode') || ''; } catch(e){}
+  setMode(savedMode === 'manual' ? 'manual' : 'uid', false);
   initMotion();
   if (typeof twApply === 'function') twApply(document.body);
 
-  // URL 直查 ?uid=xxxxxxxxx（同时绑定）；否则读取已绑定 UID 自动分析
+  // URL 直查 ?uid=xxxxxxxxx（同时绑定）；否则按当前模式决定是否读取已绑定 UID
   try {
     var um = /[?&]uid=(\d{9})/.exec(location.search || '');
     var saved = ''; try { saved = localStorage.getItem('sy_uid') || ''; } catch(e){}
     if (um){
+      setMode('uid', true);
       $('uid').value = um[1];
       try { localStorage.setItem('sy_uid', um[1]); } catch(e){}
       doQuery(um[1]);
-    } else if (saved){
+    } else if (MODE === 'uid' && saved){
       $('uid').value = saved;
       doQuery(saved);
     }
