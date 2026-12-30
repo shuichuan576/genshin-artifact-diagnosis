@@ -2,28 +2,28 @@
 """只重建 assets.json 的部分图标（不重抓角色立绘/字体）：
    源图来自 miao-plugin 资源目录（MIAO_REPO 环境变量或 ../miao-plugin）
 
-   武器：源图 256px 原图 → 预处理成「可直接叠在光环上的高清居中立绘」
-     1) 清掉源图 alpha<24 的半透明底噪（避免深色残块）
-     2) 按 alpha 外接框裁切 → 居中放入正方形画布（本体最长边占 74%，四周 13% 为羽化留白带）
-     3) 预乘 alpha 下 LANCZOS 放大到 448px + 轻微 USM 锐化（182px 显示 / 2× 导出 364px 都清晰）
-     4) 外圈柔边羽化：本体范围内 alpha 不变（不发雾），仅外围留白带从 0.73 平滑淡出到画布边界归零，
-        四角额外削弱，再对 alpha 做小半径高斯模糊，形成真正的「模糊渐变」边缘
-     输出 webp q84（method=4，编码快 50 倍）
-   圣遗物：源图 256px 原分辨率重编码 webp q84
+   武器：统一使用每把武器目录下的官方完整立绘 gacha.webp（竖长、高清、无裁切，弓带完整弓弦），
+        没有 gacha.webp 的少数武器回退到 icon.webp
+     1) 按 alpha>2 的外接框裁切（半透明边缘、浅色弓弦一律保留；不做阈值清底、不羽化、不模糊、不过度锐化）
+     2) 预乘 alpha 下 LANCZOS 等比缩放到方形画布（本体最长边占 96%，四周各留 2% 透明边，居中）
+     3) 输出 webp q90（448px，166px 显示 / 2× 导出 332px 都清晰锐利）
+   圣遗物：源图 256×256 但各部位四周留白不一致（0~56px），直接缩放会导致 5 个图标视觉偏位
+     1) 按 alpha>2 的外接框裁切 → 居中放入方形画布（本体最长边占 92%）
+     2) 输出 webp q88（192px），5 个部位视觉居中、大小统一
    旅行者：七元素 icons/cons-1..6 + 天赋 e/q（与 miao CharImg.getImgs 同规则：取 data.json 的
-        talentCons 指向的 cons-N.webp）——修掉 e/q 图标缺失导致天赋圆圈空白的问题
+        talentCons 指向的 cons-N.webp）
 
 用法：MIAO_REPO=<miao仓库> python build_icons.py [weapons|artis|trav|all]
 """
-import os, io, json, base64, sys, math
-from PIL import Image, ImageChops, ImageFilter, ImageMath
+import os, io, json, base64, sys
+from PIL import Image, ImageChops, ImageMath
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get('MIAO_REPO') or os.path.join(HERE, 'miao-plugin')
 META = os.path.join(REPO, 'resources', 'meta-gs')
 
-WEAP_PX, WEAP_Q = 448, 84
-ARTI_PX, ARTI_Q = 256, 84
+WEAP_PX, WEAP_Q, WEAP_ART = 448, 90, 0.96
+ARTI_PX, ARTI_Q, ARTI_ART = 192, 88, 0.92
 CONS_PX, CONS_Q = 64, 60
 TALENT_PX, TALENT_Q = 96, 60
 TRAV_ELEMS = ['pyro', 'hydro', 'cryo', 'electro', 'anemo', 'geo', 'dendro']
@@ -45,69 +45,53 @@ def webp(im, px, q):
     return b64(buf.getvalue(), 'image/webp'), len(buf.getvalue())
 
 
-def smoothstep(e0, e1, x):
-    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
-    return t * t * (3.0 - 2.0 * t)
-
-
-def feather_mask(n, art=0.74):
-    """外圈柔边羽化：本体范围（<=art）内保持不透明、不发雾；只有外围留白带从 art 到
-    画布边界平滑淡出到 0，四角额外削弱，整幅图不会出现任何方形底色或直边。"""
-    m = Image.new('L', (n, n), 0)
-    mp = m.load()
-    f0 = art - 0.01
-    for y in range(n):
-        ny = abs((y + 0.5) / n * 2.0 - 1.0)
-        for x in range(n):
-            nx = abs((x + 0.5) / n * 2.0 - 1.0)
-            edge = nx if nx > ny else ny
-            rad = math.hypot(nx, ny) / 1.41421356
-            f = 1.0 - smoothstep(f0, 0.995, edge)
-            f *= 1.0 - 0.62 * smoothstep(art - 0.02, 1.0, rad)
-            mp[x, y] = int(round(255 * f))
-    return m
-
-
-FEATHER_CACHE = {}
-
-
-def prep_weapon(im, out_px=WEAP_PX, art=0.74):
-    im = im.convert('RGBA')
+def premul_resize(im, size):
+    """预乘 alpha 后 LANCZOS 缩放（透明边不发黑），再反算回直通 alpha。"""
     r, g, b, a = im.split()
-    # 1) 清掉半透明底噪（源图四角 alpha 1..21 的暗色残留）
-    a = a.point(lambda v: 0 if v < 24 else v)
-    bb = a.getbbox()
-    if not bb:
-        return im
-    im = Image.merge('RGBA', (r, g, b, a)).crop(bb)
-    r, g, b, a = im.split()
-    w, h = im.size
-    # 2) 居中放入正方形画布，本体最长边占 art，四周留渐隐带
-    side = int(round(max(w, h) / art))
-    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-    sq.paste(Image.merge('RGBA', (r, g, b, a)), ((side - w) // 2, (side - h) // 2))
-    # 3) 预乘 alpha 下 LANCZOS 放大（避免透明边发黑），再反算回直通 alpha
-    rr, gg, bb2, aa = sq.split()
-    pm = Image.merge('RGBA', (ImageChops.multiply(rr, aa), ImageChops.multiply(gg, aa), ImageChops.multiply(bb2, aa), aa))
-    pm = pm.resize((out_px, out_px), Image.LANCZOS)
+    pm = Image.merge('RGBA', (ImageChops.multiply(r, a), ImageChops.multiply(g, a), ImageChops.multiply(b, a), a))
+    pm = pm.resize((size, size), Image.LANCZOS)
     r2, g2, b2, a2 = pm.split()
 
     def unpre(c):
         return ImageMath.lambda_eval(
             lambda ar: ar['convert'](ar['min'](ar['c'] * 255.0 / ar['max'](ar['a'], 1), 255), 'L'), c=c, a=a2)
 
-    r2, g2, b2 = unpre(r2), unpre(g2), unpre(b2)
-    # 4) 轻微锐化（只作用于 RGB，不动 alpha）
-    rgb = Image.merge('RGB', (r2, g2, b2)).filter(ImageFilter.UnsharpMask(radius=1.1, percent=55, threshold=2))
-    r2, g2, b2 = rgb.split()
-    # 5) 边界 + 四角柔和渐隐
-    key = (out_px, art)
-    if key not in FEATHER_CACHE:
-        FEATHER_CACHE[key] = feather_mask(out_px, art)
-    a3 = ImageChops.multiply(a2, FEATHER_CACHE[key])
-    # 6) alpha 再走一层小半径高斯模糊 → 真正的柔边过渡（RGB 不动，内部保持清晰）
-    a3 = a3.filter(ImageFilter.GaussianBlur(radius=max(1.0, out_px * 0.014)))
-    return Image.merge('RGBA', (r2, g2, b2, a3))
+    return Image.merge('RGBA', (unpre(r2), unpre(g2), unpre(b2), a2))
+
+
+def framed(im, out_px, art):
+    """按 alpha 外接框裁切 → 等比缩放 → 居中放入方形画布。不裁边、不羽化、不模糊。"""
+    im = im.convert('RGBA')
+    a = im.split()[3]
+    bb = a.point(lambda v: 255 if v > 2 else 0).getbbox()
+    if bb:
+        im = im.crop(bb)
+    w, h = im.size
+    if w <= 0 or h <= 0:
+        return Image.new('RGBA', (out_px, out_px), (0, 0, 0, 0))
+    side = int(round(max(w, h) / art))
+    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    sq.paste(im, ((side - w) // 2, (side - h) // 2))
+    return premul_resize(sq, out_px)
+
+
+def open_ok(path):
+    try:
+        im = Image.open(path)
+        im.load()
+        return im.convert('RGBA')
+    except Exception:
+        return None
+
+
+def load_weapon_img(folder):
+    g = open_ok(os.path.join(folder, 'gacha.webp'))
+    if g is not None:
+        return g, 'gacha'
+    ic = open_ok(os.path.join(folder, 'icon.webp'))
+    if ic is not None:
+        return ic, 'icon'
+    return None, None
 
 
 assets_path = os.path.join(HERE, 'assets.json')
@@ -117,17 +101,23 @@ if ONLY in ('all', 'weapons'):
     weapons = {}
     seen = set()
     wtotal = 0
+    stat = {'gacha': 0, 'icon': 0, 'miss': 0}
     for w in data['weapons']:
         if w['name'] in seen:
             continue
         seen.add(w['name'])
-        p = os.path.join(META, 'weapon', w['type'], w['name'], 'icon.webp')
-        if os.path.exists(p):
-            ico = prep_weapon(Image.open(p).convert('RGBA'))
-            u, s = webp(ico, WEAP_PX, WEAP_Q)
-            weapons[w['name']] = u
-            wtotal += s
-    print('weapons:', len(weapons), 'KB:', round(wtotal / 1024, 1), flush=True)
+        folder = os.path.join(META, 'weapon', w['type'], w['name'])
+        src, kind = load_weapon_img(folder)
+        if src is None:
+            stat['miss'] += 1
+            print('  weapon image missing:', w['name'])
+            continue
+        stat[kind] += 1
+        ico = framed(src, WEAP_PX, WEAP_ART)
+        u, s = webp(ico, WEAP_PX, WEAP_Q)
+        weapons[w['name']] = u
+        wtotal += s
+    print('weapons:', len(weapons), stat, 'KB:', round(wtotal / 1024, 1), flush=True)
     assets['weapons'] = weapons
 
 if ONLY in ('all', 'artis'):
@@ -137,9 +127,10 @@ if ONLY in ('all', 'artis'):
         folder = os.path.join(META, 'artifact', 'imgs', st['name'])
         arr = []
         for i in range(1, 6):
-            p = os.path.join(folder, '%d.webp' % i)
-            if os.path.exists(p):
-                u, s = webp(Image.open(p).convert('RGBA'), ARTI_PX, ARTI_Q)
+            im = open_ok(os.path.join(folder, '%d.webp' % i))
+            if im is not None:
+                ico = framed(im, ARTI_PX, ARTI_ART)
+                u, s = webp(ico, ARTI_PX, ARTI_Q)
                 atotal += s
             else:
                 u = ''
