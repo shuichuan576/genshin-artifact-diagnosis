@@ -533,13 +533,24 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:12px 0 48px;le
 .miao .char-attr .value2 .plus{color:var(--ink2)}
 
 /* 武器：左图标（完整、清晰、无光晕/无模糊） + 右文字与简介 */
-.miao .xf-weapon{display:grid;grid-template-columns:182px minmax(0,1fr);gap:22px;align-items:center;padding:18px 22px 18px 18px;border-radius:20px;background:#f5f5f7}
-.miao .xf-weapon .wico{width:182px;height:182px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.miao .xf-weapon .wimg{width:166px;height:166px;background-color:transparent;background-size:contain;background-position:center center;background-repeat:no-repeat}
+.miao .xf-weapon{display:grid;grid-template-columns:182px minmax(0,1fr);gap:24px;align-items:center;padding:18px 24px 18px 18px;border-radius:20px;background:linear-gradient(135deg,#fbfbfd 0%,#f0f1f6 100%);border:1px solid rgba(18,20,32,.055);box-shadow:0 2px 10px rgba(18,20,32,.03)}
+.miao .xf-weapon .wico{position:relative;width:182px;height:182px;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;border-radius:18px;overflow:hidden;background:linear-gradient(155deg,#3c3f4b 0%,#282b36 46%,#1b1d26 100%);box-shadow:0 10px 24px rgba(18,20,32,.16),0 2px 6px rgba(18,20,32,.08);display:flex;align-items:center;justify-content:center}
+.miao .xf-weapon .wico.star5{border-color:rgba(245,197,120,.55)}
+.miao .xf-weapon .wico.star4{border-color:rgba(186,158,255,.48)}
+.miao .xf-weapon .wico.star3{border-color:rgba(160,190,235,.42)}
+.miao .xf-weapon .w-glow{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.95}
+.miao .xf-weapon .w-sheen{position:absolute;inset:0;z-index:1;background:linear-gradient(145deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 25%,rgba(255,255,255,0) 48%),linear-gradient(180deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 34%)}
+.miao .xf-weapon .wimg{position:relative;z-index:2;width:166px;height:166px;background-color:transparent;background-size:contain;background-position:center center;background-repeat:no-repeat}
+@media (hover:hover) and (pointer:fine){
+  .miao .xf-weapon .w-glow{transition:opacity .25s var(--ease-out)}
+  .miao .xf-weapon:hover .w-glow{opacity:1}
+}
 .miao .xf-weapon .wmain{min-width:0}
 .miao .xf-weapon .wtitle{display:flex;align-items:center;gap:9px;min-width:0}
 .miao .xf-weapon .wtitle strong{font-size:24px;font-weight:600;line-height:30px;letter-spacing:-.025em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .miao .xf-weapon .wstar{display:inline-flex;align-items:center;gap:1px;color:#ff9f0a;flex:none}
+.miao .xf-weapon .wstar.star4{color:#9b7cf0}
+.miao .xf-weapon .wstar.star3{color:#5a9ae8}
 .miao .xf-weapon .wstar .ic{width:12px;height:12px}
 .miao .xf-weapon .winfo{margin-top:3px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink2);white-space:nowrap}
 .miao .xf-weapon .wstats{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px}
@@ -699,7 +710,7 @@ h1.tw-caret::after,.miao .xf-name.tw-caret::after{content:"";display:inline-bloc
 .sk-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:44px 28px 0}
 .sk-tiles i{display:block;height:86px;border-radius:15px;background:#f1f1f4;animation:skPulse 1.5s var(--ease) infinite}
 .sk-weapon{display:grid;grid-template-columns:182px minmax(0,1fr);gap:22px;align-items:center;margin:44px 28px 0;padding:18px;border-radius:20px;background:#f5f5f7}
-.sk-wico{height:182px;border-radius:16px;background:#fff}
+.sk-wico{height:182px;border-radius:18px;background:linear-gradient(155deg,#3c3f4b 0%,#282b36 46%,#1b1d26 100%);border:1px solid rgba(245,197,120,.55);box-sizing:border-box}
 .sk-weapon .sk-lines{display:flex;flex-direction:column;gap:10px;padding-top:0}
 .sk-weapon .sk-lines i{display:block;height:13px;border-radius:6px;background:#e7e7ec;animation:skPulse 1.5s var(--ease) infinite}
 .sk-rows{margin:44px 28px 28px;display:flex;flex-direction:column;gap:0}
@@ -2579,6 +2590,7 @@ function autoCard(d, r, v, i){
   var A = resolveAssets(d) || {};
   var UI = (typeof ASSETS !== 'undefined') ? ASSETS.ui : { frames:{}, bgs:{}, atk:{} };
   var WIC = (typeof ASSETS !== 'undefined') ? ASSETS.weapons : {};
+  var WGLOW = (typeof ASSETS !== 'undefined' && ASSETS.ui) ? (ASSETS.ui.weapGlow || {}) : {};
   var AIC = (typeof ASSETS !== 'undefined') ? ASSETS.artis : {};
   var elem = d.elem;
   var pi = (ENKA.data && ENKA.data.playerInfo) || {};
@@ -2695,15 +2707,20 @@ function autoCard(d, r, v, i){
   var weaponHtml = '';
   if (d.weapon){
     var wIcon = WIC[d.weapon.name] || '';
+    var wGlow = WGLOW[d.weapon.name] || '';
     var bonusKey = d.weapon.bonusKey;
     var bonusIsPct = bonusKey && (DATA.attrMap[bonusKey] || {}).format === 'pct';
     var wStar = 5;
     (DATA.weapons || []).forEach(function(q){ if (q.name === d.weapon.name && q.star) wStar = q.star; });
+    var starCls = wStar >= 5 ? 'star5' : wStar === 4 ? 'star4' : 'star3';
     weaponHtml = '<div class="xf-sec"><b>武器</b><em>' + wStar + ' 星</em></div>'
       + '<div class="xf-weapon">'
-      + '<div class="wico">' + (wIcon ? '<div class="wimg" style="background-image:url(\'' + wIcon + '\')"></div>' : '') + '</div>'
+      + '<div class="wico ' + starCls + '">'
+      + (wGlow ? '<img class="w-glow" src="' + wGlow + '" alt="">' : '')
+      + '<i class="w-sheen"></i>'
+      + (wIcon ? '<div class="wimg" style="background-image:url(\'' + wIcon + '\')"></div>' : '') + '</div>'
       + '<div class="wmain">'
-      + '<div class="wtitle"><strong>' + esc(d.weapon.name) + '</strong><i class="wstar">' + new Array(wStar + 1).join(IC.star()) + '</i></div>'
+      + '<div class="wtitle"><strong>' + esc(d.weapon.name) + '</strong><i class="wstar ' + starCls + '">' + new Array(wStar + 1).join(IC.star()) + '</i></div>'
       + '<div class="winfo">Lv.' + fmt(d.weapon.level) + ' · 精炼 ' + d.weapon.affix + ' 阶</div>'
       + '<div class="wstats"><span>攻击<b>+' + fmt(wb.atkBase, 1) + '</b></span>'
       + (bonusKey ? '<span>' + (W_TITLE[bonusKey] || bonusKey) + '<b>+' + (bonusIsPct ? miaoPct(wb.bonus, 1) : fmt(wb.bonus, 1)) + '</b></span>' : '')

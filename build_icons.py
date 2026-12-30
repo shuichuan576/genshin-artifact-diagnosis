@@ -23,6 +23,7 @@ REPO = os.environ.get('MIAO_REPO') or os.path.join(HERE, 'miao-plugin')
 META = os.path.join(REPO, 'resources', 'meta-gs')
 
 WEAP_PX, WEAP_Q, WEAP_ART = 448, 90, 0.96
+GLOW_PX = 182
 ARTI_PX, ARTI_Q, ARTI_ART = 192, 88, 0.92
 CONS_PX, CONS_Q = 64, 60
 TALENT_PX, TALENT_Q = 96, 60
@@ -43,6 +44,13 @@ def webp(im, px, q):
     buf = io.BytesIO()
     im.save(buf, format='WEBP', quality=q, method=4)
     return b64(buf.getvalue(), 'image/webp'), len(buf.getvalue())
+
+
+def png(im):
+    """带平滑 alpha 的氛围光必须用 PNG：html2canvas 对 RGBA WebP 的 alpha 支持有缺陷。"""
+    buf = io.BytesIO()
+    im.save(buf, format='PNG', optimize=True)
+    return b64(buf.getvalue(), 'image/png'), len(buf.getvalue())
 
 
 def premul_resize(im, size):
@@ -75,6 +83,59 @@ def framed(im, out_px, art):
     return premul_resize(sq, out_px)
 
 
+def dominant_color(im):
+    """从武器立绘不透明区域按饱和度加权取主色，并适度提亮，用于展台氛围光。"""
+    px = im.load()
+    W, H = im.size
+
+    def sample(min_a, min_lum, min_sat):
+        sr = sg = sb = sw = 0.0
+        cnt = 0
+        for y in range(0, H, 4):
+            for x in range(0, W, 4):
+                r, g, b, a = px[x, y]
+                if a < min_a:
+                    continue
+                mx, mn = max(r, g, b), min(r, g, b)
+                lum = 0.299 * r + 0.587 * g + 0.114 * b
+                sat = (mx - mn) / max(mx, 1)
+                if lum < min_lum or lum > 245 or sat < min_sat:
+                    continue
+                w = (sat + 0.15) * (a / 255.0)
+                sr += r * w
+                sg += g * w
+                sb += b * w
+                sw += w
+                cnt += 1
+        return (sr / sw, sg / sw, sb / sw) if cnt >= 30 and sw > 0 else None
+
+    rgb = sample(140, 38, 0.12) or sample(80, 20, 0.06) or (176, 168, 150)
+    r, g, b = rgb
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    if lum < 128:
+        k = 128 / max(lum, 24)
+        r, g, b = r * k, g * k, b * k
+    # 与暖白轻微混合，避免光晕发脏
+    r = min(255, int(r * 0.88 + 255 * 0.12))
+    g = min(255, int(g * 0.88 + 255 * 0.12))
+    b = min(255, int(b * 0.88 + 255 * 0.12))
+    return (r, g, b)
+
+
+_glow_mask = None
+
+
+def glow_image(color):
+    """生成 182px 柔和径向氛围光（中心亮、边缘完全透明，不覆盖图标像素）。"""
+    global _glow_mask
+    if _glow_mask is None:
+        grad = Image.radial_gradient('L').resize((GLOW_PX, GLOW_PX), Image.BILINEAR)
+        _glow_mask = grad.point(lambda v: int(min(255, 178 * (1 - v / 255.0) ** 1.7 + 68 * (1 - v / 255.0) ** 4.5)))
+    im = Image.new('RGBA', (GLOW_PX, GLOW_PX), color + (255,))
+    im.putalpha(_glow_mask)
+    return im
+
+
 def open_ok(path):
     try:
         im = Image.open(path)
@@ -99,8 +160,9 @@ assets = json.load(open(assets_path, encoding='utf-8'))
 
 if ONLY in ('all', 'weapons'):
     weapons = {}
+    glows = {}
     seen = set()
-    wtotal = 0
+    wtotal = gtotal = 0
     stat = {'gacha': 0, 'icon': 0, 'miss': 0}
     for w in data['weapons']:
         if w['name'] in seen:
@@ -117,8 +179,13 @@ if ONLY in ('all', 'weapons'):
         u, s = webp(ico, WEAP_PX, WEAP_Q)
         weapons[w['name']] = u
         wtotal += s
-    print('weapons:', len(weapons), stat, 'KB:', round(wtotal / 1024, 1), flush=True)
+        gu, gs = png(glow_image(dominant_color(ico)))
+        glows[w['name']] = gu
+        gtotal += gs
+    print('weapons:', len(weapons), stat, 'KB:', round(wtotal / 1024, 1),
+          'glow KB:', round(gtotal / 1024, 1), flush=True)
     assets['weapons'] = weapons
+    assets.setdefault('ui', {})['weapGlow'] = glows
 
 if ONLY in ('all', 'artis'):
     artis = {}
