@@ -872,12 +872,12 @@ header .rv{transition-duration:1s}
 
 <main class="wrap">
   <div class="modebar" id="modeBar" role="tablist" aria-label="分析方式">
-    <button class="mode-btn active" id="modeUid" type="button" role="tab" aria-selected="true">UID 展柜分析</button>
-    <button class="mode-btn" id="modeManual" type="button" role="tab" aria-selected="false">单纯分析（手动录入）</button>
+    <button class="mode-btn active" id="modeUid" type="button" role="tab" aria-selected="true">绑定分析</button>
+    <button class="mode-btn" id="modeManual" type="button" role="tab" aria-selected="false">单纯分析</button>
   </div>
 
   <section class="card" id="queryCard">
-    <h2><em>00</em>UID 绑定<small>绑定一次，之后打开自动读取展柜</small></h2>
+    <h2><em>00</em>UID 查询<small id="qModeHint">绑定一次，之后打开自动读取展柜</small></h2>
     <div class="qbar">
       <div class="field" id="uidPickWrap">
         <label for="uidPick">已存 UID</label>
@@ -3615,7 +3615,7 @@ var FAB_BOUND = false;
 function syncFab(){
   var fb = $('fabRefresh');
   if (!fb) return;
-  if (document.body.classList.contains('mode-manual')){ fb.style.display = 'none'; return; }
+  if (MODE === 'once'){ fb.style.display = 'none'; return; }
   var show = false;
   if (FAB_BOUND){
     var r = $('btnRefresh').getBoundingClientRect();
@@ -3627,9 +3627,11 @@ function syncFab(){
 function updateBindUI(){
   var bound = '';
   try { bound = localStorage.getItem('sy_uid') || ''; } catch(e){}
-  FAB_BOUND = !!bound;
-  $('btnUnbind').style.display = bound ? '' : 'none';
-  $('btnRefresh').style.display = bound ? '' : 'none';
+  var once = MODE === 'once';
+  FAB_BOUND = !!bound && !once;
+  $('btnUnbind').style.display = (bound && !once) ? '' : 'none';
+  $('btnRefresh').style.display = (bound && !once) ? '' : 'none';
+  if ($('uidPickWrap')) $('uidPickWrap').style.display = once ? 'none' : '';
   if ($('bindState')) $('bindState').textContent = bound ? '已绑定 UID：' + bound : '未绑定';
   updateUidPick();
   syncFab();
@@ -3637,21 +3639,28 @@ function updateBindUI(){
 
 var MODE = 'uid';
 function setMode(m, save){
-  MODE = (m === 'manual') ? 'manual' : 'uid';
-  var manual = MODE === 'manual';
-  document.body.classList.toggle('mode-manual', manual);
-  $('queryCard').style.display = manual ? 'none' : '';
-  $('modeUid').classList.toggle('active', !manual);
-  $('modeManual').classList.toggle('active', manual);
-  $('modeUid').setAttribute('aria-selected', String(!manual));
-  $('modeManual').setAttribute('aria-selected', String(manual));
-  $('heroDesc').textContent = manual
-    ? '不绑 UID，直接填角色、武器和圣遗物，按角色专属权重算面板、圣遗物评分与提升方向。'
+  MODE = (m === 'once' || m === 'manual') ? 'once' : 'uid';
+  var once = MODE === 'once';
+  document.body.classList.toggle('mode-once', once);
+  $('queryCard').style.display = '';
+  $('modeUid').classList.toggle('active', !once);
+  $('modeManual').classList.toggle('active', once);
+  $('modeUid').setAttribute('aria-selected', String(!once));
+  $('modeManual').setAttribute('aria-selected', String(once));
+  $('btnBind').textContent = once ? '分析 UID' : '绑定并自动分析';
+  var hint = $('qModeHint');
+  if (hint) hint.textContent = once ? '只看这一次，不绑定、不记住' : '绑定一次，之后打开自动读取展柜';
+  $('heroDesc').textContent = once
+    ? '输入 UID 只分析这一次，不绑定、不自动读取；手动录入区照常可用。'
     : '绑定 UID 自动读取展柜角色，按角色专属权重给圣遗物打分，并和游戏内面板逐项核对。';
+  qmsg(once
+    ? '输入 UID 只看这一次，不绑定、不记住。数据来自 Enka.Network。'
+    : '数据来自 Enka.Network（游戏内公开的角色展柜）。');
   var mq = $('mqmsg');
-  if (mq) mq.style.display = (manual && mq.textContent) ? '' : 'none';
+  if (mq) mq.style.display = 'none';
   if (save){ try { localStorage.setItem('sy_mode', MODE); } catch(e){} }
-  if (manual) render(); else syncFab();
+  updateBindUI();
+  if (once) render();
 }
 
 function doQuery(uidArg){
@@ -3688,8 +3697,8 @@ function doQuery(uidArg){
     });
     // 历史快照：与上一份一致时不新增，只更新核对时间
     try { ENKA.snapAdded = recordSnaps(uid, ENKA.results); } catch(e){ ENKA.snapAdded = {}; }
-    // 多 UID 档位
-    try { rememberUid(uid, (data.playerInfo || {}).nickname || ''); } catch(e){}
+    // 多 UID 档位：仅绑定模式记录
+    if (MODE === 'uid'){ try { rememberUid(uid, (data.playerInfo || {}).nickname || ''); } catch(e){} }
     renderAuto();
     updateBindUI();
     var okCount = ENKA.results.filter(function(x){ return x.v.ok; }).length;
@@ -3711,7 +3720,7 @@ function doQuery(uidArg){
 function bindUid(){
   var uid = ($('uid').value || '').trim();
   if (!/^\d{9}$/.test(uid)){ qmsg('UID 需为 9 位数字。', 'err'); return; }
-  try { localStorage.setItem('sy_uid', uid); } catch(e){}
+  if (MODE === 'uid'){ try { localStorage.setItem('sy_uid', uid); } catch(e){} }
   doQuery(uid);
 }
 function unbindUid(){
@@ -3915,9 +3924,9 @@ function init(){
     var u = ''; try { u = localStorage.getItem('sy_uid') || ''; } catch(e){}
     if (u && !ENKA.results.length){ $('uid').value = u; doQuery(u); }
   });
-  $('modeManual').addEventListener('click', function(){ setMode('manual', true); });
+  $('modeManual').addEventListener('click', function(){ setMode('once', true); });
   var savedMode = ''; try { savedMode = localStorage.getItem('sy_mode') || ''; } catch(e){}
-  setMode(savedMode === 'manual' ? 'manual' : 'uid', false);
+  setMode(savedMode === 'manual' || savedMode === 'once' ? 'once' : 'uid', false);
   initMotion();
   if (typeof twApply === 'function') twApply(document.body);
 
@@ -3926,9 +3935,8 @@ function init(){
     var um = /[?&]uid=(\d{9})/.exec(location.search || '');
     var saved = ''; try { saved = localStorage.getItem('sy_uid') || ''; } catch(e){}
     if (um){
-      setMode('uid', true);
       $('uid').value = um[1];
-      try { localStorage.setItem('sy_uid', um[1]); } catch(e){}
+      if (MODE === 'uid'){ try { localStorage.setItem('sy_uid', um[1]); } catch(e){} }
       doQuery(um[1]);
     } else if (MODE === 'uid' && saved){
       $('uid').value = saved;

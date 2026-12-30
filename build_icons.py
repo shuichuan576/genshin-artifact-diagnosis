@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get('MIAO_REPO') or os.path.join(HERE, 'miao-plugin')
 META = os.path.join(REPO, 'resources', 'meta-gs')
 
-WEAP_PX, WEAP_Q, WEAP_ART = 448, 90, 0.90
+WEAP_PX, WEAP_Q, WEAP_ART = 448, 90, 0.98
 GLOW_PX = 182
 ARTI_PX, ARTI_Q, ARTI_ART = 192, 88, 0.92
 CONS_PX, CONS_Q = 64, 60
@@ -67,34 +67,8 @@ def premul_resize(im, size):
     return Image.merge('RGBA', (unpre(r2), unpre(g2), unpre(b2), a2))
 
 
-def visual_center(im):
-    """按 alpha 投影中位线求视觉中心：左右/上下墨量各占一半。
-    斜置弓、枪、剑的外接框中心与视觉中心往往差几十像素，用中位线比 bbox 居中更贴合肉眼。"""
-    small = im.split()[3].resize((112, 112), Image.BOX)
-    px = small.load()
-    cols = [0] * 112
-    rows = [0] * 112
-    for y in range(112):
-        for x in range(112):
-            v = px[x, y]
-            if v > 2:
-                cols[x] += v
-                rows[y] += v
-
-    def median(arr):
-        half = sum(arr) * 0.5
-        acc = 0
-        for i, v in enumerate(arr):
-            acc += v
-            if acc >= half:
-                return (i + 0.5) / 112.0
-        return 1.0
-
-    return median(cols), median(rows)
-
-
 def framed(im, out_px, art):
-    """按 alpha 外接框裁切 → 视觉重心居中 → 等比缩放。不裁边、不羽化、不模糊。"""
+    """按 alpha 外接框裁切 → 严格几何居中 → 等比缩放。不裁边、不羽化、不模糊、不人为偏移。"""
     im = im.convert('RGBA')
     a = im.split()[3]
     bb = a.point(lambda v: 255 if v > 2 else 0).getbbox()
@@ -104,12 +78,8 @@ def framed(im, out_px, art):
     if w <= 0 or h <= 0:
         return Image.new('RGBA', (out_px, out_px), (0, 0, 0, 0))
     side = int(round(max(w, h) / art))
-    pad = max(0, (side - max(w, h)) // 2)
-    vx, vy = visual_center(im)
-    dx = max(-pad, min(pad, int(round(w * (0.5 - vx)))))
-    dy = max(-pad, min(pad, int(round(h * (0.5 - vy)))))
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-    sq.paste(im, ((side - w) // 2 + dx, (side - h) // 2 + dy))
+    sq.paste(im, ((side - w) // 2, (side - h) // 2))
     return premul_resize(sq, out_px)
 
 
