@@ -992,8 +992,12 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
   body{background:#fff}
   header{background:#6f5226 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .card{box-shadow:none;break-inside:avoid}
-  .art-foot,.qbar .btn{display:none}
+  .art-foot,.qbar .btn,.fab{display:none}
 }
+/* 悬浮「更新面板」：已绑定且顶部按钮滚出可视区时出现，任何位置都能一键刷新 */
+.fab{position:fixed;right:24px;bottom:24px;z-index:80;height:46px;padding:0 22px;border-radius:23px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.38);transition:background .15s,transform .15s}
+.fab:hover{background:var(--teal-d);transform:translateY(-1px)}
+.fab:disabled{opacity:.5;cursor:not-allowed;transform:none}
 </style>
 </head>
 <body>
@@ -1025,7 +1029,7 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
         <input type="text" id="uid" inputmode="numeric" maxlength="9" placeholder="9 位数字" style="width:170px">
       </div>
       <button class="btn primary" id="btnBind" type="button">绑定并自动分析</button>
-      <button class="btn" id="btnRefresh" type="button" style="display:none">重新读取</button>
+      <button class="btn" id="btnRefresh" type="button" title="重新读取 UID 展柜数据，更新面板分析与历史快照" style="display:none">↻ 更新面板</button>
       <button class="btn" id="btnUnbind" type="button" style="display:none">解绑</button>
       <span class="chip" id="bindState">未绑定</span>
     </div>
@@ -1202,7 +1206,7 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
       </div>
       <div class="rule">
         <h4>UID 绑定说明</h4>
-        <p>绑定后 UID 保存在本机浏览器（localStorage），每次打开自动读取并分析。Enka.Network 只提供游戏内「角色展柜」里展示的角色（最多 8 人），所以查询到的角色数量取决于展柜里放了多少人，并非账号全部角色。要分析展柜外的角色：在游戏内「资料 → 角色展示」把角色放进展柜（可分批更换后点「重新读取」），或在 01 直接选择该角色手动录入。角色详情需设为公开。点卡片上的「载入手动微调」会把该角色以 <b>Enka 精确模式</b>载入下方手动查询面板：主词条取游戏实测值、套装按实际件数生效、突破/精炼按服务器值，结果与自动分析完全一致；之后修改 01/02 任意输入即转为手动估算口径。</p>
+        <p>绑定后 UID 保存在本机浏览器（localStorage），每次打开自动读取并分析。Enka.Network 只提供游戏内「角色展柜」里展示的角色（最多 8 人），所以查询到的角色数量取决于展柜里放了多少人，并非账号全部角色。要分析展柜外的角色：在游戏内「资料 → 角色展示」把角色放进展柜（可分批更换后点「更新面板」），或在 01 直接选择该角色手动录入。角色详情需设为公开。点卡片上的「载入手动微调」会把该角色以 <b>Enka 精确模式</b>载入下方手动查询面板：主词条取游戏实测值、套装按实际件数生效、突破/精炼按服务器值，结果与自动分析完全一致；之后修改 01/02 任意输入即转为手动估算口径。</p>
       </div>
       <div class="rule">
         <h4>口径说明</h4>
@@ -1213,6 +1217,7 @@ details.card>summary::before{background:rgba(95,230,255,.10);color:#8fe9ff}
   </details>
 
 </main>
+<button class="fab" id="fabRefresh" type="button" title="重新读取 UID 展柜数据，更新面板分析与历史快照" style="display:none">↻ 更新面板</button>
 <footer>查询角色面板工具 · 本地单文件工具 · 查询功能需通过「启动服务.bat」运行 server.py 转发 Enka 请求</footer>
 
 <script>/*__DATA_JS__*/</script>
@@ -3172,7 +3177,7 @@ function snapSectionHtml(x){
   if (!cur){
     return '<div class="snapbox"><div class="snap-head"><div class="snap-title">历史快照 <span class="snap-badge">待记录</span></div>'
       + '<div class="snap-meta">本机浏览器尚未保存该角色的快照</div></div>'
-      + '<div class="snap-body"><div class="snap-empty">每次通过 UID 读取成功后会自动保存一条快照。下次「重新读取」后，这里会显示与本次相比的总分 / 暴伤 / 暴击 / 攻击 / 有效词条变化、具体哪件圣遗物变了，以及历史走势与全部记录。</div></div></div>';
+      + '<div class="snap-body"><div class="snap-empty">每次通过 UID 读取成功后会自动保存一条快照。下次「更新面板」后，这里会显示与本次相比的总分 / 暴伤 / 暴击 / 攻击 / 有效词条变化、具体哪件圣遗物变了，以及历史走势与全部记录。</div></div></div>';
   }
   var prev = hist.length >= 2 ? hist[hist.length - 2] : null;
   var metric = snapMetricOf(SNAP_METRIC);
@@ -3183,7 +3188,7 @@ function snapSectionHtml(x){
   if (!prev){
     body = '<div class="snap-body"><div class="snap-empty">已记录第 1 次快照（' + fmtTs(cur.ts) + '）：miao 总分 <b>' + fmt(cur.total, 1) + '</b> · ' + cur.cls + ' · ' + TIER_NAMES[cur.tier]
       + '，暴击 ' + fmt(cur.panel.cpct, 1) + '% / 爆伤 ' + fmt(cur.panel.cdmg, 1) + '% / 攻击 ' + fmt(cur.panel.atk, 1) + '。'
-      + '练级、换装或强化圣遗物后点「重新读取」，这里会显示与本次的逐项对比与走势。</div>'
+      + '练级、换装或强化圣遗物后点「更新面板」，这里会显示与本次的逐项对比与走势。</div>'
       + '<div class="snap-chart" style="margin-top:10px">' + snapChartSvg(hist, metric) + '</div></div>';
   } else {
     var df = snapDiff(prev, cur);
@@ -3247,7 +3252,7 @@ function snapSectionHtml(x){
     + body
     + '<details class="snap-details"><summary>全部历史记录（' + hist.length + ' 条）与清理</summary>'
     + '<div class="snap-tblwrap"><table class="snap-table"><thead><tr><th>时间</th><th>miao 总分</th><th>评级</th><th>毕业档</th><th>暴击</th><th>爆伤</th><th>攻击</th><th>有效词条</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-    + '<div class="snap-foot">快照仅在通过 UID 读取成功时自动记录，保存在本机浏览器（localStorage，不上传）；每个角色最多保留最近 ' + SNAP_MAX + ' 条。练级 / 换装 / 强化后点「重新读取」就会生成新的一条并自动对比。 '
+    + '<div class="snap-foot">快照仅在通过 UID 读取成功时自动记录，保存在本机浏览器（localStorage，不上传）；每个角色最多保留最近 ' + SNAP_MAX + ' 条。练级 / 换装 / 强化后点「更新面板」就会生成新的一条并自动对比。 '
     + '<button type="button" class="snap-act" data-snap-clear>清空本角色历史快照</button></div></details>'
     + '</div>';
 }
@@ -3581,14 +3586,28 @@ function renderAuto(){
   });
 }
 
+var FAB_BOUND = false;
+function syncFab(){
+  var fb = $('fabRefresh');
+  if (!fb) return;
+  var show = false;
+  if (FAB_BOUND){
+    var r = $('btnRefresh').getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    show = r.bottom < 4 || r.top > vh - 4;
+  }
+  fb.style.display = show ? '' : 'none';
+}
 function updateBindUI(){
   var bound = '';
   try { bound = localStorage.getItem('sy_uid') || ''; } catch(e){}
+  FAB_BOUND = !!bound;
   $('btnUnbind').style.display = bound ? '' : 'none';
   $('btnRefresh').style.display = bound ? '' : 'none';
   $('bindState').textContent = bound ? '已绑定 UID：' + bound : '未绑定';
   $('bindState').className = 'chip' + (bound ? ' teal' : '');
   updateUidPick();
+  syncFab();
 }
 
 function doQuery(uidArg){
@@ -3597,6 +3616,7 @@ function doQuery(uidArg){
   $('uid').value = uid;
   var btn = $('btnBind');
   btn.disabled = true;
+  var fab = $('fabRefresh'); if (fab) fab.disabled = true;
   qmsg('正在读取 ' + uid + ' 的角色展柜并自动分析…');
   var url = (location.protocol === 'file:') ? ('https://enka.network/api/uid/' + uid) : ('/api/enka?uid=' + uid);
   fetch(url).then(function(r){
@@ -3629,7 +3649,7 @@ function doQuery(uidArg){
     var okCount = ENKA.results.filter(function(x){ return x.v.ok; }).length;
     qmsg('已绑定 ' + uid + '：自动读取展柜 ' + ENKA.list.length + ' 名角色，武器 / 等级 / 命座 / 五件圣遗物全部自动分析完成。'
       + (okCount === ENKA.results.length ? '所有角色面板与游戏实测逐项一致。' : okCount + '/' + ENKA.results.length + ' 面板核对通过，偏差见卡片红标。')
-      + ' 用「单独查看角色」下拉切换某一个角色。Enka 只返回「角色展柜」里的角色（最多 8 人）：展柜外的角色请在游戏内放进展柜后点「重新读取」，或在下方 01 手动选择。', 'ok');
+      + ' 用「单独查看角色」下拉切换某一个角色。Enka 只返回「角色展柜」里的角色（最多 8 人）：展柜外的角色请在游戏内放进展柜后点「更新面板」，或在下方 01 手动选择。', 'ok');
     // ?apply=N：分析后选中并把第 N 个角色载入手动查询面板
     var ap = /[?&]apply=(\d+)/.exec(location.search || '');
     if (ap && ENKA.list[+ap[1]]){
@@ -3639,7 +3659,7 @@ function doQuery(uidArg){
     }
   }).catch(function(e){
     qmsg('查询失败：' + (e && e.message ? e.message : '网络错误') + (location.protocol === 'file:' ? '。当前是直接双击打开，请改为双击「启动服务.bat」后访问 http://127.0.0.1:8765 。' : ''), 'err');
-  }).then(function(){ btn.disabled = false; });
+  }).then(function(){ btn.disabled = false; if (fab) fab.disabled = false; });
 }
 
 function bindUid(){
@@ -3771,10 +3791,14 @@ function init(){
   });
   $('btnBind').addEventListener('click', bindUid);
   $('charPick').addEventListener('change', function(){ ENKA.pick = +this.value; renderAuto(); });
-  $('btnRefresh').addEventListener('click', function(){
+  function refreshPanel(){
     var u = ''; try { u = localStorage.getItem('sy_uid') || ''; } catch(e){}
     doQuery(u || $('uid').value);
-  });
+  }
+  $('btnRefresh').addEventListener('click', refreshPanel);
+  $('fabRefresh').addEventListener('click', refreshPanel);
+  window.addEventListener('scroll', syncFab, { passive:true });
+  window.addEventListener('resize', syncFab);
   $('btnUnbind').addEventListener('click', unbindUid);
   $('uid').addEventListener('keydown', function(e){ if (e.key === 'Enter') bindUid(); });
   // 多 UID 档位切换
@@ -3820,7 +3844,9 @@ function fillCharSelDefault(){
   if (MANUAL_BY_NAME['安娜丝塔夏']) $('charSel').value = '安娜丝塔夏';
 }
 
+try { if (history.scrollRestoration) history.scrollRestoration = 'manual'; } catch(e){}
 init();
+try { window.scrollTo(0, 0); } catch(e){}
 
 })();
 </script>
