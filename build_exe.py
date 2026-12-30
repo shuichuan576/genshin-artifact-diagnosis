@@ -2,7 +2,7 @@
 """
 查询角色面板工具 · 打包 Windows 单文件 exe
 ==========================================
-把 launcher.py + 成品 查询角色面板工具.html 打成一个独立 exe：
+把 launcher.py + 成品 查询角色面板工具.html 打成一个独立 exe（无控制台窗口）：
     python build_exe.py [--out 输出目录] [--no-icon] [--keep-temp]
 
 要求：
@@ -11,6 +11,7 @@
 产物：
 - <输出目录>/查询角色面板工具.exe（默认输出到脚本所在目录；--out 可指定，如桌面工具目录）
 说明：
+- exe 为无控制台窗口（--windowed）的单文件程序：双击不弹黑框，直接打开浏览器页面；
 - exe 内嵌 Python 运行环境与页面，目标电脑无需安装 Python / 浏览器插件；
 - 图标直接取成品 HTML 里 ASSETS.stickers.logo（与网页 favicon、面板署名同一品牌标）。
 """
@@ -26,7 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_NAME = '查询角色面板工具'
 HTML_NAME = '查询角色面板工具.html'
-VERSION = (1, 0, 0, 0)
+VERSION = (1, 1, 0, 0)
 
 VERSION_TEMPLATE = """# UTF-8
 VSVersionInfo(
@@ -46,7 +47,7 @@ VSVersionInfo(
         '080404b0',
         [
           StringStruct('CompanyName', '%(app)s'),
-          StringStruct('FileDescription', '%(app)s · 本地查询服务（双击启动，自动打开页面）'),
+          StringStruct('FileDescription', '%(app)s · 本地查询服务（双击启动，自动打开页面，关闭页面后自动退出）'),
           StringStruct('FileVersion', '%(ver)s'),
           StringStruct('InternalName', '%(app)s'),
           StringStruct('OriginalFilename', '%(app)s.exe'),
@@ -130,7 +131,7 @@ def main(argv):
 
     cmd = [
         sys.executable, '-m', 'PyInstaller',
-        '--noconfirm', '--clean', '--onefile', '--console', '--noupx',
+        '--noconfirm', '--clean', '--onefile', '--windowed', '--noupx',
         '--name', APP_NAME,
         '--add-data', '%s%s.' % (html_path, os.pathsep),
         '--distpath', dist,
