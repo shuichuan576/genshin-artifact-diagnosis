@@ -1,25 +1,30 @@
 # -*- coding: utf-8 -*-
 """
-查询角色面板工具 · 单文件 exe 启动器（无控制台窗口版）
-======================================================
+查询角色面板工具 · 单文件 exe 启动器（无控制台 + 独立应用窗口）
+================================================================
 由 build_exe.py 用 PyInstaller 打包为 查询角色面板工具.exe（--windowed，不弹黑框）：
 - 内嵌成品 查询角色面板工具.html 与 Python 运行环境，目标机器无需安装 Python；
-- 启动后在 127.0.0.1:8765 起一个本地服务（端口被占用则顺延 8766-8770），
-  自动用默认浏览器打开页面；/api/enka?uid= 转发 Enka.Network 请求，规避跨域限制；
-- 若本工具已在运行（检测到同一套本地服务），直接把浏览器切到已运行的页面，不重复起服务；
-- 页面由本服务托管时会在末尾注入一段极小的“在场心跳”脚本：浏览器里关闭页面 / 关闭浏览器后，
-  本地服务约 5 秒后自动退出（刷新、开多个标签页、切到别的页面都不会误退）；
-  所有页面关闭后进程自己结束，不需要手动去任务管理器结束。
+- 启动后在 127.0.0.1:8765 起一个本地服务（端口被占用则顺延 8766-8770）；
+- 用 Edge / Chrome 的「应用窗口」模式（--app）打开页面：独立的桌面窗口，没有标签页、地址栏和工具栏，
+  只有标题栏（查询角色面板工具）和窗口本身，任务栏是独立窗口；窗口数据存在
+  %LOCALAPPDATA%\\GenshinArtifactTool\\appwindow，保存的 UID / 历史快照下次打开仍在；
+- 关闭工具窗口（或关闭浏览器）后，本地服务约 5 秒后自动退出、不留进程（刷新、多开标签不误退）；
+  页面由本服务托管时在 </body> 前注入约 0.8 KB 的在场心跳脚本（不改磁盘上的 HTML 文件）；
+- 机器上没有 Edge / Chrome 时回退到默认浏览器打开页面（同样自动退出）；
+- 若本工具已在运行（检测到同一套本地服务），直接把新的应用窗口指向已运行的页面，不重复起服务；
+- /api/enka?uid= 转发 Enka.Network 请求，规避跨域限制。
 
-参数：--no-browser（或环境变量 TOOL_NO_BROWSER=1）不自动开浏览器（自动化测试用）。
+参数：--no-browser（或环境变量 TOOL_NO_BROWSER=1）不打开任何界面，只跑服务（自动化测试用）；
+      --browser（或 TOOL_FORCE_BROWSER=1）跳过应用窗口，直接用默认浏览器打开。
 环境变量：TOOL_NO_AUTOEXIT=1 禁用“页面全关自动退出”；TOOL_TIMING=1 记录启动耗时；
-          TOOL_NO_MSGBOX=1 不弹错误提示框。日志写在 %LOCALAPPDATA%\\GenshinArtifactTool\\launcher.log。
-本脚本只用标准库。
+          TOOL_DEBUG=1 在日志里记录每个 HTTP 请求；TOOL_NO_MSGBOX=1 不弹错误提示框。
+日志写在 %LOCALAPPDATA%\\GenshinArtifactTool\\launcher.log。本脚本只用标准库。
 """
 import http.server
 import json
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -29,16 +34,16 @@ import urllib.request
 import webbrowser
 
 APP_NAME = '查询角色面板工具'
-APP_VERSION = '1.1.0'
+APP_VERSION = '1.2.0'
 HTML_NAME = '查询角色面板工具.html'
 HOST = '127.0.0.1'
 PORT = 8765
 PORT_TRIES = 6
-UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) character-panel-tool/1.1'
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) character-panel-tool/1.2'
 ENKA = 'https://enka.network/api/uid/'
 
 # 页面关闭后的自动退出：最后一个页面发来 /__bye 后等 BYE_GRACE 秒（刷新 / 重开页面会取消），
-# 页面异常消失（浏览器崩溃、强杀）时靠心跳超过 HEARTBEAT_STALE 秒兜底。
+# 页面异常消失（窗口被强杀、浏览器崩溃）时靠心跳超过 HEARTBEAT_STALE 秒兜底。
 BYE_GRACE = 5.0
 HEARTBEAT_STALE = 150.0
 AUTO_EXIT = (os.environ.get('TOOL_NO_AUTOEXIT') != '1')
@@ -56,10 +61,13 @@ ERR_TEXT = {
 }
 
 # ---------------------------------------------------------------------------
-# 页面心跳：托管 HTML 时在 </body> 前注入一小段脚本（不改磁盘上的 HTML 文件）
+# 页面注入：托管 HTML 时在 </body> 前加一小段脚本（不改磁盘上的 HTML 文件）
+#   - 把窗口标题缩短为「查询角色面板工具」
+#   - 在场心跳：/__hello、/__heartbeat、/__bye，用于关闭窗口后自动退出
 # ---------------------------------------------------------------------------
 INJECT_SCRIPT = (
     '<script>(function(){try{'
+    "document.title='查询角色面板工具';"
     "var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);"
     "function post(p){try{if(navigator.sendBeacon){navigator.sendBeacon(p,id);}"
     "else{fetch(p,{method:'POST',body:id,keepalive:true}).catch(function(){});}}catch(e){}}"
@@ -83,16 +91,25 @@ _SESSION_LOCK = threading.Lock()
 _EXIT = {'at': 0.0, 'armed': False}
 
 # ---------------------------------------------------------------------------
-# 日志（无控制台时写文件；有控制台时同时打印）
+# 日志 / 数据目录（无控制台时写文件；有控制台时同时打印）
 # ---------------------------------------------------------------------------
 _LOG_DIR = None
+
+
+def _data_dir():
+    base = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
+    d = os.path.join(base, 'GenshinArtifactTool')
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return d
 
 
 def _log_path():
     global _LOG_DIR
     if _LOG_DIR is None:
-        base = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
-        _LOG_DIR = os.path.join(base, 'GenshinArtifactTool')
+        _LOG_DIR = _data_dir()
     return os.path.join(_LOG_DIR, 'launcher.log')
 
 
@@ -105,8 +122,6 @@ def note(msg):
         except Exception:
             pass
     try:
-        d = os.path.dirname(_log_path())
-        os.makedirs(d, exist_ok=True)
         p = _log_path()
         try:
             if os.path.getsize(p) > 256 * 1024:
@@ -134,12 +149,12 @@ def alert(msg):
 
 
 def resource_dir():
-    """打包后为 PyInstaller 的解包目录（含内嵌 HTML）；源码直跑时为脚本所在目录。"""
+    """打包后为 PyInstaller 的解包目录（含内嵌 HTML / 图标）；源码直跑时为脚本所在目录。"""
     return getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
 
 
 def load_html():
-    """读取内嵌页面并在 </body> 前注入心跳脚本（结果缓存在内存，只算一次）。"""
+    """读取内嵌页面并在 </body> 前注入标题/心跳脚本（缓存在内存，只算一次）。"""
     with _html_lock:
         if _html_cache['body'] is not None:
             return _html_cache['body']
@@ -212,8 +227,8 @@ def page_touch():
 
 
 def session_wake():
-    """第二个实例发现服务在跑、准备打开浏览器时调用：把待执行的自动退出推迟 30 秒，
-    给浏览器启动 + 加载页面留时间（新页面一加载就会取消退出）；若浏览器始终没打开，30 秒后仍会退出。"""
+    """第二个实例发现服务在跑、准备再开一个窗口时调用：把待执行的自动退出推迟 30 秒，
+    给浏览器启动 + 加载页面留时间（新页面一加载就会取消退出）；若窗口始终没打开，30 秒后仍会退出。"""
     with _SESSION_LOCK:
         if AUTO_EXIT and _EXIT['armed'] and not _ALIVE and _EXIT['at']:
             _EXIT['at'] = time.time() + 30.0
@@ -224,9 +239,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*args, directory=resource_dir(), **kwargs)
 
     def log_message(self, fmt, *args):
-        # 无控制台环境 sys.stdout 为 None；只在调试时记录 /api/ 请求
-        if os.environ.get('TOOL_DEBUG') == '1' and '/api/' in (self.path or ''):
-            note('[api] %s' % (self.path,))
+        if os.environ.get('TOOL_DEBUG') == '1':
+            try:
+                note('[http] ' + (fmt % args))
+            except Exception:
+                pass
 
     def _send_json(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
@@ -237,20 +254,32 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_bytes(self, code, ctype, data, cache='no-store'):
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', cache)
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except Exception:
+            pass
+
     def _send_html(self):
         try:
             body = load_html()
         except Exception as e:  # noqa
             return self._send_json(404, {'error': '找不到内嵌页面：%s' % e})
-        self.send_response(200)
-        self.send_header('Content-Type', 'text/html; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-store')
-        self.end_headers()
+        return self._send_bytes(200, 'text/html; charset=utf-8', body)
+
+    def _send_favicon(self):
+        p = os.path.join(resource_dir(), 'app.ico')
         try:
-            self.wfile.write(body)
+            with open(p, 'rb') as f:
+                data = f.read()
         except Exception:
-            pass
+            return self._send_json(404, {'error': 'no icon'})
+        return self._send_bytes(200, 'image/x-icon', data, cache='max-age=86400')
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
@@ -263,6 +292,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._send_json(code, data)
         if u.path == '/__ping':
             return self._send_json(200, {'ok': True, 'app': APP_NAME, 'version': APP_VERSION})
+        if u.path == '/favicon.ico':
+            return self._send_favicon()
         if u.path == '/' or urllib.parse.unquote(u.path) == '/' + HTML_NAME:
             page_touch()
             return self._send_html()
@@ -363,6 +394,85 @@ def probe_running():
     return 0
 
 
+def find_app_browser():
+    """定位本机 Edge / Chrome 的可执行文件（应用窗口模式用）；找不到返回 None。"""
+    cands = []
+    for base in (os.environ.get('ProgramFiles(x86)'), os.environ.get('ProgramFiles'), os.environ.get('LOCALAPPDATA')):
+        if not base:
+            continue
+        cands.append(os.path.join(base, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
+        cands.append(os.path.join(base, 'Google', 'Chrome', 'Application', 'chrome.exe'))
+    try:
+        import winreg
+        for exe in ('msedge.exe', 'chrome.exe'):
+            for root in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                try:
+                    k = winreg.OpenKey(root, r'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\\' + exe)
+                    p = winreg.QueryValueEx(k, '')[0].strip().strip('"')
+                    cands.append(p)
+                except OSError:
+                    pass
+    except Exception:
+        pass
+    seen = set()
+    for p in cands:
+        if not p:
+            continue
+        low = p.lower()
+        if low in seen:
+            continue
+        seen.add(low)
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def _screen_size():
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        return int(u.GetSystemMetrics(0)), int(u.GetSystemMetrics(1))
+    except Exception:
+        return 1920, 1080
+
+
+def open_app_window(url):
+    """用 Edge / Chrome 的「应用窗口」模式（--app）打开独立窗口：没有标签页、地址栏、工具栏，
+    标题栏显示「查询角色面板工具」，窗口图标是工具品牌标（/favicon.ico）。成功返回 True。"""
+    exe = find_app_browser()
+    if not exe:
+        note('未找到 Edge / Chrome，改用默认浏览器')
+        return False
+    sw, sh = _screen_size()
+    w = max(960, min(1440, sw - 160))
+    h = max(640, min(920, sh - 120))
+    x = max(0, (sw - w) // 2)
+    y = max(0, (sh - h) // 2)
+    prof = os.path.join(_data_dir(), 'appwindow')
+    try:
+        os.makedirs(prof, exist_ok=True)
+    except Exception:
+        pass
+    args = [
+        exe,
+        '--app=' + url,
+        '--window-size=%d,%d' % (w, h),
+        '--window-position=%d,%d' % (x, y),
+        '--user-data-dir=' + prof,
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-background-mode',
+        '--disable-sync',
+        '--disable-features=msEdgeOnRamp,msEdgeFRE',
+    ]
+    try:
+        subprocess.Popen(args, close_fds=True)
+        return True
+    except Exception as e:  # noqa
+        note('应用窗口启动失败：%r' % (e,))
+        return False
+
+
 def open_page(url):
     """用默认浏览器打开页面；返回是否成功。"""
     try:
@@ -375,6 +485,15 @@ def open_page(url):
         return True
     except Exception:
         return False
+
+
+def wake_server(port):
+    """叫醒正在等待自动退出的旧服务。"""
+    try:
+        req = urllib.request.Request('http://%s:%d/__wake' % (HOST, port), data=b'', method='POST')
+        urllib.request.urlopen(req, timeout=1).read()
+    except Exception:
+        pass
 
 
 _T0 = time.time()
@@ -402,21 +521,18 @@ def main():
         alert('找不到内嵌页面 %s，请重新生成 exe（python build_exe.py）。' % HTML_NAME)
         return 1
 
-    no_browser = ('--no-browser' in sys.argv) or (os.environ.get('TOOL_NO_BROWSER') == '1')
+    no_ui = ('--no-browser' in sys.argv) or (os.environ.get('TOOL_NO_BROWSER') == '1')
+    force_browser = ('--browser' in sys.argv) or (os.environ.get('TOOL_FORCE_BROWSER') == '1')
 
-    # 已经开着一个本工具：直接打开它的页面，避免重复起服务、重复占端口
+    # 已经开着一个本工具：直接再开一个应用窗口指向它，避免重复起服务、重复占端口
     running = probe_running()
     if running:
         url = 'http://%s:%d/' % (HOST, running)
         note('检测到「%s」已在运行：%s' % (APP_NAME, url))
-        if not no_browser:
-            # 旧页面可能刚关闭、服务正在等自动退出：先叫醒它，避免浏览器还没打开服务就退了
-            try:
-                req = urllib.request.Request('http://%s:%d/__wake' % (HOST, running), data=b'', method='POST')
-                urllib.request.urlopen(req, timeout=1).read()
-            except Exception:
-                pass
-            open_page(url)
+        if not no_ui:
+            wake_server(running)
+            if force_browser or not open_app_window(url):
+                open_page(url)
         return 0
 
     port = PORT
@@ -433,22 +549,35 @@ def main():
 
     url = 'http://%s:%d/' % (HOST, port)
     _timing('server-ready')
-    note('%s v%s 本地服务已启动：%s（关闭页面后自动退出）' % (APP_NAME, APP_VERSION, url))
+    note('%s v%s 本地服务已启动：%s' % (APP_NAME, APP_VERSION, url))
+    srv_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    srv_thread.start()
     if AUTO_EXIT:
         threading.Thread(target=_reaper, args=(httpd,), daemon=True).start()
-    if not no_browser:
-        if not open_page(url):
-            alert('无法自动打开浏览器，请手动在浏览器访问：%s' % url)
-            # 浏览器没打开就没人会连接：60 秒内没有页面访问就自动退出，留足手动打开的时间
+
+    if not no_ui:
+        opened = False
+        if not force_browser:
+            opened = open_app_window(url)
+        if not opened:
+            opened = open_page(url)
+        if not opened:
+            alert('无法打开窗口或浏览器，请手动在浏览器访问：%s' % url)
+            # 谁都没打开就没人会连接：60 秒内没有页面访问就自动退出，留足手动打开的时间
             with _SESSION_LOCK:
                 if AUTO_EXIT:
                     _EXIT['armed'] = True
                     _EXIT['at'] = time.time() + 60.0
+
     try:
-        httpd.serve_forever()
+        srv_thread.join()
     except KeyboardInterrupt:
         pass
     finally:
+        try:
+            httpd.shutdown()
+        except Exception:
+            pass
         try:
             httpd.server_close()
         except Exception:

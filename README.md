@@ -2,7 +2,7 @@
 
 绑定 UID 后自动读取「角色展柜」中全部角色的武器 / 等级 / 突破 / 命座 / 五件圣遗物，自动计算站街面板并与游戏服务器实测值（fightPropMap）逐项核对，按 miao-plugin 同口径评分、判定毕业档位、给出发展方向。
 
-纯前端单文件 + Python 标准库本地服务：无第三方依赖、无需账号凭据、不上传任何数据。Windows 另提供免 Python 的单文件 exe（`查询角色面板工具.exe`），双击直接打开浏览器页面（不弹控制台黑框），关闭页面后后台服务自动退出。
+纯前端单文件 + Python 标准库本地服务：无第三方依赖、无需账号凭据、不上传任何数据。Windows 另提供免 Python 的单文件 exe（`查询角色面板工具.exe`），双击直接弹出独立的桌面应用窗口（无控制台黑框、无浏览器标签页与地址栏），关闭窗口后后台服务自动退出。
 
 ## 功能特性
 
@@ -39,12 +39,12 @@
 
 | 平台 | 操作 |
 | --- | --- |
-| Windows | 双击 `查询角色面板工具.exe`（免 Python、无黑框，推荐）；或双击 `启动服务.bat`（需 Python 3，有控制台）。自动打开 http://127.0.0.1:8765/ |
+| Windows | 双击 `查询角色面板工具.exe`（免 Python、独立应用窗口，推荐）；或双击 `启动服务.bat`（需 Python 3，有控制台、浏览器里打开）。本地服务在 http://127.0.0.1:8765/ |
 | macOS / Linux | `python3 server.py`，浏览器打开 http://127.0.0.1:8765/ |
 
 在 00 区输入 9 位 UID →「绑定并自动分析」。
 
-> `查询角色面板工具.exe` 是单文件版（`--windowed`，不弹任何控制台窗口）：内嵌整份页面与 Python 运行环境（约 52 MB），不用装 Python，可单独拷到任意目录使用；已有一个本工具在运行时再次双击只会把浏览器切到已运行页面（不会重复起服务）；**浏览器里关闭工具页面（或关闭浏览器）约 5 秒后后台服务自动退出**，刷新、开多个工具标签页不会误退；启动失败（端口占满等）用系统消息框提示，日志在 `%LOCALAPPDATA%\GenshinArtifactTool\launcher.log`。
+> `查询角色面板工具.exe` 是单文件版（`--windowed`，不弹任何控制台窗口）：内嵌整份页面与 Python 运行环境（约 52 MB），不用装 Python，可单独拷到任意目录使用。启动后用 Edge / Chrome 的**应用窗口模式（`--app`）**打开一个独立窗口：没有标签页、地址栏、工具栏，只有标题栏（品牌图标 +「查询角色面板工具」）和窗口本身，任务栏是独立窗口；窗口按屏幕居中（约 1440×920），数据存在 `%LOCALAPPDATA%\GenshinArtifactTool\appwindow`，已保存的 UID、历史快照跨启动保留。已有一个本工具在运行时再次双击只会再开一个应用窗口指向已运行页面（不会重复起服务）；**关闭工具窗口约 5 秒后后台服务自动退出**（刷新、多开窗口不会误退）；机器上没有 Edge / Chrome 时回退默认浏览器打开（同样自动退出）；启动失败（端口占满等）用系统消息框提示，日志在 `%LOCALAPPDATA%\GenshinArtifactTool\launcher.log`。
 > 直接双击 `查询角色面板工具.html` 也能手动查询，但 UID 查询需要本地服务转发 Enka 请求（浏览器跨域限制），页面会给出提示。
 > 服务只监听 127.0.0.1、只转发 enka.network；UID 只存在本机浏览器，不上传。
 
@@ -104,7 +104,7 @@ python build_exe.py              # 生成 ./查询角色面板工具.exe（约 5
 python build_exe.py --out "D:/桌面/查询角色面板工具"   # 指定输出目录
 ```
 
-`launcher.py` 是 exe 的入口（内嵌页面本地服务 + `/api/enka` 转发 + 端口顺延 8766-8770 + 重复启动检测 + 页面心跳自动退出，只用标准库）：托管页面时在 `</body>` 前注入约 0.8 KB 的在场脚本（`/__hello`、`/__heartbeat`、`/__bye`、`/__wake`），最后一个页面关闭约 5 秒后自动 `shutdown`（心跳 150 秒超时兜底浏览器崩溃/强杀；第二个实例会先 `/__wake` 把待退出的服务推迟 30 秒再打开浏览器）；HTML 文件本身不改动。`build_exe.py` 调用 PyInstaller `--onefile --windowed --add-data`（GUI 子系统，不弹黑框）把 `launcher.py` 与成品 `查询角色面板工具.html` 打成一个 exe，并写入版本信息（1.1.0.0）与品牌图标。exe 体积大**不入库**（`.gitignore` 已忽略 `build/`、`dist/`、`*.exe`）；需要 `--no-browser`（或环境变量 `TOOL_NO_BROWSER=1`）时不自动开浏览器，`TOOL_TIMING=1` 把启动耗时写进日志，`TOOL_NO_AUTOEXIT=1` 关闭自动退出，`TOOL_NO_MSGBOX=1` 不弹错误框，便于自动化测试。
+`launcher.py` 是 exe 的入口（内嵌页面本地服务 + `/api/enka` 转发 + 端口顺延 8766-8770 + 重复启动检测 + 应用窗口 + 页面心跳自动退出，只用标准库）：用 Edge / Chrome 的 `--app=<url>` 应用窗口模式打开独立窗口（独立 profile 在 `%LOCALAPPDATA%\GenshinArtifactTool\appwindow`，带 `--window-size/--window-position/--no-first-run/--disable-background-mode/--disable-sync`，找不到 Edge / Chrome 时回退默认浏览器）；托管页面时在 `</body>` 前注入约 0.8 KB 的在场脚本（缩短窗口标题为「查询角色面板工具」+ `/__hello`、`/__heartbeat`、`/__bye`、`/__wake` 心跳），最后一个页面关闭约 5 秒后自动 `shutdown`（心跳 150 秒超时兜底窗口被强杀/浏览器崩溃；第二个实例会先 `/__wake` 把待退出的服务推迟 30 秒再开窗口）；HTML 文件本身不改动，另提供 `/favicon.ico`（读内嵌 `app.ico`）。`build_exe.py` 调用 PyInstaller `--onefile --windowed --add-data`（GUI 子系统，不弹黑框）把 `launcher.py`、成品 `查询角色面板工具.html` 与品牌图标 `app.ico` 打成一个 exe，并写入版本信息（1.2.0.0）与品牌图标。exe 体积大**不入库**（`.gitignore` 已忽略 `build/`、`dist/`、`*.exe`）；需要 `--no-browser`（或环境变量 `TOOL_NO_BROWSER=1`）时不打开任何界面只跑服务、`--browser`（或 `TOOL_FORCE_BROWSER=1`）跳过应用窗口直接用默认浏览器，`TOOL_TIMING=1` 把启动耗时写进日志，`TOOL_DEBUG=1` 记录每个 HTTP 请求，`TOOL_NO_AUTOEXIT=1` 关闭自动退出，`TOOL_NO_MSGBOX=1` 不弹错误框，便于自动化测试。
 
 ## 验证脚本（Node.js ≥ 22.15）
 
@@ -136,9 +136,9 @@ node verify/shot.mjs [uid] [页面URL]
 
 ```
 查询角色面板工具.html  成品单文件页面（样式/数据/算法/角色官方图/导出组件内嵌，离线可用）
-查询角色面板工具.exe   Windows 免 Python 单文件版（无控制台窗口；内嵌页面 + Python 运行时；build_exe.py 生成，不入库）
+查询角色面板工具.exe   Windows 免 Python 单文件版（无控制台窗口，双击弹出独立应用窗口；内嵌页面 + 运行时；build_exe.py 生成，不入库）
 server.py             本地服务：静态托管 + /api/enka 转发（仅标准库；端口被占顺延 8766-8770）
-launcher.py           exe 入口：内嵌页面本地服务 + /api/enka 转发 + 重复启动检测 + 页面关闭自动退出（仅标准库）
+launcher.py           exe 入口：内嵌页面本地服务 + /api/enka 转发 + 重复启动检测 + Edge/Chrome 应用窗口 + 页面关闭自动退出（仅标准库）
 build_exe.py          调用 PyInstaller 把 launcher.py + 成品 HTML 打成单文件 exe（--out 可指定输出目录）
 启动服务.bat           Windows 一键启动（需 Python 3；免 Python 请用 exe）
 使用说明.txt           面向使用者的详细说明

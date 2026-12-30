@@ -27,7 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_NAME = '查询角色面板工具'
 HTML_NAME = '查询角色面板工具.html'
-VERSION = (1, 1, 0, 0)
+VERSION = (1, 2, 0, 0)
 
 VERSION_TEMPLATE = """# UTF-8
 VSVersionInfo(
@@ -138,6 +138,11 @@ def main(argv):
         '--workpath', work,
         '--specpath', work,
         '--version-file', vinfo,
+    ]
+    if has_icon:
+        # 内嵌品牌图标，同时用于 exe 图标与本地服务的 /favicon.ico（应用窗口标题栏 / 任务栏图标）
+        cmd += ['--add-data', '%s%s.' % (ico, os.pathsep), '--icon', ico]
+    cmd += [
         '--exclude-module', 'tkinter',
         '--exclude-module', 'unittest',
         '--exclude-module', 'doctest',
@@ -145,10 +150,8 @@ def main(argv):
         '--exclude-module', 'setuptools',
         '--exclude-module', 'pip',
         '--exclude-module', 'lib2to3',
+        os.path.join(HERE, 'launcher.py'),
     ]
-    if has_icon:
-        cmd += ['--icon', ico]
-    cmd.append(os.path.join(HERE, 'launcher.py'))
 
     sys.stdout.write('开始打包 %s.exe …（内嵌 %.1f MB 页面，通常 1-2 分钟）\n' % (
         APP_NAME, os.path.getsize(html_path) / 1048576.0))
