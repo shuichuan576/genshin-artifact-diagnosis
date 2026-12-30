@@ -6,8 +6,8 @@
 - 内嵌成品 查询角色面板工具.html 与 Python 运行环境，目标机器无需安装 Python；
 - 启动后在 127.0.0.1:8765 起一个本地服务（端口被占用则顺延 8766-8770）；
 - 用 Edge / Chrome 的「应用窗口」模式（--app）打开页面：独立的桌面窗口，没有标签页、地址栏和工具栏，
-  只有标题栏（查询角色面板工具）和窗口本身，任务栏是独立窗口；窗口数据存在
-  %LOCALAPPDATA%\\GenshinArtifactTool\\appwindow，保存的 UID / 历史快照下次打开仍在；
+  只有标题栏（查询角色面板工具）和窗口本身，任务栏是独立窗口；使用系统默认的 Edge / Chrome 配置，
+  和浏览器里打开的是同一份本地数据（已保存的 UID、历史快照直接可见）；
 - 关闭工具窗口（或关闭浏览器）后，本地服务约 5 秒后自动退出、不留进程（刷新、多开标签不误退）；
   页面由本服务托管时在 </body> 前注入约 0.8 KB 的在场心跳脚本（不改磁盘上的 HTML 文件）；
 - 机器上没有 Edge / Chrome 时回退到默认浏览器打开页面（同样自动退出）；
@@ -438,7 +438,8 @@ def _screen_size():
 
 def open_app_window(url):
     """用 Edge / Chrome 的「应用窗口」模式（--app）打开独立窗口：没有标签页、地址栏、工具栏，
-    标题栏显示「查询角色面板工具」，窗口图标是工具品牌标（/favicon.ico）。成功返回 True。"""
+    标题栏显示「查询角色面板工具」，窗口图标取自页面品牌标；沿用默认浏览器配置（UID / 历史快照共享）。
+    成功返回 True。"""
     exe = find_app_browser()
     if not exe:
         note('未找到 Edge / Chrome，改用默认浏览器')
@@ -448,21 +449,16 @@ def open_app_window(url):
     h = max(640, min(920, sh - 120))
     x = max(0, (sw - w) // 2)
     y = max(0, (sh - h) // 2)
-    prof = os.path.join(_data_dir(), 'appwindow')
-    try:
-        os.makedirs(prof, exist_ok=True)
-    except Exception:
-        pass
+    # 不指定 --user-data-dir：沿用系统默认的 Edge / Chrome 配置，和浏览器里打开是同一份本地数据
+    # （保存的 UID、历史快照等直接可见，不会另起一份空白数据）。
     args = [
         exe,
         '--app=' + url,
         '--window-size=%d,%d' % (w, h),
         '--window-position=%d,%d' % (x, y),
-        '--user-data-dir=' + prof,
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-background-mode',
-        '--disable-sync',
         '--disable-features=msEdgeOnRamp,msEdgeFRE',
     ]
     try:
