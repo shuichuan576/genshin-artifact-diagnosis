@@ -19,6 +19,7 @@ META = os.path.join(RES, 'meta-gs')
 CHAR = os.path.join(META, 'character')
 
 from PIL import Image
+from build_banner import make_bg
 
 SPLASH_W, SPLASH_Q = 1000, 40
 CONS_PX, CONS_Q = 64, 60
@@ -82,9 +83,12 @@ if not FONTS_ONLY:
         if not os.path.exists(sp):
             missing.append(nm)
             continue
-        url, sz = webp(Image.open(sp).convert('RGBA'), SPLASH_W, SPLASH_Q)
+        sp_im = Image.open(sp).convert('RGBA')
+        url, sz = webp(sp_im, SPLASH_W, SPLASH_Q)
         add(sz)
-        entry = {'splash': url}
+        bg_url, bg_sz = make_bg(sp_im)
+        add(bg_sz)
+        entry = {'splash': url, 'bg': bg_url}
         fp = os.path.join(imgs, 'face.webp')
         if os.path.exists(fp):
             u, s = webp(Image.open(fp).convert('RGBA'), 96, 65); add(s); entry['face'] = u

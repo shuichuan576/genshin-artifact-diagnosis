@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>查询角色面板工具 · 全角色 miao 评分与毕业分析</title>
+<title>查询角色面板工具 · 全角色圣遗物评分与毕业分析</title>
 <style>
 /* ==========================================================================
    查询角色面板工具 · Design System "Aqua"（Apple 简洁风）
@@ -440,8 +440,10 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:12px 0 48px;le
 
 /* 首屏：整幅立绘（contain 完整显示，不裁切/不重叠）+ 左名字右玩家与简介 + 天赋命座 */
 .miao .xf-hero{padding:24px 28px 4px;background:#fff;color:var(--ink)}
-.miao .xf-banner{display:flex;align-items:center;justify-content:center;width:100%;height:340px;border-radius:20px;background:linear-gradient(180deg,#f5f5f7 0%,#f1f1f4 100%);overflow:hidden}
-.miao .xf-banner img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
+.miao .xf-banner{position:relative;width:100%;border-radius:20px;overflow:hidden;background:#eef0f6;border:1px solid rgba(18,20,32,.045)}
+.miao .xf-banner .b-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.miao .xf-banner .b-main{position:relative;z-index:1;display:block;width:100%;height:auto}
+.miao .xf-banner .b-main.tall{width:auto;max-width:100%;height:340px;margin:0 auto}
 .miao .xf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:22px}
 .miao .xf-head-l{min-width:0;flex:1 1 auto}
 .miao .xf-name{font-family:var(--font-sans);font-size:44px;font-weight:700;line-height:1.08;letter-spacing:-.035em;color:var(--ink);white-space:nowrap}
@@ -693,7 +695,7 @@ h1.tw-caret::after,.miao .xf-name.tw-caret::after{content:"";display:inline-bloc
 .sk-top{display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 28px;border-bottom:1px solid var(--line2)}
 .sk-top i{display:block;height:11px;border-radius:6px;background:#e4e4e9}
 .sk-hero{padding:26px 28px 4px}
-.sk-banner{height:340px;border-radius:20px;background:#f1f1f4;animation:skPulse 1.5s var(--ease) infinite}
+.sk-banner{aspect-ratio:2/1;border-radius:20px;background:linear-gradient(120deg,#e8eaf3 0%,#f1f1f4 55%,#e8eaf3 100%);animation:skPulse 1.5s var(--ease) infinite}
 .sk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:20px}
 .sk-head-l{display:flex;flex-direction:column;gap:10px}
 .sk-head-l i{display:block;border-radius:8px;background:#ebebef;animation:skPulse 1.5s var(--ease) infinite}
@@ -730,7 +732,6 @@ h1.tw-caret::after,.miao .xf-name.tw-caret::after{content:"";display:inline-bloc
 .sk-copy i{display:block;width:190px;height:11px;border-radius:6px;background:#e4e4e9}
 @media (max-width:900px){
   .sk-hero{padding:22px 22px 4px}
-  .sk-banner{height:300px}
   .sk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sk-weapon{grid-template-columns:150px minmax(0,1fr)}
   .sk-wico{height:150px}
@@ -738,7 +739,6 @@ h1.tw-caret::after,.miao .xf-name.tw-caret::after{content:"";display:inline-bloc
 }
 @media (max-width:620px){
   .sk-hero{padding:18px 16px 2px}
-  .sk-banner{height:220px}
   .sk-head{flex-direction:column;align-items:flex-start;gap:10px}
   .sk-head-r{align-items:flex-start}
   .sk-band{grid-template-columns:1fr;height:auto;margin:16px}
@@ -801,7 +801,6 @@ header .rv{transition-duration:1s}
   .art-score small{display:inline;margin-left:6px}
   .miao .xf-band{grid-template-columns:1fr;gap:16px}
   .miao .xf-hero{padding:22px 22px 4px}
-  .miao .xf-banner{height:300px}
   .miao .xf-name{font-size:36px}
   .miao .xf-body{padding:0 22px 22px}
   .miao .char-attr{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -828,7 +827,6 @@ header .rv{transition-duration:1s}
   .snap-chart{max-width:none}
   .fab{right:16px;bottom:16px;height:42px;padding:0 16px;font-size:13px}
   .miao .xf-hero{padding:18px 16px 2px}
-  .miao .xf-banner{height:220px}
   .miao .xf-head{flex-direction:column;align-items:flex-start;gap:10px;margin-top:16px}
   .miao .xf-head-r{align-items:flex-start;max-width:100%;padding-bottom:0}
   .miao .xf-head-r .psign{text-align:left}
@@ -863,11 +861,11 @@ header .rv{transition-duration:1s}
   <div class="wrap">
     <div class="kicker">原神 · 角色面板分析</div>
     <h1>查清每个角色的面板。</h1>
-    <p id="heroDesc">绑定 UID 自动读取展柜角色，按 miao-plugin 口径给圣遗物打分，并和游戏内面板逐项核对。</p>
+    <p id="heroDesc">绑定 UID 自动读取展柜角色，按角色专属权重给圣遗物打分，并和游戏内面板逐项核对。</p>
     <div class="hero-stats">
       <div><b id="hsChars">—</b><span>可查角色</span></div>
       <div><b id="hsSets">—</b><span>圣遗物套装</span></div>
-      <div><b id="hsVer">—</b><span>miao 数据版本</span></div>
+      <div><b id="hsVer">—</b><span>评分数据版本</span></div>
     </div>
   </div>
 </header>
@@ -1026,7 +1024,7 @@ header .rv{transition-duration:1s}
     </div>
 
     <div class="box">
-      <h3>五件评分（miao 单件 0–70）与有效词条</h3>
+      <h3>五件评分（单件 0–70）与有效词条</h3>
       <div id="slotBars"></div>
     </div>
   </section>
@@ -1036,15 +1034,15 @@ header .rv{transition-duration:1s}
     <div class="rules">
       <div class="rule">
         <h4>数据与算法</h4>
-        <p>取自开源 <b>AxiuCN/miao-plugin</b>（MIT）：<code>ArtisMark.js</code>、<code>ArtisMarkCfg.js</code>、78 份角色 <code>artis.js</code> 权重、<code>artifact/calc.js</code> 与词条精确值表。当前版本见页首。</p>
+        <p>权重表与属性成长表取自开源评分项目（MIT），按角色、武器与套装动态计算。当前数据版本见页首。</p>
       </div>
       <div class="rule">
-        <h4>miao 圣遗物评分</h4>
+        <h4>圣遗物评分</h4>
         <p>单件 0–70，五件相加满分 350。总评等级按平均分：D&lt;7 · C&lt;14 · B&lt;21 · A&lt;28 · S&lt;35 · SS&lt;42 · SSS&lt;49 · ACE&lt;56 · MAX。按角色权重、白值、武器精炼与套装条件动态计算。</p>
       </div>
       <div class="rule">
         <h4>毕业档位</h4>
-        <p>只看 miao 总评：175 及格 · 210 小毕业 · 245 大毕业 · 280 极限。双暴分与有效词条只作参考，不参与判定。</p>
+        <p>只看总评：175 及格 · 210 小毕业 · 245 大毕业 · 280 极限。双暴分与有效词条只作参考，不参与判定。</p>
       </div>
       <div class="rule">
         <h4>面板怎么算</h4>
@@ -1059,7 +1057,7 @@ header .rv{transition-duration:1s}
         <p>UID 存在本机浏览器，每次打开自动读取。Enka 只返回游戏内「角色展柜」的角色（最多 8 人），角色详情需设为公开；展柜外的角色用 01 手动录入，或点「载入手动微调」以 Enka 精确值载入。</p>
       </div>
     </div>
-    <p class="credit" id="creditLine">开源致谢：AxiuCN/miao-plugin、yoimiya-kokomi/miao-plugin（MIT）· 数据源 Enka.Network。</p>
+    <p class="credit" id="creditLine">数据源：Enka.Network · 评分权重基于开源项目（MIT）。</p>
   </details>
 
 </main>
@@ -1199,7 +1197,7 @@ function isTravelerChar(c){ return !!(c && (c.isTraveler || c.name === '旅行�
 function ruleNameOf(c){ return isTravelerChar(c) ? '旅行者' : c.name; }
 
 /* ============================================================
- * 2. miao-plugin ArtisMark 移植（与 AxiuCN/miao-plugin 一致）
+ * 2. 圣遗物评分算法（开源 MIT 权重表移植）
  * ============================================================ */
 var MIAO = {
   BASIC: 3.885,
@@ -1755,7 +1753,7 @@ function evaluateAll(s){
   var dualTier = tierOf(dualScore, DUAL_TIERS);
   var rollTier = tierOf(rolls.total, ROLL_TIERS);
   var miaoTier = tierOf(artis.total, MIAO_TIERS);
-  // 毕业档位：统一按 miao 总评（175 及格 / 210 小毕业 / 245 大毕业 / 280 极限），与 miao-plugin 评分同口径。
+  // 毕业档位：统一按总评（175 及格 / 210 小毕业 / 245 大毕业 / 280 极限）。
   // 双暴分 / 有效词条仅作参考指标展示，不再单独决定毕业档（避免低 miao 总分却被判大毕业）。
   var verdictTier = miaoTier;
   return { panel:panel, weaponCtx:weaponCtx, attr:attr, artis:artis, rolls:rolls, combat:combat, dualBon:dualBon,
@@ -2653,7 +2651,8 @@ function autoCard(d, r, v, i){
     + '<span class="flow-chip" data-flow-next title="切换流派">' + (FLOW_SHORT[FLOW] || '推荐') + IC.swap() + '</span>'
     + '</div>';
   var heroHtml = '<div class="xf-hero">'
-    + '<div class="xf-banner">' + (artSrc ? '<img src="' + artSrc + '" alt="">' : '') + '</div>'
+    + '<div class="xf-banner">' + (A.bg ? '<img class="b-bg" src="' + A.bg + '" alt="">' : '')
+    + (artSrc ? '<img class="b-main' + (A.splash ? '' : ' tall') + '" src="' + artSrc + '" alt="">' : '') + '</div>'
     + '<div class="xf-head">'
     + '<div class="xf-head-l"><div class="xf-name">' + esc(d.name) + '</div><div class="xf-sub">' + metaBits.join(' · ') + (v && !v.ok ? '<span class="xf-flag" title="算出的面板与游戏实测不一致">面板核对有偏差</span>' : '') + '</div></div>'
     + '<div class="xf-head-r">' + playerHtml
@@ -2813,7 +2812,7 @@ function autoCard(d, r, v, i){
     + '<div class="xf-sec"><b>属性</b><em>站街面板 · 基础 + 加成</em></div>'
     + '<ul class="char-attr">' + attrHtml + '</ul>'
     + '<div class="artis">' + weaponHtml + relicsBlock + '</div>' + dmgHtml
-    + '<div class="copyright">' + brandLogo + '<span class="version">查询角色面板工具</span><span>·</span><span class="version">Miao-Plugin ' + esc(DATA.meta.commit || '') + '</span></div>'
+    + '<div class="copyright">' + brandLogo + '<span class="version">查询角色面板工具</span></div>'
     + '</div></div></div>';
 }
 
@@ -3647,8 +3646,8 @@ function setMode(m, save){
   $('modeUid').setAttribute('aria-selected', String(!manual));
   $('modeManual').setAttribute('aria-selected', String(manual));
   $('heroDesc').textContent = manual
-    ? '不绑 UID，直接填角色、武器和圣遗物，按 miao-plugin 口径算面板、圣遗物评分与提升方向。'
-    : '绑定 UID 自动读取展柜角色，按 miao-plugin 口径给圣遗物打分，并和游戏内面板逐项核对。';
+    ? '不绑 UID，直接填角色、武器和圣遗物，按角色专属权重算面板、圣遗物评分与提升方向。'
+    : '绑定 UID 自动读取展柜角色，按角色专属权重给圣遗物打分，并和游戏内面板逐项核对。';
   var mq = $('mqmsg');
   if (mq) mq.style.display = (manual && mq.textContent) ? '' : 'none';
   if (save){ try { localStorage.setItem('sy_mode', MODE); } catch(e){} }
@@ -3839,11 +3838,11 @@ function init(){
     }
   } catch(e){}
   if ($('metaChars')) $('metaChars').textContent = '覆盖 ' + CHAR_MANUAL.length + ' 名角色';
-  if ($('metaMiao')) $('metaMiao').textContent = '评分算法：AxiuCN/miao-plugin @ ' + (DATA.meta.commit || '') + (DATA.meta.date ? '（' + DATA.meta.date + '）' : '');
+  if ($('metaMiao')) $('metaMiao').textContent = '评分算法：角色专属权重表 @ ' + (DATA.meta.commit || '') + (DATA.meta.date ? '（' + DATA.meta.date + '）' : '');
   if ($('hsChars')) $('hsChars').textContent = fmt(CHAR_MANUAL.length, 0);
   if ($('hsSets')) $('hsSets').textContent = fmt(SETS.length, 0);
   if ($('hsVer')) $('hsVer').textContent = DATA.meta.date || DATA.meta.commit || '—';
-  $('creditLine').textContent = '开源致谢：AxiuCN/miao-plugin（' + (DATA.meta.commit || '') + '，' + (DATA.meta.date || '') + '）、yoimiya-kokomi/miao-plugin（MIT）· 数据源 Enka.Network。';
+  $('creditLine').textContent = '数据源：Enka.Network · 评分权重基于开源项目（MIT）。';
 
   buildSelects();
   fillCharSelDefault();
