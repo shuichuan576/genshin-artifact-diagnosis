@@ -24,3 +24,8 @@ assets.json
 # 验证截图产物
 verify/shot_*.png
 verify/exp_*.png
+
+# exe 打包产物（build_exe.py 可再生，体积大不入库）
+build/
+dist/
+*.exe

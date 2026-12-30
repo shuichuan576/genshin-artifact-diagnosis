@@ -87,12 +87,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
 
+class LocalServer(http.server.ThreadingHTTPServer):
+    # Windows 上 SO_REUSEADDR 允许两个进程同时绑定同一端口（旧服务不会被顶掉，请求随机落到其中一个）；
+    # 关闭它后端口被占用时会正确顺延到 8766-8770。
+    allow_reuse_address = (os.name != 'nt')
+    daemon_threads = True
+
+
 def main():
     port = PORT
     httpd = None
     for i in range(6):
         try:
-            httpd = http.server.ThreadingHTTPServer((HOST, port), Handler)
+            httpd = LocalServer((HOST, port), Handler)
             break
         except OSError:
             port += 1
