@@ -48,7 +48,7 @@ import urllib.request
 import webbrowser
 
 APP_NAME = '查询角色面板工具'
-APP_VERSION = '1.7.1'
+APP_VERSION = '1.7.2'
 HTML_NAME = '查询角色面板工具.html'
 HOST = '127.0.0.1'
 PORT = 8765
@@ -596,23 +596,25 @@ def _bag_scanner_running(name):
 
 
 def _bag_scanner_cmd(tool, scan_dir, number=0):
-    """返回 (params, cwd)：yas 导出 GOOD 到 scan_dir；天目不带参数（cwd 用程序目录）。
-    number>0 时传 --number N（yas 就精确翻 N 件，不再依赖 OCR 认背包数量），
-    并加 --max-row 安全网（数量填大 / 翻页异常时最多多滚几行就会导出，不会无限翻）。"""
+    """返回 (params_list, cwd)：yas 导出 GOOD 到 scan_dir；天目不带参数（cwd 用程序目录）。
+    分批模式：number>0 表示单批件数（--number N --max-row 1 只扫当前一屏，扫完优雅退出，
+    不翻页——yas 翻页相位检测在原神平滑滚动下会跳屏丢件，翻页改由工具 helper 自己控制）。"""
     name = os.path.basename(tool['path']).lower()
     if 'amenoma' in name:
-        return '', tool.get('dir') or os.path.dirname(tool['path'])
-    params = '--format good --output-dir "%s"' % scan_dir
+        return [], tool.get('dir') or os.path.dirname(tool['path'])
+    argv = ['--format', 'good', '--output-dir', scan_dir]
     n = _bag_scan_number(number)
     if n > 0:
-        params += ' --number %d --max-row %d' % (n, (n + 3) // 4 + 12)
+        # --number N：本批件数（一屏 40）；--max-row 5：yas 的行数上限按「总行数」计，
+        # 一屏 = 5 行（8 列 x 5 行），扫满一屏即优雅退出，不翻页。
+        argv += ['--number', str(n), '--max-row', '5']
     if 'artifact' not in name:  # 整合版 yas.exe 需要 genshin 子命令
-        params = 'genshin ' + params
-    return params, scan_dir
+        argv = ['genshin'] + argv
+    return argv, scan_dir
 
 
 def bag_launch(tool, number=0):
-    """启动本机的 yas / 天目扫描器（路径只取自 bag_find / 下载结果，不接受任意命令）。"""
+    """手动启动扫描器（yas 走分批 helper；天目保持单次启动）。路径只取自 bag_find / 下载结果。"""
     t = str(tool or '')
     if t not in ('yas', 'amenoma'):
         return {'ok': False, 'error': '不支持的扫描器'}
@@ -625,8 +627,13 @@ def bag_launch(tool, number=0):
         info = bag_find().get('tools', {}).get('amenoma')
         if not info:
             return {'ok': False, 'error': '在本机没找到天目（Amenoma）：把 Amenoma.exe 放到桌面 / 下载 / 工具目录后再试'}
-    params, cwd = _bag_scanner_cmd(info, _bag_scan_dir(), number)
-    ok, err = _bag_spawn_scanner(info['path'], params, cwd)
+    scan_dir = _bag_scan_dir()
+    argv, cwd = _bag_scanner_cmd(info, scan_dir, 40 if t == 'yas' else number)
+    if t == 'yas':
+        # yas 手动模式也走分批 helper（一次 UAC，扫完自动合并导出）
+        return _bag_spawn_helper(info, scan_dir, number)
+    params_str = ' '.join('"%s"' % a if ' ' in a else a for a in argv)
+    ok, err = _bag_spawn_scanner(info['path'], params_str, cwd)
     if not ok:
         return {'ok': False, 'error': err}
     note('已启动扫描器：%s' % info['path'])
@@ -665,8 +672,15 @@ def bag_scan_start(opts=None):
 def bag_scan_stop():
     with _BAG_SCAN_LOCK:
         _BAG_SCAN_RUN['gen'] += 1
-        if _BAG_SCAN['state'] in ('preparing', 'downloading', 'starting', 'scanning'):
-            _BAG_SCAN.update(state='idle', msg='已停止等待扫描（扫描器窗口可以鼠标右键中止）', dl=None)
+        running = _BAG_SCAN['state'] in ('preparing', 'downloading', 'starting', 'scanning')
+        if running:
+            _BAG_SCAN.update(state='idle', msg='已停止扫描（扫描中途点扫描按钮也可停）', dl=None)
+    if running:
+        try:
+            with open(os.path.join(_bag_scan_dir(), 'stop.flag'), 'w') as f:
+                f.write('stop')
+        except Exception:
+            pass
     return bag_scan_status()
 
 
@@ -694,6 +708,431 @@ def _bag_dl_tracker(gen):
     return cb
 
 
+# ---------------------------------------------------------------------------
+# 分批扫描 helper（提权子进程，全程只弹一次 UAC）
+#
+# 背景：yas 自带翻页靠「采样点颜色相位」判断滚了几行，原神列表是平滑滚动动画，
+# 相位周期接近一屏，导致每次翻页实际跳过约一屏 → 跳过的行永远扫不到（丢件），
+# 到列表尽头颜色不再变化 → 连滚 25 次「抽搐」→ 超时中止。
+# 因此这里不让 yas 翻页：每批只扫当前一屏（--number 40 --max-row 1，扫完优雅退出），
+# 批间由 helper 自己发滚轮翻屏、GetPixel 采样校验是否滚动/到尽头，最后合并去重导出。
+# ---------------------------------------------------------------------------
+_BAG_BATCH = 40        # yas 一屏最多 40 件（8 列 x 5 行）
+_BAG_BATCH_MAX = 30    # 最多批数
+
+
+def _bag_key(a):
+    """批次去重 key：同套装+部位+等级+主词条视为同一件（副词条 OCR 偶错不影响）。"""
+    return (str(a.get('setKey')), str(a.get('slotKey')), str(a.get('level')), str(a.get('mainStatKey')))
+
+
+def _bag_status_write(scan_dir, obj):
+    try:
+        tmp = os.path.join(scan_dir, 'batch_status.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(obj, f, ensure_ascii=False)
+        os.replace(tmp, os.path.join(scan_dir, 'batch_status.json'))
+    except Exception:
+        pass
+
+
+def _bag_status_read(scan_dir):
+    try:
+        with open(os.path.join(scan_dir, 'batch_status.json'), encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def _bag_find_game_hwnd():
+    """枚举顶层窗口找标题为「原神 / Genshin Impact」的可见窗口（与 yas 的查找规则一致）。
+    国服「原神」优先；都叫同一个名字时有多个会让 yas 卡在选择界面，这里取第一个可见窗口。"""
+    if os.name != 'nt':
+        return None
+    try:
+        import ctypes
+        user32 = ctypes.windll.user32
+        found = []  # (hwnd, title)
+        proto = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+
+        def cb(hwnd, _lparam):
+            try:
+                buf = ctypes.create_unicode_buffer(64)
+                user32.GetWindowTextW(hwnd, buf, 64)
+                t = (buf.value or '').strip()
+                if t in ('原神', 'Genshin Impact') and user32.IsWindowVisible(hwnd):
+                    found.append((hwnd, t))
+            except Exception:
+                pass
+            return 1
+
+        _cb = proto(cb)
+        user32.EnumWindows(_cb, 0)
+        if not found:
+            return None
+        for hwnd, t in found:  # 国服窗口优先
+            if t == '原神':
+                return hwnd
+        return found[0][0]
+    except Exception:
+        return None
+
+
+def _bag_focus_window(hwnd):
+    """把游戏窗口拉到前台（滚轮 / 点击都要落在它上面）。"""
+    if os.name != 'nt' or not hwnd:
+        return
+    try:
+        import ctypes
+        user32 = ctypes.windll.user32
+        kernel32 = ctypes.windll.kernel32
+        if user32.GetForegroundWindow() == hwnd:
+            return
+        cur_tid = kernel32.GetCurrentThreadId()
+        tgt_tid = user32.GetWindowThreadProcessId(hwnd, None)
+        attached = False
+        if tgt_tid and tgt_tid != cur_tid:
+            attached = bool(user32.AttachThreadInput(cur_tid, tgt_tid, 1))
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        user32.SetForegroundWindow(hwnd)
+        if attached:
+            user32.AttachThreadInput(cur_tid, tgt_tid, 0)
+    except Exception:
+        pass
+
+
+def _bag_wheel(times, up=False):
+    """向焦点窗口发送鼠标滚轮（SendInput，一次一格，间隔 120ms 等动画）。"""
+    if os.name != 'nt':
+        return
+    try:
+        import ctypes
+        import ctypes.wintypes as wt
+        user32 = ctypes.windll.user32
+
+        class MOUSEINPUT(ctypes.Structure):
+            _fields_ = [('dx', wt.LONG), ('dy', wt.LONG), ('mouseData', wt.DWORD),
+                        ('dwFlags', wt.DWORD), ('time', wt.DWORD), ('dwExtraInfo', ctypes.POINTER(wt.ULONG))]
+
+        class KEYBDINPUT(ctypes.Structure):
+            _fields_ = [('wVk', wt.WORD), ('wScan', wt.WORD), ('dwFlags', wt.DWORD),
+                        ('time', wt.DWORD), ('dwExtraInfo', ctypes.POINTER(wt.ULONG))]
+
+        class HARDWAREINPUT(ctypes.Structure):
+            _fields_ = [('uMsg', wt.DWORD), ('wParamL', wt.WORD), ('wParamH', wt.WORD)]
+
+        class _U(ctypes.Union):
+            _fields_ = [('mi', MOUSEINPUT), ('ki', KEYBDINPUT), ('hi', HARDWAREINPUT)]
+
+        class INPUT(ctypes.Structure):
+            _fields_ = [('type', wt.DWORD), ('u', _U)]
+
+        inp = INPUT()
+        inp.type = 0                    # INPUT_MOUSE
+        inp.u.mi.dwFlags = 0x0800       # MOUSEEVENTF_WHEEL
+        # mouseData 是 DWORD：向下 +120，向上用 2**32-120
+        inp.u.mi.mouseData = (2 ** 32 - 120) if up else 120
+        size = ctypes.sizeof(INPUT)
+        for _ in range(max(1, int(times))):
+            user32.SendInput(1, ctypes.byref(inp), size)
+            time.sleep(0.12)
+    except Exception:
+        pass
+
+
+def _bag_slider_info(hwnd):
+    """扫描列表右侧滚动条区域，找浅色滑块的亮段。
+    返回 (slide_top, slide_bottom, track_top, track_bot)；找不到返回 None。
+    翻一屏 = 滑块移动一个滑块高度（滑块高/轨道高 = 视口/内容）。"""
+    if os.name != 'nt' or not hwnd:
+        return None
+    try:
+        import ctypes
+        import ctypes.wintypes as wt
+        user32 = ctypes.windll.user32
+        gdi32 = ctypes.windll.gdi32
+        rect = wt.RECT()
+        if not user32.GetClientRect(hwnd, ctypes.byref(rect)):
+            return None
+        w, h = rect.right, rect.bottom
+        if w <= 0 or h <= 0:
+            return None
+        tr_top, tr_bot = int(h * 0.11), int(h * 0.90)
+        x0 = int(w * 0.667)
+        hdc = user32.GetDC(hwnd)
+        try:
+            best = None
+            for dx in (-12, -8, -4, 0, 4, 8, 12):
+                x = x0 + dx
+                if x < 0 or x >= w:
+                    continue
+                ys = None
+                ye = None
+                for y in range(tr_top, tr_bot, 2):
+                    c = int(gdi32.GetPixel(hdc, x, y)) & 0xFFFFFF
+                    r, g, b = c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF
+                    if r > 165 and g > 165 and b > 165:
+                        if ys is None:
+                            ys = y
+                        ye = y
+                    else:
+                        if ys is not None and ye is not None and ye - ys > 24:
+                            if best is None or (ye - ys) > (best[1] - best[0]):
+                                best = (ys, ye, tr_top, tr_bot)
+                        ys = None
+                        ye = None
+                if ys is not None and ye is not None and ye - ys > 24:
+                    if best is None or (ye - ys) > (best[1] - best[0]):
+                        best = (ys, ye, tr_top, tr_bot)
+            return best
+        finally:
+            user32.ReleaseDC(hwnd, hdc)
+    except Exception:
+        return None
+
+
+def _bag_scroll_one_screen(hwnd):
+    """把游戏列表向后精确翻一屏：用滚动条滑块位置校准（滑块移动一个滑块高度 = 一屏）。
+    策略：小步下滚逼近目标；滚过头就向上回滚（欠了只是重复扫，无害；过头会漏行）。
+    返回 True=滚动了 / False=已到列表尽头。"""
+    s1 = _bag_slider_info(hwnd)
+    if not s1:
+        # 找不到滚动条（样式差异）：退回盲滚
+        _bag_wheel(8)
+        time.sleep(0.8)
+        fp1 = _bag_list_fingerprint(hwnd)
+        time.sleep(0.2)
+        _bag_wheel(4)
+        time.sleep(0.8)
+        fp2 = _bag_list_fingerprint(hwnd)
+        return not (fp1 is not None and fp1 == fp2)
+    top1, bot1, tr_top, tr_bot = s1
+    slide_h = bot1 - top1
+    target = top1 + slide_h  # 一屏 = 滑块移动一个滑块高
+    prev = top1
+    moved = False  # 本次调用期间滑块是否移动过（刚滚到底也算有效翻屏）
+    for _ in range(16):
+        _bag_focus_window(hwnd)  # 防御：游戏窗口被其他程序抢前台/最小化时拉回来
+        _bag_wheel(1)
+        time.sleep(0.5)
+        s2 = _bag_slider_info(hwnd)
+        if not s2:
+            time.sleep(0.4)
+            _bag_focus_window(hwnd)
+            s2 = _bag_slider_info(hwnd)
+        if not s2:
+            return True
+        top2 = s2[0]
+        if top2 > target + 10:
+            # 滚过头：向上回滚，宁欠勿过（欠=重复扫会被去重；过=漏行）
+            for _ in range(5):
+                _bag_wheel(1, up=True)
+                time.sleep(0.5)
+                s3 = _bag_slider_info(hwnd)
+                if not s3 or s3[0] <= target + 10:
+                    break
+            return True
+        if top2 >= target - 10:
+            return True
+        if top2 == prev:
+            # 滑块没动：已到尽头（再确认一次）。
+            # 注意：内容不足两整屏时滑块一滚就贴底——但只要本次期间滑块移动过，
+            # 视口就已显示到内容末尾的新行，本次翻屏仍算有效（交下一批去扫）；
+            # 下一批前再调用时滑块纹丝不动（moved=False）才会判尽头。
+            _bag_wheel(1)
+            time.sleep(0.5)
+            s3 = _bag_slider_info(hwnd)
+            if not s3 or s3[0] == top2:
+                return True if moved else False
+        moved = moved or (top2 != prev)
+        prev = top2
+    return True
+
+
+def _bag_list_fingerprint(hwnd):
+    """GDI GetPixel 采样游戏列表区域 20 个点做指纹（判断是否滚动了 / 是否到列表尽头）。"""
+    if os.name != 'nt' or not hwnd:
+        return None
+    try:
+        import ctypes
+        import ctypes.wintypes as wt
+        user32 = ctypes.windll.user32
+        gdi32 = ctypes.windll.gdi32
+        rect = wt.RECT()
+        if not user32.GetClientRect(hwnd, ctypes.byref(rect)):
+            return None
+        w, h = rect.right, rect.bottom
+        if w <= 0 or h <= 0:
+            return None
+        hdc = user32.GetDC(hwnd)
+        pts = []
+        for iy in range(4):
+            for ix in range(5):
+                x = int(w * (0.08 + 0.11 * ix))
+                y = int(h * (0.16 + 0.19 * iy))
+                pts.append(int(gdi32.GetPixel(hdc, x, y)) & 0xFFFFFF)
+        user32.ReleaseDC(hwnd, hdc)
+        return tuple(pts)
+    except Exception:
+        return None
+
+
+def _bag_spawn_helper(tool, scan_dir, num, gen):
+    """以管理员身份重启本程序为分批扫描 helper（一次 UAC；yas 由 helper 启动不再弹窗）。"""
+    if os.name != 'nt':
+        return False, '分屏扫描仅支持 Windows'
+    os.environ['TOOL_BAG_HELPER_YAS'] = tool['path']
+    os.environ['TOOL_BAG_HELPER_NUM'] = str(num)
+    os.environ['TOOL_BAG_HELPER_GEN'] = str(gen)
+    os.environ['TOOL_BAG_HELPER_SCAN'] = scan_dir
+    try:
+        import ctypes
+        if getattr(sys, 'frozen', False):
+            exe, arg = sys.executable, '--bag-scan-helper'
+        else:
+            exe = sys.executable
+            arg = '"%s" --bag-scan-helper' % os.path.abspath(sys.argv[0])
+        show = 1 if os.environ.get('TOOL_BAG_HELPER_SHOW') == '1' else 0
+        r = int(ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, arg,
+                                                    os.path.dirname(exe) or None, show))
+    except Exception as e:  # noqa
+        return False, '启动扫描 helper 失败：%s' % e
+    if r > 32:
+        return True, ''
+    if r in (5, 1223):
+        return False, '没拿到管理员权限：弹出的「用户账户控制」要点「是」，点取消就没法扫描。'
+    return False, '启动扫描 helper 失败（错误码 %d）' % r
+
+
+def _bag_helper_scan(yas_path, scan_dir, num, gen):
+    """分批扫描主流程：yas 每批只扫当前一屏 → 滚屏校验 → 合并去重 → 写 tools/scan/good.json。"""
+    import ctypes
+    user32 = ctypes.windll.user32
+    # console 最小化，避免遮挡游戏窗口（GetPixel 采样读的是屏幕像素）
+    try:
+        hcon = ctypes.windll.kernel32.GetConsoleWindow()
+        if hcon and os.environ.get('TOOL_BAG_HELPER_SHOW') != '1':
+            user32.ShowWindow(hcon, 6)  # SW_MINIMIZE
+    except Exception:
+        pass
+    hwnd = _bag_find_game_hwnd()
+    if not hwnd:
+        _bag_status_write(scan_dir, {'gen': gen, 'phase': 'error',
+                                     'msg': '没找到游戏窗口（「原神」/「Genshin Impact」）——请先打开游戏，停在「背包 → 圣遗物」页最顶部再点扫描。'})
+        return
+    _bag_focus_window(hwnd)
+    time.sleep(0.6)
+    batch = 0
+    merged = {}
+    k = 10        # 每批滚动的滚轮次数（按重复件数自适应）
+    r_est = None  # 估算的每次滚轮滚过行数
+    while batch < _BAG_BATCH_MAX:
+        if os.path.exists(os.path.join(scan_dir, 'stop.flag')):
+            return
+        bdir = os.path.join(scan_dir, 'b%d' % batch)
+        try:
+            os.makedirs(bdir, exist_ok=True)
+            for f in os.listdir(bdir):
+                try:
+                    os.remove(os.path.join(bdir, f))
+                except Exception:
+                    pass
+        except Exception as e:  # noqa
+            _bag_status_write(scan_dir, {'gen': gen, 'phase': 'error', 'msg': '创建扫描目录失败：%s' % e})
+            return
+        argv, cwd = _bag_scanner_cmd({'path': yas_path}, bdir, _BAG_BATCH)
+        _bag_status_write(scan_dir, {'gen': gen, 'phase': 'scanning', 'batch': batch + 1,
+                                     'merged': len(merged),
+                                     'msg': '第 %d 屏扫描中（已扫 %d 件）…' % (batch + 1, len(merged))})
+        try:
+            logf = open(os.path.join(bdir, 'yas_log.txt'), 'w', encoding='utf-8', errors='replace')
+            proc = subprocess.Popen([yas_path] + argv, cwd=bdir, stdin=subprocess.DEVNULL,
+                                    stdout=logf, stderr=subprocess.STDOUT,
+                                    creationflags=0x08000000 if os.name == 'nt' else 0)
+        except Exception as e:  # noqa
+            _bag_status_write(scan_dir, {'gen': gen, 'phase': 'error', 'msg': '启动 yas 失败：%s' % e})
+            return
+        gp = os.path.join(bdir, 'good.json')
+        t0 = time.time()
+        arts = None
+        while time.time() - t0 < 120:
+            if os.path.exists(os.path.join(scan_dir, 'stop.flag')):
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+                return
+            if os.path.exists(gp):
+                time.sleep(0.4)  # 等写完
+                try:
+                    arts = json.load(open(gp, encoding='utf-8')).get('artifacts') or []
+                except Exception:
+                    arts = None
+                if arts is not None:
+                    break
+            if proc.poll() is not None and not os.path.exists(gp):
+                break
+            time.sleep(0.5)
+        if arts is None:
+            _bag_status_write(scan_dir, {'gen': gen, 'phase': 'error',
+                                         'msg': '第 %d 屏扫描没有导出结果。请确认游戏停在「背包 → 圣遗物」页'
+                                                '（简体中文客户端、16:9 分辨率如 1920×1080）后重试。' % (batch + 1)})
+            return
+        try:
+            proc.kill()  # yas 结尾有按键提示，直接收尾
+        except Exception:
+            pass
+        new = 0
+        for a in arts:
+            if not isinstance(a, dict):
+                continue
+            key = _bag_key(a)
+            if key not in merged:
+                merged[key] = a
+                new += 1
+        _bag_status_write(scan_dir, {'gen': gen, 'phase': 'scanning', 'batch': batch + 1,
+                                     'merged': len(merged), 'new': new,
+                                     'msg': '第 %d 屏扫到 %d 件（新增 %d 件），累计 %d 件…' % (batch + 1, len(arts), new, len(merged))})
+        batch += 1
+        if num > 0 and len(merged) >= num:
+            break  # 件数达标
+        # 精确翻一屏：滚动条滑块校准（滚过头自动回滚，宁欠勿过）；尽头返回 False
+        if not _bag_scroll_one_screen(hwnd):
+            break
+    # 合并导出（写 tools/scan/good.json，主进程轮询到新文件就会自动导入）
+    out = {'artifacts': list(merged.values())}
+    try:
+        gp = os.path.join(scan_dir, 'good.json')
+        with open(gp, 'w', encoding='utf-8') as f:
+            json.dump(out, f, ensure_ascii=False)
+    except Exception as e:  # noqa
+        _bag_status_write(scan_dir, {'gen': gen, 'phase': 'error', 'msg': '导出合并结果失败：%s' % e})
+        return
+    msg = '扫描完成：共 %d 件圣遗物，正在导入并分析…' % len(merged)
+    if num > 0 and len(merged) < num:
+        msg = ('扫描到 %d 件，比你填的总数 %d 件少 %d 件：可能滚动漏行或没筛 4★+5★，'
+               '可核对后重新扫描。已先按 %d 件分析…' % (len(merged), num, num - len(merged), len(merged)))
+    _bag_status_write(scan_dir, {'gen': gen, 'phase': 'done', 'batch': batch,
+                                 'merged': len(merged), 'msg': msg})
+
+
+def _maybe_run_bag_helper():
+    """exe / 脚本以 --bag-scan-helper 提权重启后的入口：跑完分批扫描即退出。"""
+    if '--bag-scan-helper' not in sys.argv:
+        return False
+    scan_dir = ''
+    try:
+        yas = os.environ['TOOL_BAG_HELPER_YAS']
+        scan_dir = os.environ['TOOL_BAG_HELPER_SCAN']
+        num = int(os.environ.get('TOOL_BAG_HELPER_NUM') or 0)
+        gen = int(os.environ.get('TOOL_BAG_HELPER_GEN') or 0)
+        _bag_helper_scan(yas, scan_dir, num, gen)
+    except Exception as e:  # noqa
+        if scan_dir:
+            _bag_status_write(scan_dir, {'gen': -1, 'phase': 'error', 'msg': '扫描 helper 异常：%s' % e})
+    return True
+
+
 def _bag_scan_worker(gen):
     try:
         tool = bag_find().get('tools', {}).get('yas')
@@ -711,28 +1150,53 @@ def _bag_scan_worker(gen):
             return
         num = _BAG_SCAN_RUN.get('number', 0)
         scan_dir = _bag_scan_dir()
-        params, cwd = _bag_scanner_cmd(tool, scan_dir, num)
+        try:
+            sf = os.path.join(scan_dir, 'stop.flag')
+            if os.path.exists(sf):
+                os.remove(sf)
+        except Exception:
+            pass
         t0 = time.time()
-        _bag_scan_set(gen, state='starting', tool=tool, started=t0, dl=None,
-                      msg='正在启动扫描器（弹出「用户账户控制」请点「是」）…')
-        ok, err = _bag_spawn_scanner(tool['path'], params, cwd)
-        if not ok:
-            _bag_scan_set(gen, state='error', msg=err)
-            return
-        msg = '扫描器已启动：在游戏里打开「背包 → 圣遗物」、筛选品质 4★+5★ 并拉到最顶；扫描时别动鼠标，扫完自动导入并分析…'
-        if num > 0:
-            msg = '扫描器已启动（按你填的 %d 件扫）：游戏里打开「背包 → 圣遗物」、筛选品质 4★+5★（右上角数量应为 %d）并拉到最顶；' \
-                  '翻够数量自动停并导入。若到最底还在翻，先右键中止，核对数量后再扫…' % (num, num)
-        if not _bag_scan_set(gen, state='scanning', msg=msg):
-            return
+        if os.name == 'nt':
+            # yas 走分屏 helper：每批只扫当前一屏（不翻页，绕开 yas 翻页跳屏丢件 / 尽头抽搐），
+            # 批间 helper 自己滚屏并校验，合并去重后写 tools/scan/good.json。
+            _bag_scan_set(gen, state='starting', tool=tool, started=t0, dl=None,
+                          msg='正在请求管理员权限（弹「用户账户控制」点「是」，全程只弹这一次）…')
+            ok, err = _bag_spawn_helper(tool, scan_dir, num, gen)
+            if not ok:
+                _bag_scan_set(gen, state='error', msg=err)
+                return
+            if not _bag_scan_set(gen, state='scanning',
+                                 msg='扫描器已启动（分屏自动翻页）：确认游戏停在「背包 → 圣遗物」页最顶部，'
+                                     '扫描时别动鼠标键盘，扫完自动导入并分析…'):
+                return
+        else:
+            params, cwd = _bag_scanner_cmd(tool, scan_dir, num)
+            _bag_scan_set(gen, state='starting', tool=tool, started=t0, dl=None,
+                          msg='正在启动扫描器…')
+            argv = params
+            ok, err = _bag_spawn_scanner(tool['path'], ' '.join(argv), cwd)
+            if not ok:
+                _bag_scan_set(gen, state='error', msg=err)
+                return
+            if not _bag_scan_set(gen, state='scanning',
+                                 msg='扫描器已启动：在游戏里打开「背包 → 圣遗物」并拉到最顶；扫描时别动鼠标，扫完自动导入并分析…'):
+                return
         deadline = time.time() + 15 * 60
         checks = 0
-        misses = 0
-        exe_name = os.path.basename(tool['path'])
+        last_batch_msg = ''
         while time.time() < deadline:
             time.sleep(0.6)
             if not _bag_scan_alive(gen):
                 return
+            # 转发 helper 的分屏进度
+            st = _bag_status_read(scan_dir) if os.name == 'nt' else None
+            if st and st.get('gen') in (gen, -1) and st.get('msg') and st.get('msg') != last_batch_msg:
+                last_batch_msg = st.get('msg')
+                _bag_scan_set(gen, msg=last_batch_msg)
+                if st.get('phase') == 'error':
+                    _bag_scan_set(gen, state='error', msg=last_batch_msg)
+                    return
             hit = None
             try:
                 for it in _bag_walk([scan_dir], ('.json',), 1, 200):
@@ -750,17 +1214,12 @@ def _bag_scan_worker(gen):
                               msg='已扫描到 %d 件圣遗物，正在导入并分析…' % hit['count'])
                 return
             checks += 1
-            if os.name == 'nt' and checks % 3 == 0 and time.time() - t0 > 8:
-                if _bag_scanner_running(exe_name):
-                    misses = 0
-                else:
-                    misses += 1
-                    if misses >= 3:
-                        _bag_scan_set(gen, state='error',
-                                      msg='扫描器已退出，但没有导出 good.json：请确认游戏已打开并停在「背包 → 圣遗物」页最顶部'
-                                          '（简体中文客户端、16:9 分辨率，如 1920×1080），然后重新点一次扫描。'
-                                          '若之前一直翻页停不下来或缺件，先在游戏里筛选品质 4★+5★、把右上角「X/3000」的 X 填到上面的「总数」再扫。')
-                        return
+            if os.name == 'nt' and checks % 5 == 0 and time.time() - t0 > 20 and st is None:
+                # helper 一直没有写过状态文件（可能提权被拒 / 没起来）——提前报错，不干等
+                _bag_scan_set(gen, state='error',
+                              msg='扫描 helper 没有响应（没弹出或没通过「用户账户控制」）。重试一次，'
+                                  '弹出「用户账户控制」时请点「是」。')
+                return
         _bag_scan_set(gen, state='timeout',
                       msg='等了 15 分钟还没出现导出的 good.json，已停止等待；扫完后点「重新查找导出文件」。')
     except Exception as e:  # noqa
@@ -1174,6 +1633,8 @@ def main():
         except Exception:
             pass
     _timing('python-start')
+    if _maybe_run_bag_helper():
+        return 0
 
     html_path = os.path.join(resource_dir(), HTML_NAME)
     if not os.path.isfile(html_path):

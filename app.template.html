@@ -1184,7 +1184,7 @@ header .rv{transition-duration:1s}
     <div class="bag-auto" id="bagAuto" style="display:none">
       <div class="ba-row">
         <button class="btn small primary" id="btnBagScan" type="button">一键扫描（自动下载 yas）</button>
-        <label class="ba-num" for="bagAutoNum" title="游戏圣遗物界面右上角「X/3000」里的 X（先筛选品质 4★+5★）。留空 = yas 自动识别；翻页停不下来或缺件就填它">总数<input id="bagAutoNum" type="number" inputmode="numeric" min="1" max="3000" step="1" placeholder="自动"></label>
+        <label class="ba-num" for="bagAutoNum" title="游戏圣遗物界面右上角「X/3000」里的 X（先筛选品质 4★+5★）。填了 X：扫够 X 件或扫到列表尽头自动停；留空 = 扫到尽头停">总数<input id="bagAutoNum" type="number" inputmode="numeric" min="1" max="3000" step="1" placeholder="自动"></label>
         <button class="btn small" id="btnBagFind" type="button">重新查找导出文件</button>
         <span class="mini-note" id="bagAutoNote">在本机自动找扫描器导出的 JSON，点一下直接导入</span>
       </div>
@@ -1213,11 +1213,11 @@ header .rv{transition-duration:1s}
         <p>游戏和 Enka 都不提供背包数据（展柜只返回已装备的 12 人），整背包要靠<b>截屏识别</b>的扫描器导出一次。用 exe（或「启动服务.bat」）打开本页面时，上面就是全自动的：</p>
         <ol>
           <li>先在游戏里打开「背包 → 圣遗物」，点右上角筛选，<b>品质勾 4★ 和 5★</b>（扫描器只认 4★/5★，不筛选数量会统计进 3★ 以下，容易对不上），列表<b>拉到最顶</b>，记下右上角「圣遗物 <b>X</b>/3000」里的 X。</li>
-          <li>点「<b>一键扫描（自动下载 yas）</b>」。首次会用开源扫描器 <b>yas</b>（GitHub：<code>1803233552/yas</code>，截屏识别 + 自动滚页，不读游戏内存、不改游戏文件），自动下载约 51 MB 到工具目录 <code>tools</code>，只下这一次；弹出「用户账户控制」点「是」。</li>
-          <li>把 X 填到上面的「<b>总数</b>」框再点扫描最稳（yas 自己认数量的 OCR 偶尔会认错，认错就会一直翻页停不下来，或者提前停导致缺件）；填了数量翻够就自动停。留空让它自动认也行，出错再填。</li>
-          <li>扫描时别动鼠标键盘（扫描器窗口里<b>右键可中止</b>）；扫完页面自动导入并给出最优搭配，结果同时存在 <code>tools\scan\good.json</code>。</li>
+          <li>点「<b>一键扫描（自动下载 yas）</b>」。首次会用开源扫描器 <b>yas</b>（GitHub：<code>1803233552/yas</code>，截屏识别，不读游戏内存、不改游戏文件），自动下载约 51 MB 到工具目录 <code>tools</code>，只下这一次；弹出「用户账户控制」点「是」（分屏扫描要自动帮你翻页，需要这一次管理员授权，全程只弹这一次）。</li>
+          <li>把 X 填到上面的「<b>总数</b>」框最稳：扫描是<b>一屏一屏扫</b>的（每屏最多 40 件），扫完一屏自动帮你翻到下一屏接着扫，扫够 X 件或到列表尽头自动停、自动合并去重；留空则扫到尽头停。旧版 yas 自己翻页会跳屏丢件（55 件只认到 40 件就是这个问题），新版不会。</li>
+          <li>扫描时<b>别动鼠标键盘、别最小化游戏窗口</b>（自动翻页要靠鼠标滚轮和游戏窗口保持前台）；扫完页面自动导入并给出最优搭配，结果同时存在 <code>tools\scan\good.json</code>。</li>
         </ol>
-        <p>翻到最底下还一直翻：在游戏窗口里<b>按鼠标右键</b>中止（已扫到的会导出），把右上角的 X 填进「总数」再扫一次。扫完件数比你填的少，多半是翻页出错或数量没对上，重新扫一次即可。</p>
+        <p>扫完件数比你填的少：先确认游戏列表<b>拉到最顶</b>了再扫（扫描从当前位置开始，没拉到顶会漏掉上面的）；再确认筛选是 4★+5★、右上角数量就是你填的数。还不对就把 <code>tools\scan</code> 里的报错信息发给开发者。扫描过程中想中途停止：回到本页面点「停止等待扫描」。</p>
         <p>不想自动扫描也行：在自己装的扫描工具里导出 GOOD JSON（yas / 天目 / 胡桃工具箱 / Genshin Optimizer 都可以），再用上面的框选文件、拖放或粘贴导入。</p>
       </div>
     </details>
@@ -4999,8 +4999,9 @@ var BAG_AUTO = { on: false, files: [], tools: {}, busy: false, findAt: 0, takeAt
 
 function bagAutoSetNote(t){ var el = $('bagAutoNote'); if (el) el.textContent = t; }
 
-/* 「总数」输入框：yas 靠 OCR 认游戏背包右上角「X/3000」决定翻多少页，认错就会一直翻页或缺件；
-   用户手动填 X 时启动参数带 --number N，翻够即停。0 / 空 = 自动识别。 */
+/* 「总数」输入框：v1.7.2 起分屏扫描——每批只扫当前一屏（40 件上限），扫完由 helper
+   自动滚屏翻下一屏接着扫，扫够 N 件或到列表尽头自动停、合并去重导出。
+   旧版 yas 自己翻页会跳屏丢件（55 只认到 40），新版不会。0 / 空 = 扫到尽头停。 */
 function bagAutoNumGet(){
   var el = $('bagAutoNum'); if (!el) return 0;
   var v = parseInt(String(el.value || '').trim(), 10);
@@ -5078,7 +5079,7 @@ function bagAutoTake(file){
     var note = '已自动读取 ' + file.name + '（' + (file.time || '') + ' · ' + file.count + ' 件），开始分析…';
     if (BAG_AUTO.num > 0 && file.count !== BAG_AUTO.num){
       note = '扫到 ' + file.count + ' 件，和你填的总数 ' + BAG_AUTO.num + ' 件对不上（差 ' + Math.abs(BAG_AUTO.num - file.count) + ' 件）。'
-        + (file.count < BAG_AUTO.num ? '多半是翻页出错或游戏里没筛选 4★+5★：把游戏列表筛选品质 4★+5★、确认右上角数量后再扫一次。'
+        + (file.count < BAG_AUTO.num ? '多半是扫描前游戏列表没拉到最顶（扫描从当前位置开始，上面的会漏掉）或没筛选 4★+5★：把列表拉到最顶、品质勾 4★+5★，确认右上角数量后再扫一次。'
                                     : '游戏里右上角数量可能不是 ' + BAG_AUTO.num + '（比如没筛选 4★+5★），核对后再扫。')
         + ' 先看下面的分析结果。';
     }
@@ -5140,7 +5141,7 @@ function bagAutoScanClick(){
       bagAutoApplyScan(st);
       if (num > 0 && !(st.number > 0)){
         /* 服务端没认下这个数量（可能是旧版服务），yas 会退回自动识别 */
-        bagAutoSetNote('注意：本地服务没接「总数」参数（可能不是最新版），yas 会自己认数量，认错就会一直翻页或缺件；建议更新到最新版 exe。');
+        bagAutoSetNote('注意：本地服务没接「总数」参数（可能不是最新版），会一直扫到列表尽头；想要扫够即停请更新到最新版 exe。');
       }
       if (bagAutoIsActive(st.state)) bagAutoPollScan();
     }).catch(function(e){
