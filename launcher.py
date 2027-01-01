@@ -607,7 +607,9 @@ def _bag_scanner_cmd(tool, scan_dir, number=0):
     if n > 0:
         # --number N：本批件数（一屏 40）；--max-row 5：yas 的行数上限按「总行数」计，
         # 一屏 = 5 行（8 列 x 5 行），扫满一屏即优雅退出，不翻页。
-        argv += ['--number', str(n), '--max-row', '5']
+        # --min-star 1：yas 默认 4，只要有一格星级采样不到（空格/动画中/视口末尾）就
+        # 直接 break 整批，导致「扫了几下就停、只认 9 件」。关掉提前退出，靠合并时过滤 rarity>=4。
+        argv += ['--number', str(n), '--max-row', '5', '--min-star', '1']
     if 'artifact' not in name:  # 整合版 yas.exe 需要 genshin 子命令
         argv = ['genshin'] + argv
     return argv, scan_dir
@@ -945,10 +947,57 @@ def _bag_scroll_dbg(scan_dir, line):
         pass
 
 
-def _bag_scroll_one_screen(hwnd, scan_dir=''):
-    """把游戏列表向后精确翻一屏：滚动条滑块移动一个滑块高度 = 一屏。
-    真机原神每格滚轮只让滑块移动约 6px（一屏需 ~45 格），逐格滚轮 + 每次扫滑块会慢到
-    每屏 40 秒且永远滚不到一屏。改为「批量发多格 + 闭环校准」：
+def _bag_scroll_to_top(hwnd, scan_dir=''):
+    """扫描前把游戏列表归到最顶：用户上次可能停在中间，不归顶顶部整屏直接漏扫。"""
+    t0 = time.time()
+    for _ in range(20):
+        _bag_focus_window(hwnd)
+        _bag_move_cursor_to_list(hwnd)
+        s = _bag_slider_info(hwnd)
+        if not s:
+            _bag_wheel(60, up=True, gap=0.03)
+            time.sleep(1.0)
+            fp1 = _bag_list_fingerprint(hwnd)
+            _bag_wheel(20, up=True, gap=0.03)
+            time.sleep(0.8)
+            fp2 = _bag_list_fingerprint(hwnd)
+            _bag_scroll_dbg(scan_dir, 'to-top blind stable=%s (%.1fs)' %
+                            (fp1 is not None and fp1 == fp2, time.time() - t0))
+            return True
+        top, bot, tr_top, tr_bot = s
+        if top <= tr_top + 6:
+            _bag_scroll_dbg(scan_dir, 'to-top ok slider=%s (%.1fs)' % (s, time.time() - t0))
+            return True
+        dist = top - tr_top
+        n = max(12, min(90, int(dist / 5.0) + 8))
+        _bag_wheel(n, up=True, gap=0.03)
+        time.sleep(0.7)
+    _bag_scroll_dbg(scan_dir, 'to-top max rounds (%.1fs)' % (time.time() - t0))
+    return True
+
+
+def _bag_screen_step(s1, total=0):
+    """算出「前进一屏（5 行）」对应的滑块像素位移，以及物理底目标位置。
+    真机原神滚动条滑块有最小高度（实测 268px，并不等于一屏位移！v1.7.5 按滑块高
+    当一屏，实际只滚了 ~1 行，导致 55 件只扫到 41 件）。可动范围 R 线性对应可滚行数
+    (ceil(total/8) - 5)，故一屏位移 = R * 5 / 可滚行数，clamp 到 [20, R]。"""
+    top1, bot1, tr_top, tr_bot = s1
+    slide_h = bot1 - top1
+    rng = max(1, tr_bot - tr_top - slide_h)
+    phys_bottom = tr_bot - slide_h
+    if total > 0:
+        rows = max(1, (int(total) + 7) // 8)
+        scroll_rows = max(1, rows - 5)
+        step = rng * 5.0 / scroll_rows
+    else:
+        # 未填总数：保守前进（欠了重复扫由去重兜底，宁欠勿过）
+        step = max(slide_h * 1.5, rng * 0.35)
+    step = max(20.0, min(float(rng), step))
+    return min(phys_bottom, top1 + step), step
+
+
+def _bag_scroll_one_screen(hwnd, scan_dir='', total=0):
+    """把游戏列表向后精确翻一屏：按总件数算出一屏滑块位移 + 批量发多格闭环校准。
     先用 4 格测出每格实际像素位移，再按剩余距离一次性发足格数，等动画停稳读滑块，
     不足补发、过头回滚（宁欠勿过）。通常 2~3 轮、2~3 秒完成一屏。
     返回 True=滚动了 / False=已到列表尽头。"""
@@ -968,10 +1017,10 @@ def _bag_scroll_one_screen(hwnd, scan_dir=''):
         ret = not (fp1 is not None and fp1 == fp2)
         _bag_scroll_dbg(scan_dir, 'blind ret=%s (%.1fs)' % (ret, time.time() - t0))
         return ret
-    top1, bot1, tr_top, tr_bot = s1
-    slide_h = bot1 - top1
-    target = min(top1 + slide_h, tr_bot - slide_h)  # 一屏 = 滑块高；不超过物理底
-    _bag_scroll_dbg(scan_dir, 'target=%d slide_h=%d' % (target, slide_h))
+    top1 = s1[0]
+    target, step = _bag_screen_step(s1, total)
+    _bag_scroll_dbg(scan_dir, 'target=%d step=%.1f total=%d slider=%s' %
+                    (target, step, total, s1))
 
     # 校准每格滚轮的像素位移（真机 ~6px/格，forge ~54px/格）
     cal = 4
@@ -1113,6 +1162,9 @@ def _bag_helper_scan(yas_path, scan_dir, num, gen):
         return
     _bag_focus_window(hwnd)
     time.sleep(0.6)
+    # 扫描前自动归顶：用户上次可能停在列表中间，不归顶顶部整屏直接漏扫
+    _bag_scroll_to_top(hwnd, scan_dir)
+    time.sleep(0.5)
     batch = 0
     merged = {}
     k = 10        # 每批滚动的滚轮次数（按重复件数自适应）
@@ -1177,6 +1229,12 @@ def _bag_helper_scan(yas_path, scan_dir, num, gen):
         for a in arts:
             if not isinstance(a, dict):
                 continue
+            # --min-star 1 关闭了 yas 的提前退出，空格/低星格可能混入垃圾，过滤掉 4★ 以下
+            try:
+                if int(a.get('rarity') or 0) < 4:
+                    continue
+            except Exception:
+                continue
             key = _bag_key(a)
             if key not in merged:
                 merged[key] = a
@@ -1188,7 +1246,7 @@ def _bag_helper_scan(yas_path, scan_dir, num, gen):
         if num > 0 and len(merged) >= num:
             break  # 件数达标
         # 精确翻一屏：滚动条滑块校准（滚过头自动回滚，宁欠勿过）；尽头返回 False
-        if not _bag_scroll_one_screen(hwnd, scan_dir):
+        if not _bag_scroll_one_screen(hwnd, scan_dir, total=num):
             break
     # 合并导出（写 tools/scan/good.json，主进程轮询到新文件就会自动导入）
     out = {'artifacts': list(merged.values())}
