@@ -15,6 +15,9 @@
 - /api/enka?uid= 转发 Enka.Network 请求，规避跨域限制；
 - /__save 接收导出长图 PNG / 配装 JSON，直接写到 D 盘「查询角色面板工具\\面板图片」，
   不再走 Edge/Chrome 默认的 C 盘下载目录（可用环境变量 TOOL_EXPORT_DIR 自定义）。
+- 背包自动读取（仅本机回环地址可访问）：/__bag_find 在桌面 / 下载 / 文档 / 工具目录里找 yas、天目等扫描器
+  导出的 GOOD JSON 和扫描器程序；/__bag_file 读取指定的导出文件（仅限搜索目录内、能识别为圣遗物 JSON 的文件）；
+  /__bag_launch 启动本机的 yas / 天目扫描器，页面轮询到新导出的文件后自动导入并分析。
 
 参数：--no-browser（或环境变量 TOOL_NO_BROWSER=1）不打开任何界面，只跑服务（自动化测试用）；
       --browser（或 TOOL_FORCE_BROWSER=1）跳过应用窗口，直接用默认浏览器打开。
@@ -38,7 +41,7 @@ import urllib.request
 import webbrowser
 
 APP_NAME = '查询角色面板工具'
-APP_VERSION = '1.4.0'
+APP_VERSION = '1.5.0'
 HTML_NAME = '查询角色面板工具.html'
 HOST = '127.0.0.1'
 PORT = 8765
@@ -71,6 +74,7 @@ ERR_TEXT = {
 # ---------------------------------------------------------------------------
 INJECT_SCRIPT = (
     '<script>(function(){try{'
+    "window.__TOOL_LOCAL_BAG__=1;"
     "document.title='查询角色面板工具';"
     "var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);"
     "function post(p){try{if(navigator.sendBeacon){navigator.sendBeacon(p,id);}"
@@ -239,6 +243,182 @@ def fetch_enka(uid):
 
 
 # ---------------------------------------------------------------------------
+# 背包自动读取：在本机常见目录里找扫描器（yas / 天目）导出的 GOOD JSON，并支持一键启动扫描器
+#   仅允许本机回环地址访问（/__bag_find、/__bag_file、/__bag_launch）
+# ---------------------------------------------------------------------------
+BAG_SKIP_DIRS = {'node_modules', '.git', '__pycache__', '$recycle.bin', 'system volume information',
+                 'windows', 'appdata', '.venv', 'venv', 'program files', 'program files (x86)'}
+BAG_SCANNER_RE = {
+    'yas': re.compile(r'^yas[_\-. ].*\.exe$|^yas\.exe$', re.I),
+    'amenoma': re.compile(r'^amenoma.*\.exe$', re.I),
+}
+
+
+def _bag_roots():
+    """扫描器导出文件 / 扫描器程序可能所在的目录。TOOL_BAG_DIRS 可用 ; 追加（测试用）。"""
+    home = os.path.expanduser('~')
+    cands = []
+    for nm in ('Desktop', 'Downloads', 'Documents'):
+        cands.append(os.path.join(home, nm))
+        cands.append(os.path.join(home, 'OneDrive', nm))
+    cands.append(resource_dir())
+    cands.append(os.path.dirname(os.path.abspath(sys.executable)))
+    cands.append(os.getcwd())
+    for extra in os.environ.get('TOOL_BAG_DIRS', '').split(';'):
+        extra = extra.strip()
+        if extra:
+            cands.append(extra)
+    out, seen = [], set()
+    for d in cands:
+        try:
+            d = os.path.abspath(d)
+        except Exception:
+            continue
+        k = os.path.normcase(d)
+        if k in seen or not os.path.isdir(d):
+            continue
+        seen.add(k)
+        out.append(d)
+    return out
+
+
+def _bag_walk(roots, exts, max_depth=3, max_files=3000):
+    """在各根目录下（最多 3 层）收集指定后缀文件，按修改时间倒序返回 [{path, mtime, size}]。"""
+    files, seen = [], set()
+    for root in roots:
+        base = root.rstrip('\\/').count(os.sep)
+        for dirpath, dirnames, filenames in os.walk(root):
+            depth = dirpath.rstrip('\\/').count(os.sep) - base
+            if depth >= max_depth:
+                dirnames[:] = []
+            else:
+                dirnames[:] = [d for d in dirnames if d.lower() not in BAG_SKIP_DIRS]
+            for fn in filenames:
+                if not fn.lower().endswith(exts):
+                    continue
+                p = os.path.join(dirpath, fn)
+                try:
+                    st = os.stat(p)
+                except OSError:
+                    continue
+                if st.st_size <= 0 or st.st_size > 64 * 1024 * 1024:
+                    continue
+                k = os.path.normcase(os.path.abspath(p))
+                if k in seen:
+                    continue
+                seen.add(k)
+                files.append({'path': p, 'mtime': st.st_mtime, 'size': st.st_size})
+                if len(files) >= max_files:
+                    files.sort(key=lambda x: -x['mtime'])
+                    return files
+    files.sort(key=lambda x: -x['mtime'])
+    return files
+
+
+def bag_probe_json(p):
+    """判断是不是圣遗物 GOOD JSON：是则返回件数，否则 -1。"""
+    try:
+        with open(p, 'rb') as f:
+            head = f.read(4096)
+            if b'"artifacts"' not in head and not head.lstrip().startswith(b'['):
+                return -1
+            f.seek(0)
+            raw = f.read()
+        obj = json.loads(raw.decode('utf-8', 'ignore'))
+    except Exception:
+        return -1
+    if isinstance(obj, dict):
+        arr = obj.get('artifacts')
+        if not isinstance(arr, list) or not arr:
+            return -1
+    elif isinstance(obj, list):
+        arr = obj
+    else:
+        return -1
+    for it in arr[:5]:
+        if not isinstance(it, dict):
+            return -1
+        if not any(k in it for k in ('slotKey', 'slot', 'setKey', 'set', 'mainStatKey', 'main')):
+            return -1
+    return len(arr)
+
+
+def bag_find():
+    """查找本机扫描器导出的 GOOD JSON（最新在前，最多 12 个）以及已安装的扫描器程序。"""
+    roots = _bag_roots()
+    files = _bag_walk(roots, ('.json',), 3, 3000)
+    out = []
+    probed = 0
+    for it in files:
+        if len(out) >= 12 or probed >= 60:
+            break
+        probed += 1
+        n = bag_probe_json(it['path'])
+        if n < 0:
+            continue
+        out.append({
+            'path': it['path'], 'name': os.path.basename(it['path']), 'dir': os.path.dirname(it['path']),
+            'mtime': it['mtime'], 'time': time.strftime('%m-%d %H:%M', time.localtime(it['mtime'])),
+            'size': it['size'], 'count': n,
+        })
+    tools = {}
+    for e in _bag_walk(roots, ('.exe',), 3, 3000):
+        nm = os.path.basename(e['path'])
+        low = nm.lower()
+        if '_en' in low or 'cli' in low:
+            continue
+        for t, rx in BAG_SCANNER_RE.items():
+            if t not in tools and rx.match(nm):
+                tools[t] = {'path': e['path'], 'name': nm, 'dir': os.path.dirname(e['path'])}
+    return {'ok': True, 'files': out, 'tools': tools}
+
+
+def bag_read_file(path):
+    """读取 GOOD JSON 原文：只允许搜索根目录内、且确实能识别为圣遗物 JSON 的文件（防任意文件读取）。"""
+    if not path:
+        raise ValueError('缺少 path')
+    p = os.path.abspath(path)
+    if not p.lower().endswith('.json'):
+        raise ValueError('只能读取 .json 文件')
+    try:
+        st = os.stat(p)
+    except OSError:
+        raise ValueError('文件不存在或已被移动')
+    if st.st_size <= 0 or st.st_size > 64 * 1024 * 1024:
+        raise ValueError('文件为空或超过 64MB')
+    kp = os.path.normcase(p)
+    roots = [os.path.normcase(r.rstrip('\\/')) + os.sep for r in _bag_roots()]
+    if not any(kp.startswith(r) for r in roots):
+        raise ValueError('只能读取桌面 / 下载 / 文档 / 工具目录下的导出文件')
+    if bag_probe_json(p) < 0:
+        raise ValueError('这不是圣遗物扫描文件（GOOD JSON）')
+    with open(p, 'rb') as f:
+        return f.read()
+
+
+def bag_launch(tool):
+    """启动本机的 yas / 天目扫描器（路径只取自 bag_find 的结果，不接受任意命令）。"""
+    t = str(tool or '')
+    if t not in ('yas', 'amenoma'):
+        return {'ok': False, 'error': '不支持的扫描器'}
+    info = bag_find().get('tools', {}).get(t)
+    if not info:
+        name = 'yas' if t == 'yas' else '天目（Amenoma）'
+        return {'ok': False, 'error': '在本机没找到 %s：把它的 exe 放到桌面 / 下载 / 工具目录后再试' % name}
+    args = [info['path']]
+    if t == 'yas' and 'artifact' not in info['name'].lower():
+        args.append('genshin')
+    try:
+        subprocess.Popen(args, cwd=os.path.dirname(info['path']), close_fds=True)
+    except PermissionError:
+        return {'ok': False, 'error': '启动被拒绝：请右键 %s →「以管理员身份运行」' % info['name']}
+    except Exception as e:  # noqa
+        return {'ok': False, 'error': '启动失败：%s' % e}
+    note('已启动扫描器：%s' % info['path'])
+    return {'ok': True, 'tool': t, 'name': info['name'], 'started': time.time()}
+
+
+# ---------------------------------------------------------------------------
 # 心跳会话
 # ---------------------------------------------------------------------------
 def _cancel_exit():
@@ -320,6 +500,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._send_json(404, {'error': '找不到内嵌页面：%s' % e})
         return self._send_bytes(200, 'text/html; charset=utf-8', body)
 
+    def _bag_local(self):
+        """背包自动读取相关接口只允许本机回环地址访问。"""
+        try:
+            return bool(self.client_address) and self.client_address[0] in ('127.0.0.1', '::1')
+        except Exception:
+            return False
+
     def _send_favicon(self):
         p = os.path.join(resource_dir(), 'app.ico')
         try:
@@ -339,7 +526,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             code, data = fetch_enka(uid)
             return self._send_json(code, data)
         if u.path == '/__ping':
-            return self._send_json(200, {'ok': True, 'app': APP_NAME, 'version': APP_VERSION})
+            return self._send_json(200, {'ok': True, 'app': APP_NAME, 'version': APP_VERSION, 'bag': True})
+        if u.path == '/__bag_find':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            try:
+                return self._send_json(200, bag_find())
+            except Exception as e:  # noqa
+                return self._send_json(200, {'ok': False, 'error': '查找失败：%s' % e})
+        if u.path == '/__bag_file':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            qs = urllib.parse.parse_qs(u.query)
+            path = (qs.get('path') or [''])[0]
+            try:
+                data = bag_read_file(path)
+            except ValueError as e:
+                return self._send_json(400, {'ok': False, 'error': str(e)})
+            except Exception as e:  # noqa
+                return self._send_json(500, {'ok': False, 'error': '读取失败：%s' % e})
+            return self._send_bytes(200, 'application/json; charset=utf-8', data)
         if u.path == '/favicon.ico':
             return self._send_favicon()
         if u.path == '/' or urllib.parse.unquote(u.path) == '/' + HTML_NAME:
@@ -391,6 +597,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path == '/__save':
             return self._save_file()
+        if u.path == '/__bag_launch':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = 0
+            try:
+                obj = json.loads((self.rfile.read(min(max(n, 0), 4096)) or b'{}').decode('utf-8', 'ignore'))
+            except Exception:  # noqa
+                obj = {}
+            return self._send_json(200, bag_launch(obj.get('tool')))
         if u.path not in ('/__hello', '/__heartbeat', '/__bye', '/__wake'):
             return self._send_json(404, {'ok': False, 'error': 'not found'})
         try:

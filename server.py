@@ -21,6 +21,13 @@ import webbrowser
 
 APP_NAME = '查询角色面板工具'
 ROOT = os.path.dirname(os.path.abspath(__file__))
+HTML_NAME = APP_NAME + '.html'
+PAGE_INJECT = b'<script>window.__TOOL_LOCAL_BAG__=1;</script>'
+
+try:  # 背包自动读取（查找 / 读取导出文件、启动扫描器）复用 launcher.py 里的实现
+    import launcher as _bagmod
+except Exception:  # noqa
+    _bagmod = None
 HOST = '127.0.0.1'
 PORT = 8765
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) character-panel-tool/1.0'
@@ -117,10 +124,69 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _serve_page(self):
+        try:
+            with open(os.path.join(ROOT, HTML_NAME), 'rb') as f:
+                raw = f.read()
+        except Exception as e:  # noqa
+            return self._send_json(404, {'error': '找不到页面：%s' % e})
+        i = raw.rfind(b'</body>')
+        out = raw if i < 0 else raw[:i] + PAGE_INJECT + raw[i:]
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(out)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        try:
+            self.wfile.write(out)
+        except Exception:  # noqa
+            pass
+
+    def _bag_local(self):
+        try:
+            return bool(self.client_address) and self.client_address[0] in ('127.0.0.1', '::1')
+        except Exception:  # noqa
+            return False
+
+    def _need_bagmod(self):
+        self._send_json(503, {'ok': False, 'error': '自动读取模块不可用（缺少 launcher.py）'})
+
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         if u.path == '/__ping':
-            return self._send_json(200, {'ok': True, 'app': APP_NAME})
+            return self._send_json(200, {'ok': True, 'app': APP_NAME, 'bag': _bagmod is not None})
+        if u.path == '/__bag_find':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            if _bagmod is None:
+                return self._need_bagmod()
+            try:
+                return self._send_json(200, _bagmod.bag_find())
+            except Exception as e:  # noqa
+                return self._send_json(200, {'ok': False, 'error': '查找失败：%s' % e})
+        if u.path == '/__bag_file':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            if _bagmod is None:
+                return self._need_bagmod()
+            qs = urllib.parse.parse_qs(u.query)
+            path = (qs.get('path') or [''])[0]
+            try:
+                data = _bagmod.bag_read_file(path)
+            except ValueError as e:
+                return self._send_json(400, {'ok': False, 'error': str(e)})
+            except Exception as e:  # noqa
+                return self._send_json(500, {'ok': False, 'error': '读取失败：%s' % e})
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            try:
+                self.wfile.write(data)
+            except Exception:  # noqa
+                pass
+            return
         if u.path == '/api/enka':
             qs = urllib.parse.parse_qs(u.query)
             uid = (qs.get('uid') or [''])[0].strip()
@@ -128,12 +194,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self._send_json(200, {'error': 'UID 需为 9 位数字'})
             code, data = fetch_enka(uid)
             return self._send_json(code, data)
-        if u.path == '/':
-            self.path = '/%E6%9F%A5%E8%AF%A2%E8%A7%92%E8%89%B2%E9%9D%A2%E6%9D%BF%E5%B7%A5%E5%85%B7.html'
+        if u.path == '/' or urllib.parse.unquote(u.path) == '/' + HTML_NAME:
+            return self._serve_page()
         return super().do_GET()
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path == '/__bag_launch':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            if _bagmod is None:
+                return self._need_bagmod()
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = 0
+            try:
+                obj = json.loads((self.rfile.read(min(max(n, 0), 4096)) or b'{}').decode('utf-8', 'ignore'))
+            except Exception:  # noqa
+                obj = {}
+            return self._send_json(200, _bagmod.bag_launch(obj.get('tool')))
         if u.path != '/__save':
             return self._send_json(404, {'ok': False, 'error': 'not found'})
         try:
