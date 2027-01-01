@@ -3,11 +3,14 @@
 查询角色面板工具 · 本地查询服务
 - 静态托管 查询角色面板工具.html
 - /api/enka?uid=xxxx  转发 Enka.Network 请求，规避浏览器跨域限制
+- /__save  把导出的长图 PNG / 配装 JSON 直接写到 D 盘「查询角色面板工具\\面板图片」
 仅使用 Python 标准库，无需安装任何依赖。
 """
+import base64
 import http.server
 import json
 import os
+import re
 import sys
 import time
 import threading
@@ -16,6 +19,7 @@ import urllib.parse
 import urllib.request
 import webbrowser
 
+APP_NAME = '查询角色面板工具'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 HOST = '127.0.0.1'
 PORT = 8765
@@ -33,6 +37,46 @@ ERR_TEXT = {
     500: 'Enka 数据维护中',
     503: 'Enka 服务繁忙',
 }
+
+
+def export_dir():
+    """导出目录：优先 D 盘，可用环境变量 TOOL_EXPORT_DIR 覆盖。"""
+    custom = os.environ.get('TOOL_EXPORT_DIR', '').strip()
+    if custom:
+        d = custom
+    elif os.path.isdir('D:\\'):
+        d = os.path.join('D:\\', APP_NAME, '面板图片')
+    else:
+        d = os.path.join(os.path.expanduser('~'), APP_NAME, '面板图片')
+    try:
+        os.makedirs(d, exist_ok=True)
+        return d
+    except Exception:
+        fallback = os.path.join(ROOT, '面板图片')
+        os.makedirs(fallback, exist_ok=True)
+        return fallback
+
+
+def safe_export_name(name, ext):
+    name = os.path.basename(str(name or '').replace('\\', '/'))
+    name = re.sub(r'[\\/:*?"<>|\r\n\t]', '_', name).strip(' .')
+    if not name or name in ('.', '..'):
+        name = '面板'
+    if not name.lower().endswith(ext):
+        name += ext
+    return name[:120]
+
+
+def unique_export_path(base, name):
+    stem, ext = os.path.splitext(name)
+    p = os.path.join(base, name)
+    if not os.path.exists(p):
+        return p
+    for i in range(1, 1000):
+        p = os.path.join(base, '%s(%d)%s' % (stem, i, ext))
+        if not os.path.exists(p):
+            return p
+    return os.path.join(base, '%s_%d%s' % (stem, int(time.time() * 1000), ext))
 
 
 def fetch_enka(uid):
@@ -75,6 +119,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path == '/__ping':
+            return self._send_json(200, {'ok': True, 'app': APP_NAME})
         if u.path == '/api/enka':
             qs = urllib.parse.parse_qs(u.query)
             uid = (qs.get('uid') or [''])[0].strip()
@@ -85,6 +131,49 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if u.path == '/':
             self.path = '/%E6%9F%A5%E8%AF%A2%E8%A7%92%E8%89%B2%E9%9D%A2%E6%9D%BF%E5%B7%A5%E5%85%B7.html'
         return super().do_GET()
+
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        if u.path != '/__save':
+            return self._send_json(404, {'ok': False, 'error': 'not found'})
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            n = 0
+        if n <= 0 or n > 64 * 1024 * 1024:
+            return self._send_json(413, {'ok': False, 'error': '文件过大或为空'})
+        try:
+            obj = json.loads(self.rfile.read(n).decode('utf-8'))
+        except Exception as e:  # noqa
+            return self._send_json(400, {'ok': False, 'error': '请求解析失败：%s' % e})
+        data = obj.get('data') or ''
+        name = str(obj.get('name') or '')
+        if data.lstrip().startswith('{'):
+            ext = '.json'
+            blob = data.encode('utf-8')
+        else:
+            ext = '.png'
+            s = data.strip()
+            if s.startswith('data:'):
+                i = s.find(',')
+                if i < 0:
+                    return self._send_json(400, {'ok': False, 'error': '图片数据格式错误'})
+                s = s[i + 1:]
+            try:
+                blob = base64.b64decode(s)
+            except Exception:  # noqa
+                return self._send_json(400, {'ok': False, 'error': '图片解码失败'})
+            if not blob.startswith(b'\x89PNG\r\n\x1a\n'):
+                return self._send_json(400, {'ok': False, 'error': '不是有效的 PNG 图片'})
+        path = unique_export_path(export_dir(), safe_export_name(name, ext))
+        try:
+            with open(path, 'wb') as f:
+                f.write(blob)
+        except Exception as e:  # noqa
+            return self._send_json(500, {'ok': False, 'error': '写入失败：%s' % e})
+        sys.stdout.write('[save] %s（%d 字节）\n' % (path, len(blob)))
+        sys.stdout.flush()
+        return self._send_json(200, {'ok': True, 'path': path})
 
 
 class LocalServer(http.server.ThreadingHTTPServer):

@@ -12,7 +12,9 @@
   页面由本服务托管时在 </body> 前注入约 0.8 KB 的在场心跳脚本（不改磁盘上的 HTML 文件）；
 - 机器上没有 Edge / Chrome 时回退到默认浏览器打开页面（同样自动退出）；
 - 若本工具已在运行（检测到同一套本地服务），直接把新的应用窗口指向已运行的页面，不重复起服务；
-- /api/enka?uid= 转发 Enka.Network 请求，规避跨域限制。
+- /api/enka?uid= 转发 Enka.Network 请求，规避跨域限制；
+- /__save 接收导出长图 PNG / 配装 JSON，直接写到 D 盘「查询角色面板工具\\面板图片」，
+  不再走 Edge/Chrome 默认的 C 盘下载目录（可用环境变量 TOOL_EXPORT_DIR 自定义）。
 
 参数：--no-browser（或环境变量 TOOL_NO_BROWSER=1）不打开任何界面，只跑服务（自动化测试用）；
       --browser（或 TOOL_FORCE_BROWSER=1）跳过应用窗口，直接用默认浏览器打开。
@@ -20,9 +22,11 @@
           TOOL_DEBUG=1 在日志里记录每个 HTTP 请求；TOOL_NO_MSGBOX=1 不弹错误提示框。
 日志写在 %LOCALAPPDATA%\\GenshinArtifactTool\\launcher.log。本脚本只用标准库。
 """
+import base64
 import http.server
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -34,7 +38,7 @@ import urllib.request
 import webbrowser
 
 APP_NAME = '查询角色面板工具'
-APP_VERSION = '1.2.8'
+APP_VERSION = '1.4.0'
 HTML_NAME = '查询角色面板工具.html'
 HOST = '127.0.0.1'
 PORT = 8765
@@ -111,6 +115,50 @@ def _log_path():
     if _LOG_DIR is None:
         _LOG_DIR = _data_dir()
     return os.path.join(_LOG_DIR, 'launcher.log')
+
+
+def export_dir():
+    """导出目录：优先 D 盘「查询角色面板工具\\面板图片」，无 D 盘时回退到用户主目录。
+    可用环境变量 TOOL_EXPORT_DIR 指定任意绝对路径。"""
+    custom = os.environ.get('TOOL_EXPORT_DIR', '').strip()
+    if custom:
+        d = custom
+    elif os.path.isdir('D:\\'):
+        d = os.path.join('D:\\', APP_NAME, '面板图片')
+    else:
+        d = os.path.join(os.path.expanduser('~'), APP_NAME, '面板图片')
+    try:
+        os.makedirs(d, exist_ok=True)
+        return d
+    except Exception:
+        fallback = os.path.join(_data_dir(), '面板图片')
+        try:
+            os.makedirs(fallback, exist_ok=True)
+        except Exception:
+            pass
+        return fallback
+
+
+def safe_export_name(name, ext):
+    name = os.path.basename(str(name or '').replace('\\', '/'))
+    name = re.sub(r'[\\/:*?"<>|\r\n\t]', '_', name).strip(' .')
+    if not name or name in ('.', '..'):
+        name = '面板'
+    if not name.lower().endswith(ext):
+        name += ext
+    return name[:120]
+
+
+def unique_export_path(base, name):
+    stem, ext = os.path.splitext(name)
+    p = os.path.join(base, name)
+    if not os.path.exists(p):
+        return p
+    for i in range(1, 1000):
+        p = os.path.join(base, '%s(%d)%s' % (stem, i, ext))
+        if not os.path.exists(p):
+            return p
+    return os.path.join(base, '%s_%d%s' % (stem, int(time.time() * 1000), ext))
 
 
 def note(msg):
@@ -299,8 +347,50 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._send_html()
         return super().do_GET()
 
+    def _save_file(self):
+        """把页面导出的 PNG 长图 / 配装 JSON 直接写到 D 盘，绕开浏览器下载目录。"""
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            n = 0
+        if n <= 0 or n > 64 * 1024 * 1024:
+            return self._send_json(413, {'ok': False, 'error': '文件过大或为空'})
+        try:
+            obj = json.loads(self.rfile.read(n).decode('utf-8'))
+        except Exception as e:  # noqa
+            return self._send_json(400, {'ok': False, 'error': '请求解析失败：%s' % e})
+        data = obj.get('data') or ''
+        name = str(obj.get('name') or '')
+        if data.lstrip().startswith('{'):
+            ext = '.json'
+            blob = data.encode('utf-8')
+        else:
+            ext = '.png'
+            s = data.strip()
+            if s.startswith('data:'):
+                i = s.find(',')
+                if i < 0:
+                    return self._send_json(400, {'ok': False, 'error': '图片数据格式错误'})
+                s = s[i + 1:]
+            try:
+                blob = base64.b64decode(s)
+            except Exception:  # noqa
+                return self._send_json(400, {'ok': False, 'error': '图片解码失败'})
+            if not blob.startswith(b'\x89PNG\r\n\x1a\n'):
+                return self._send_json(400, {'ok': False, 'error': '不是有效的 PNG 图片'})
+        path = unique_export_path(export_dir(), safe_export_name(name, ext))
+        try:
+            with open(path, 'wb') as f:
+                f.write(blob)
+        except Exception as e:  # noqa
+            return self._send_json(500, {'ok': False, 'error': '写入失败：%s' % e})
+        note('导出已保存：%s（%d 字节）' % (path, len(blob)))
+        return self._send_json(200, {'ok': True, 'path': path})
+
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path == '/__save':
+            return self._save_file()
         if u.path not in ('/__hello', '/__heartbeat', '/__bye', '/__wake'):
             return self._send_json(404, {'ok': False, 'error': 'not found'})
         try:

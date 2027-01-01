@@ -74,7 +74,7 @@ header .wrap{position:relative;z-index:1}
 .kicker{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
 .kicker::before{content:"";width:22px;height:1.5px;border-radius:2px;background:var(--ink);flex:none}
 h1{margin:20px 0 18px;padding-bottom:4px;font-size:clamp(42px,6.2vw,76px);line-height:1.04;letter-spacing:-.045em;font-weight:700;color:var(--ink)}
-header p{margin:0;font-size:19px;line-height:1.65;letter-spacing:-.006em;color:var(--ink2);max-width:640px}
+header p{margin:18px 0 0;font-size:19px;line-height:1.65;letter-spacing:-.006em;color:var(--ink2);max-width:640px}
 .hero-stats{display:flex;flex-wrap:wrap;gap:0;margin:36px 0 0;max-width:720px}
 .hero-stats>div{display:flex;flex-direction:column;gap:2px;padding:0 32px;border-left:1px solid var(--line)}
 .hero-stats>div:first-child{padding-left:0;border-left:none}
@@ -843,6 +843,124 @@ header .rv{transition-duration:1s}
   .miao .dmg-cont .tr{grid-template-columns:minmax(0,1fr) 96px 96px}
 }
 
+/* BAG-PACK-MODULE-CSS */
+/* ---------- 04 背包导入 / 05 最优搭配 ---------- */
+.qhint.warn{background:var(--warn-l);color:var(--warn)}
+.bag-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:26px 18px;border-radius:18px;background:var(--surface-2);border:1.5px dashed rgba(0,0,0,.14);cursor:pointer;text-align:center;transition:background .2s var(--ease),border-color .2s var(--ease),transform .18s var(--ease-out)}
+.bag-drop:hover{background:#efeff3;border-color:rgba(0,113,227,.45)}
+.bag-drop:active{transform:scale(.995)}
+.bag-drop.drag{background:var(--accent-l);border-color:var(--accent)}
+.bag-drop:focus-visible{box-shadow:0 0 0 4px rgba(0,113,227,.28)}
+.bag-drop .ic{width:26px;height:26px;color:var(--accent);margin-bottom:6px}
+.bag-drop b{font-size:15px;font-weight:600;color:var(--ink)}
+.bag-drop span{font-size:12.5px;color:var(--ink2);line-height:1.55;max-width:600px}
+.bag-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.bag-bar .mini-note{margin-left:auto;max-width:560px}
+.bag-paste textarea{width:100%;min-height:110px;margin-top:8px;padding:12px 14px;border-radius:12px;border:1px solid transparent;background:var(--surface-2);font-family:var(--font-mono);font-size:12px;line-height:1.6;color:var(--ink);resize:vertical;outline:none;display:block}
+.bag-paste textarea:focus{background:#fff;border-color:rgba(0,113,227,.5);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.bag-sum{margin-top:16px}
+.bag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bag-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap}
+.bag-chip i{font-style:normal;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
+.bag-chip.can4{background:var(--ok-l);color:var(--ok)}
+.bag-chip.can4 i{color:var(--ok)}
+.bag-chip.can2{background:var(--accent-l);color:var(--accent)}
+.bag-chip.can2 i{color:var(--accent)}
+.bag-chip.dim{color:var(--ink3)}
+.bag-unknown{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--warn-l);font-size:13px;color:var(--warn);line-height:1.6}
+.bag-unknown .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;color:var(--ink)}
+.bag-unknown select{height:34px;border-radius:9px;font-size:13px;min-width:180px}
+.bag-list{margin-top:12px}
+.bag-list summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:500;padding:6px 0;user-select:none}
+.bag-setblk{margin:12px 0 4px}
+.bag-setblk>b{font-size:13.5px}
+.bag-setblk>b em{font-style:normal;font-family:var(--font-mono);font-size:11.5px;color:var(--ink3);margin-left:6px;font-weight:500}
+.bag-piece{display:grid;grid-template-columns:64px minmax(140px,auto) minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line2);font-size:12.5px}
+.bag-piece .p-slot{font-family:var(--font-mono);font-size:11px;color:var(--ink3);white-space:nowrap}
+.bag-piece .p-main{font-weight:600;white-space:nowrap}
+.bag-piece .p-subs{color:var(--ink2);line-height:1.75}
+.bag-piece .p-subs i{font-style:normal;white-space:nowrap;margin-right:8px;display:inline-block}
+
+.opt-setup{margin-top:0}
+.opt-run{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+#optResult{margin-top:16px;scroll-margin-top:76px}
+.opt-prog{display:flex;align-items:center;gap:10px;padding:16px 18px;border-radius:16px;background:var(--surface-2);font-size:13px;color:var(--ink2)}
+.opt-prog i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(0,113,227,.22);border-top-color:var(--accent);animation:optspin .8s linear infinite;flex:none}
+@keyframes optspin{to{transform:rotate(360deg)}}
+.opt-hero{padding:22px 24px;border-radius:22px;background:linear-gradient(180deg,#fbfbfd 0%,var(--surface-2) 100%);border:1px solid var(--line2)}
+.opt-cond{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);font-size:12px;line-height:1.6}
+.opt-cond.off{background:var(--surface-2);color:var(--ink2)}
+.opt-tag{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:var(--warn-l);color:var(--warn);font-size:11px;font-style:normal;font-weight:600;line-height:1.55;vertical-align:1px;white-space:nowrap;cursor:help}
+.opt-hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.opt-rank{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 9px;border-radius:9px;background:var(--accent);color:#fff;font-family:var(--font-mono);font-weight:700;font-size:13px;flex:none}
+.opt-plan{font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.opt-plan small{font-size:12.5px;font-weight:500;color:var(--ink2);margin-left:8px;letter-spacing:0}
+.opt-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.opt-kpi{background:#fff;border-radius:14px;padding:11px 14px;box-shadow:var(--shadow-sm);min-width:0}
+.opt-kpi .k{font-size:11.5px;color:var(--ink3)}
+.opt-kpi .v{font-family:var(--font-mono);font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt-kpi .s{font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.opt-kpi.hl .v{color:var(--accent)}
+.opt-panel{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:12px;font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.opt-panel b{font-family:var(--font-mono);color:var(--ink);font-weight:600}
+.opt-pieces{margin-top:14px;display:flex;flex-direction:column}
+.opt-piece{display:grid;grid-template-columns:36px minmax(0,1.05fr) minmax(0,1fr) 52px;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line2)}
+.opt-piece:first-child{border-top:none}
+.opt-piece .sl{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--surface-3);font-size:12.5px;font-weight:600;color:var(--ink2)}
+.opt-piece.off .sl{background:var(--accent-l);color:var(--accent)}
+.opt-piece .pi{min-width:0}
+.opt-piece .pi strong{display:block;font-size:13.5px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt-piece .pi span{display:block;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt-piece .pm{min-width:0;font-size:12.5px;line-height:1.75}
+.opt-piece .pm b{font-weight:600;white-space:nowrap;margin-right:10px;display:inline-block}
+.opt-piece .pm i{font-style:normal;color:var(--ink2);white-space:nowrap;margin-right:8px;display:inline-block}
+.opt-piece .pm i.great{color:var(--accent);font-weight:600}
+.opt-piece .pm i.nouse{color:var(--ink3)}
+.opt-piece .mk{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.opt-piece .mk b{display:block;font-size:14.5px;font-weight:600}
+.opt-piece .mk span{font-size:11px;color:var(--ink3)}
+.opt-dmg{margin-top:14px}
+.opt-dmg summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--accent);padding:6px 0;user-select:none}
+.opt-dmg .qscroll{margin-top:4px;border-radius:12px;background:#fff;padding:2px 10px}
+.opt-sub{margin:22px 0 8px;font-size:15px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.opt-sub small{font-size:12px;font-weight:400;color:var(--ink3)}
+.opt-table{width:100%;border-collapse:collapse;font-size:13px}
+.opt-table th{text-align:left;font-size:11.5px;color:var(--ink3);font-weight:500;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.opt-table td{padding:10px 10px;border-bottom:1px solid var(--line2);vertical-align:middle;white-space:nowrap}
+.opt-table tr:last-child td{border-bottom:none}
+.opt-table td.plan{white-space:normal;min-width:190px;line-height:1.45}
+.opt-table td.plan b{font-weight:600}
+.opt-table td.plan span{color:var(--ink3);font-size:11.5px}
+.opt-table .num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600}
+.opt-table tr.row{cursor:pointer;transition:background .15s var(--ease)}
+.opt-table tr.row:hover td{background:#fafafc}
+.opt-table tr.row.sel td{background:var(--accent-l)}
+.opt-table tr.row.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.opt-table .bar{display:inline-block;height:5px;border-radius:3px;background:var(--accent);opacity:.8;vertical-align:middle;margin-right:8px}
+.opt-notes{font-size:12px;line-height:1.75;color:var(--ink3);margin-top:14px}
+.opt-empty{padding:26px 16px;text-align:center;font-size:13.5px;color:var(--ink2);background:var(--surface-2);border-radius:16px;line-height:1.7}
+@media (max-width:700px){
+  .bag-drop{padding:20px 12px}
+  .bag-bar .mini-note{margin-left:0;flex-basis:100%;max-width:none}
+  .bag-piece{grid-template-columns:64px minmax(0,1fr)}
+  .bag-piece .p-subs{grid-column:1 / -1}
+  .opt-setup{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .opt-setup .field,.opt-setup .field.wide{grid-column:span 1!important}
+  .opt-setup .field.wide{grid-column:span 2!important}
+  .opt-hero{padding:16px 14px;border-radius:18px}
+  .opt-plan{font-size:16.5px}
+  .opt-plan small{display:block;margin-left:0;font-size:12px}
+  .opt-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .opt-kpi .v{font-size:17px}
+  .opt-piece{grid-template-columns:32px minmax(0,1fr) 46px;row-gap:2px;align-items:start}
+  .opt-piece .sl{width:30px;height:30px;font-size:11.5px;grid-column:1;grid-row:1}
+  .opt-piece .pi{grid-column:2;grid-row:1;padding-top:1px}
+  .opt-piece .mk{grid-column:3;grid-row:1}
+  .opt-piece .pm{grid-column:1 / -1;grid-row:2;padding-top:2px}
+  .opt-table th,.opt-table td{padding:8px 8px;font-size:12px}
+  .opt-dmg .qscroll{padding:2px 4px}
+}
+
 @media print{
   body{background:#fff}
   .rv{opacity:1!important;transform:none!important}
@@ -860,7 +978,6 @@ header .rv{transition-duration:1s}
 <header>
   <div class="wrap">
     <div class="kicker">原神 · 角色面板分析</div>
-    <h1>查清每个角色的面板。</h1>
     <p id="heroDesc">绑定 UID 自动读取展柜角色，按角色专属权重给圣遗物打分，并和游戏内面板逐项核对。</p>
     <div class="hero-stats">
       <div><b id="hsChars">—</b><span>可查角色</span></div>
@@ -874,6 +991,7 @@ header .rv{transition-duration:1s}
   <div class="modebar" id="modeBar" role="tablist" aria-label="分析方式">
     <button class="mode-btn active" id="modeUid" type="button" role="tab" aria-selected="true">绑定分析</button>
     <button class="mode-btn" id="modeManual" type="button" role="tab" aria-selected="false">单纯分析</button>
+    <button class="mode-btn" id="modeBag" type="button" role="tab" aria-selected="false">背包配装</button>
   </div>
 
   <section class="card" id="queryCard">
@@ -1027,6 +1145,95 @@ header .rv{transition-duration:1s}
       <h3>五件评分（单件 0–70）与有效词条</h3>
       <div id="slotBars"></div>
     </div>
+  </section>
+
+<!-- BAG-PACK-MODULE-HTML -->  <section class="card" id="bagCard" style="display:none">
+    <h2><em>04</em>背包圣遗物<small>导入扫描文件，只在本机浏览器里解析</small></h2>
+    <div class="bag-drop" id="bagDrop" tabindex="0" role="button" aria-label="选择或拖入圣遗物扫描文件">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <b>点击选择，或把扫描 JSON 拖到这里</b>
+      <span>支持 GOOD 格式：yas 圣遗物扫描器、天目、胡桃工具箱、Genshin Optimizer 导出的 .json 都能直接读</span>
+      <input type="file" id="bagFile" accept=".json,application/json,.txt" hidden>
+    </div>
+    <div class="bag-bar">
+      <button class="btn small" id="btnBagPasteToggle" type="button">粘贴 JSON</button>
+      <button class="btn small ghost" id="btnBagClear" type="button">清空背包</button>
+      <span class="mini-note" id="bagNote">游戏与 Enka 不提供背包接口（展柜只返回已装备的 12 人），整背包需要先用扫描工具导出一次。</span>
+    </div>
+    <div class="bag-paste" id="bagPasteWrap" style="display:none">
+      <textarea id="bagText" spellcheck="false" placeholder='把 GOOD JSON 粘贴到这里，例如 {"format":"GOOD","artifacts":[...]}'></textarea>
+      <div style="margin-top:8px"><button class="btn small primary" id="btnBagParse" type="button">解析粘贴内容</button></div>
+    </div>
+    <div class="qhint" id="bagMsg" style="display:none"></div>
+    <div id="bagSummary" class="bag-sum"></div>
+  </section>
+
+  <section class="card" id="optCard" style="display:none">
+    <h2><em>05</em>最优搭配<small id="optSub">枚举 4 件套、2+2 与散搭，按期望伤害排序</small></h2>
+    <div class="setup-grid opt-setup">
+      <div class="field wide">
+        <label for="optChar">角色</label>
+        <select id="optChar"></select>
+      </div>
+      <div class="field">
+        <label for="optLv">角色等级</label>
+        <input type="number" id="optLv" min="1" max="100" step="1" value="90">
+      </div>
+      <div class="field">
+        <label for="optCons">命之座</label>
+        <select id="optCons">
+          <option value="0">0 命</option><option value="1">1 命</option><option value="2">2 命</option>
+          <option value="3">3 命</option><option value="4">4 命</option><option value="5">5 命</option><option value="6">6 命</option>
+        </select>
+      </div>
+      <div class="field" id="optElemWrap" style="display:none">
+        <label for="optElem">旅行者元素</label>
+        <select id="optElem"></select>
+      </div>
+      <div class="field wide">
+        <label for="optWeapon">武器</label>
+        <select id="optWeapon"></select>
+      </div>
+      <div class="field">
+        <label for="optWlv">武器等级</label>
+        <input type="number" id="optWlv" min="1" max="90" step="1" value="90">
+      </div>
+      <div class="field">
+        <label for="optRef">精炼</label>
+        <select id="optRef">
+          <option value="1">精 1</option><option value="2">精 2</option><option value="3">精 3</option>
+          <option value="4">精 4</option><option value="5">精 5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="optA">普攻等级</label>
+        <select id="optA"></select>
+      </div>
+      <div class="field">
+        <label for="optE">战技等级</label>
+        <select id="optE"></select>
+      </div>
+      <div class="field">
+        <label for="optQ">爆发等级</label>
+        <select id="optQ"></select>
+      </div>
+      <div class="field">
+        <label for="opt4pc">4 件套特效</label>
+        <select id="opt4pc">
+          <option value="on">计入（按满层）</option>
+          <option value="off">不计入（只算 2 件套）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>纳入范围</label>
+        <label class="chk"><input type="checkbox" id="opt4star"> <span>纳入 4★ 圣遗物</span></label>
+      </div>
+    </div>
+    <div class="opt-run">
+      <button class="btn primary" id="btnOpt" type="button" disabled>分析最优搭配</button>
+      <span class="mini-note" id="optHint">先在上方导入背包圣遗物</span>
+    </div>
+    <div id="optResult"></div>
   </section>
 
   <details class="card" id="rulesCard">
@@ -2831,6 +3038,30 @@ function autoBelow(d, r, v, buffNote){
   return '<div class="miao-below">' + vline + ref + buff + grad + sens + advice + '</div>';
 }
 
+/* 导出文件落盘：经本地服务直接写到 D 盘（不走浏览器下载目录）；
+   直接双击 HTML 或手机网页打开时没有本地服务，自动回退到浏览器下载。 */
+var LOCAL_SAVE_OK = null;
+function localSaveReady(){
+  if (LOCAL_SAVE_OK !== null) return Promise.resolve(LOCAL_SAVE_OK);
+  if (location.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){
+    LOCAL_SAVE_OK = false; return Promise.resolve(false);
+  }
+  return fetch('/__ping', { cache:'no-store' }).then(function(r){ return r.json(); })
+    .then(function(o){ LOCAL_SAVE_OK = !!(o && o.ok && o.app === '查询角色面板工具'); return LOCAL_SAVE_OK; })
+    .catch(function(){ LOCAL_SAVE_OK = false; return false; });
+}
+function saveLocalFile(name, data){
+  return localSaveReady().then(function(ok){
+    if (!ok) return null;
+    return fetch('/__save', {
+      method:'POST', headers:{ 'Content-Type':'application/json; charset=utf-8' },
+      body:JSON.stringify({ name:name, data:data })
+    }).then(function(r){ return r.json(); })
+      .then(function(o){ return (o && o.ok && o.path) ? o.path : null; })
+      .catch(function(){ return null; });
+  });
+}
+
 // 一键把当前角色面板导出为长图 PNG（html2canvas，内嵌官方背景图，无 CORS 问题）
 function exportCard(btn){
   var wrapEl = btn.closest('.miao-wrap');
@@ -2839,16 +3070,23 @@ function exportCard(btn){
   if (typeof html2canvas === 'undefined'){ qmsg('导出组件未加载，请通过「启动服务.bat」打开本页。', 'bad'); return; }
   var name = card.getAttribute('data-name') || '角色';
   var total = card.getAttribute('data-total') || '';
+  var fname = name + '_角色面板_' + total + '分.png';
   var old = btn.textContent;
   btn.disabled = true; btn.textContent = '生成中…';
   if (typeof twUnwrap === 'function') twUnwrap(card);
   html2canvas(card, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function(canvas){
-    var a = document.createElement('a');
-    a.download = name + '_角色面板_' + total + '分.png';
-    a.href = canvas.toDataURL('image/png');
-    document.body.appendChild(a); a.click(); a.remove();
+    var dataUrl = canvas.toDataURL('image/png');
     btn.disabled = false; btn.textContent = old;
-    qmsg('已把 ' + name + ' 的面板保存为长图 PNG（' + a.download + '），见浏览器下载目录', 'ok');
+    return saveLocalFile(fname, dataUrl).then(function(saved){
+      if (saved){
+        qmsg('已保存面板图片：' + saved, 'ok');
+      } else {
+        var a = document.createElement('a');
+        a.download = fname; a.href = dataUrl;
+        document.body.appendChild(a); a.click(); a.remove();
+        qmsg('已把 ' + name + ' 的面板保存为长图 PNG（' + fname + '），见浏览器下载目录', 'ok');
+      }
+    });
   }).catch(function(e){
     btn.disabled = false; btn.textContent = old;
     qmsg('导出失败：' + (e && e.message ? e.message : e), 'bad');
@@ -3324,18 +3562,23 @@ function buildPack(){
 }
 function exportPack(){
   var pack = buildPack();
-  try {
-    var blob = new Blob([JSON.stringify(pack, null, 2)], { type:'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = (pack.char || '角色') + '_配装.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
-    qmsg('已导出当前配装 JSON（' + a.download + '），可用于备份或分享导入。', 'ok');
-  } catch(e){
-    qmsg('导出失败：' + (e && e.message ? e.message : e), 'err');
-  }
+  var fname = (pack.char || '角色') + '_配装.json';
+  var text = JSON.stringify(pack, null, 2);
+  saveLocalFile(fname, text).then(function(saved){
+    if (saved){ qmsg('已导出配装 JSON：' + saved, 'ok'); return; }
+    try {
+      var blob = new Blob([text], { type:'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+      qmsg('已导出当前配装 JSON（' + fname + '），可用于备份或分享导入。', 'ok');
+    } catch(e){
+      qmsg('导出失败：' + (e && e.message ? e.message : e), 'err');
+    }
+  });
 }
 function importPack(obj){
   if (!obj || obj.app !== 'character-panel-tool' || !obj.arts){ qmsg('导入失败：不是本工具导出的配装 JSON。', 'err'); return; }
@@ -3615,7 +3858,7 @@ var FAB_BOUND = false;
 function syncFab(){
   var fb = $('fabRefresh');
   if (!fb) return;
-  if (MODE === 'once'){ fb.style.display = 'none'; return; }
+  if (MODE === 'once' || MODE === 'bag'){ fb.style.display = 'none'; return; }
   var show = false;
   if (FAB_BOUND){
     var r = $('btnRefresh').getBoundingClientRect();
@@ -3638,29 +3881,40 @@ function updateBindUI(){
 }
 
 var MODE = 'uid';
+var HERO_DESC = {
+  uid: '绑定 UID 自动读取展柜角色，按角色专属权重给圣遗物打分，并和游戏内面板逐项核对。',
+  once: '输入 UID 只分析这一次，不绑定、不自动读取；手动录入区照常可用。',
+  bag: '导入圣遗物扫描文件，枚举 4 件套、2+2 与散搭，按期望伤害排出最优搭配。'
+};
 function setMode(m, save){
-  MODE = (m === 'once' || m === 'manual') ? 'once' : 'uid';
-  var once = MODE === 'once';
+  MODE = (m === 'once' || m === 'manual') ? 'once' : (m === 'bag' ? 'bag' : 'uid');
+  var once = MODE === 'once', bag = MODE === 'bag';
   document.body.classList.toggle('mode-once', once);
-  $('queryCard').style.display = '';
-  $('modeUid').classList.toggle('active', !once);
+  document.body.classList.toggle('mode-bag', bag);
+  ['queryCard', 'setupCard', 'artCard', 'resultCard'].forEach(function(id){ $(id).style.display = bag ? 'none' : ''; });
+  if ($('bagCard')) $('bagCard').style.display = bag ? '' : 'none';
+  if ($('optCard')) $('optCard').style.display = bag ? '' : 'none';
+  $('modeUid').classList.toggle('active', MODE === 'uid');
   $('modeManual').classList.toggle('active', once);
-  $('modeUid').setAttribute('aria-selected', String(!once));
+  if ($('modeBag')) $('modeBag').classList.toggle('active', bag);
+  $('modeUid').setAttribute('aria-selected', String(MODE === 'uid'));
   $('modeManual').setAttribute('aria-selected', String(once));
+  if ($('modeBag')) $('modeBag').setAttribute('aria-selected', String(bag));
   $('btnBind').textContent = once ? '分析 UID' : '绑定并自动分析';
   var hint = $('qModeHint');
   if (hint) hint.textContent = once ? '只看这一次，不绑定、不记住' : '绑定一次，之后打开自动读取展柜';
-  $('heroDesc').textContent = once
-    ? '输入 UID 只分析这一次，不绑定、不自动读取；手动录入区照常可用。'
-    : '绑定 UID 自动读取展柜角色，按角色专属权重给圣遗物打分，并和游戏内面板逐项核对。';
-  qmsg(once
-    ? '输入 UID 只看这一次，不绑定、不记住。数据来自 Enka.Network。'
-    : '数据来自 Enka.Network（游戏内公开的角色展柜）。');
+  $('heroDesc').textContent = HERO_DESC[MODE];
+  if (!bag){
+    qmsg(once
+      ? '输入 UID 只看这一次，不绑定、不记住。数据来自 Enka.Network。'
+      : '数据来自 Enka.Network（游戏内公开的角色展柜）。');
+  }
   var mq = $('mqmsg');
   if (mq) mq.style.display = 'none';
   if (save){ try { localStorage.setItem('sy_mode', MODE); } catch(e){} }
   updateBindUI();
   if (once) render();
+  if (bag) syncFab();
 }
 
 function doQuery(uidArg){
@@ -3798,6 +4052,948 @@ function applyToTool(d){
   if (el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
+/* BAG-PACK-MODULE-JS */
+/* ============================================================
+ * 7c. 背包配装：GOOD 扫描文件导入 + 全背包最优套装搜索
+ *   游戏与 Enka 不提供背包接口（展柜只有已装备的 12 人），
+ *   因此整背包数据来自扫描工具导出的 GOOD JSON（yas / 天目 / 胡桃 / Genshin Optimizer）。
+ * ============================================================ */
+
+/* ---------- 名称归一化（中英文 GOOD 都能读） ---------- */
+function bagNorm(s){ return String(s == null ? '' : s).toLowerCase().replace(/[\s'’"“”._·•\-–—]/g, '').replace(/％/g, '%'); }
+
+var BAG_SLOT = { flower:0, 生之花:0, 花:0, floweroflife:0, plume:1, 死之羽:1, 羽:1, plumeofdeath:1, sands:2, 时之沙:2, 沙:2, sandsofeon:2, goblet:3, 空之杯:3, 杯:3, gobletofeonothem:3, circlet:4, 理之冠:4, 冠:4, circletoflogos:4 };
+
+var BAG_STAT = {};
+function bagRegStat(keys, key, elem){ keys.forEach(function(k){ BAG_STAT[bagNorm(k)] = { key: key, elem: elem || '' }; }); }
+bagRegStat(['hpPlus', 'hp', 'flat hp', '生命值', '小生命', '生命'], 'hpPlus');
+bagRegStat(['hp%', 'hp percent', '生命值%', '生命值百分比', '大生命'], 'hp');
+bagRegStat(['atkPlus', 'atk', 'flat atk', '攻击力', '小攻击'], 'atkPlus');
+bagRegStat(['atk%', 'atk percent', '攻击力%', '攻击力百分比', '大攻击'], 'atk');
+bagRegStat(['defPlus', 'def', 'flat def', '防御力', '小防御'], 'defPlus');
+bagRegStat(['def%', 'def percent', '防御力%', '防御力百分比', '大防御'], 'def');
+bagRegStat(['mastery', 'elemental mastery', '元素精通', '精通'], 'mastery');
+bagRegStat(['recharge', 'energy recharge', '元素充能效率', '元素充能', '充能效率', '充能'], 'recharge');
+bagRegStat(['cpct', 'crit rate', 'critrate', '暴击率', '暴击'], 'cpct');
+bagRegStat(['cdmg', 'crit dmg', 'crit damage', 'critdmg', '暴击伤害', '爆伤'], 'cdmg');
+bagRegStat(['phy', 'physical dmg bonus', 'physical damage bonus', 'physical dmg', '物理伤害加成', '物理伤害', '物伤'], 'phy');
+bagRegStat(['heal', 'healing bonus', '治疗加成', '治疗'], 'heal');
+bagRegStat(['dmg', 'elemental dmg bonus', 'elemental damage bonus', '元素伤害加成', '元素伤害', '全元素伤害加成'], 'dmg');
+[['pyro', '火'], ['electro', '雷'], ['cryo', '冰'], ['hydro', '水'], ['anemo', '风'], ['geo', '岩'], ['dendro', '草']].forEach(function(x){
+  var en = x[0], cn = x[1];
+  bagRegStat([en + ' dmg bonus', en + ' damage bonus', en + ' dmg', cn + '元素伤害加成', cn + '元素伤害', cn + '伤', cn + '伤加成'], 'dmg', en);
+});
+
+/* GOOD（英文官方名）→ 中文套装名；未收录的新套装导入后可在页面里手动指认一次 */
+var BAG_SET_EN = {
+  "Resolution of Sojourner": "行者之心", "Brave Heart": "勇士之心", "Defender's Will": "守护之心", "Tiny Miracle": "奇迹",
+  "Berserker": "战狂", "Martial Artist": "武人", "Instructor": "教官", "Gambler": "赌徒", "The Exile": "流放者",
+  "Adventurer": "冒险家", "Lucky Dog": "幸运儿", "Scholar": "学士", "Traveling Doctor": "游医",
+  "Blizzard Strayer": "冰风迷途的勇士", "Thundersoother": "平息鸣雷的尊者", "Lavawalker": "渡过烈火的贤人",
+  "Maiden Beloved": "被怜爱的少女", "Gladiator's Finale": "角斗士的终幕礼", "Viridescent Venerer": "翠绿之影",
+  "Wanderer's Troupe": "流浪大地的乐团", "Thundering Fury": "如雷的盛怒", "Crimson Witch of Flames": "炽烈的炎之魔女",
+  "Noblesse Oblige": "昔日宗室之仪", "Bloodstained Chivalry": "染血的骑士道",
+  "Archaic Petra": "悠古的磐岩", "Retracing Bolide": "逆飞的流星", "Heart of Depth": "沉沦之心",
+  "Tenacity of the Millelith": "千岩牢固", "Pale Flame": "苍白之火", "Shimenawa's Reminiscence": "追忆之注连",
+  "Emblem of Severed Fate": "绝缘之旗印", "Husk of Opulent Dreams": "华馆梦醒形骸记", "Ocean-Hued Clam": "海染砗磲",
+  "Vermillion Hereafter": "辰砂往生录", "Echoes of an Offering": "来歆余响", "Deepwood Memories": "深林的记忆",
+  "Gilded Dreams": "饰金之梦", "Desert Pavilion Chronicle": "沙上楼阁史话", "Flower of Paradise Lost": "乐园遗落之花",
+  "Nymph's Dream": "水仙之梦", "Vourukasha's Glow": "花海甘露之光", "Marechaussee Hunter": "逐影猎人",
+  "Golden Troupe": "黄金剧团", "Song of Days Past": "昔时之歌", "Nighttime Whispers in the Echoing Woods": "回声之林夜话",
+  "Fragment of Harmonic Whimsy": "谐律异想断章", "Unfinished Reverie": "未竟的遐思", "Scroll of the Hero of Cinder City": "烬城勇者绘卷",
+  "Obsidian Codex": "黑曜秘典", "Long Night's Oath": "长夜之誓", "Finale of the Deep Galleries": "深廊终曲"
+};
+var BAG_SET_NORM = {};
+(function(){
+  SETS.forEach(function(s){
+    BAG_SET_NORM[bagNorm(s.name)] = s.name;
+    if (s.abbr) BAG_SET_NORM[bagNorm(s.abbr)] = s.name;
+  });
+  Object.keys(BAG_SET_EN).forEach(function(en){ BAG_SET_NORM[bagNorm(en)] = BAG_SET_EN[en]; });
+})();
+
+/* 4 件套效果的实战前提：伤害引擎统一按「满层 / 条件满足」计入，这里给结果打「需触发」标记 */
+var BAG_4PC_TRIGGER = {
+  '染血的骑士道': '需击败敌人后 10 秒内，且只加角色重击',
+  '逆飞的流星': '需处于护盾庇护下',
+  '追忆之注连': '需施放元素战技后（会扣能量，期间不放爆发）',
+  '来歆余响': '普攻概率触发（按期望计）',
+  '千岩牢固': '需元素战技命中敌人',
+  '苍白之火': '需元素战技命中敌人叠 2 层',
+  '水仙之梦': '需普攻 / 重击 / 战技命中叠 3 层',
+  '辰砂往生录': '需受到伤害叠满层',
+  '炽烈的炎之魔女': '需火系角色（蒸发 / 融化 / 火伤叠层）',
+  '如雷的盛怒': '只加雷系反应伤害（超载 / 感电 / 激化等）',
+  '饰金之梦': '按队伍元素种类计算（默认按 2 种异色）',
+  '乐园遗落之花': '只加绽放类反应伤害（按满层计）',
+  '深林的记忆': '需草系角色，且战技 / 爆发命中敌人（减草抗）',
+  '翠绿之影': '扩散反应与减抗，需风系角色实战扩散',
+  '长夜之誓': '需下落攻击命中叠 5 层',
+  '深廊终曲': '需元素能量为 0 时',
+  '穹境示现之夜': '按队伍月兆 / 月辉明光计算',
+  '风起之日': '需普攻 / 重击 / 战技 / 爆发命中',
+  '纺月的夜歌': '按队伍月兆 / 月辉明光计算',
+  '晨星与月的晓歌': '需在后台且队伍月兆满辉（只加月曜反应）',
+  '天之美赐': '需施放元素战技后（魔导效果）',
+  '影中沉凝的幻灭': '需雷 / 冰系角色打超导',
+  '血红之证': '需风 / 冰系角色触发星扩散',
+  '炉火融炼之心': '需雷 / 风 / 冰系角色触发星烁反应',
+  '肇史之遗': '需冰系角色',
+  '烬城勇者绘卷': '需触发元素反应后',
+  '黄金剧团': '只加元素战技伤害（默认按后台 +50%）',
+  '谐律异想断章': '需生命之契数值反复变动',
+  '未竟的遐思': '需敌人处于燃烧状态',
+  '沙上楼阁史话': '需重击命中敌人',
+  '昔时之歌': '需治疗类效果触发',
+  '花海甘露之光': '需受到伤害叠 5 层',
+  '华馆梦醒形骸记': '需岩系角色命中叠层（按满层计）',
+  '黑曜秘典': '需纳塔角色处于夜魂加持 / 消耗夜魂值',
+  '逐影猎人': '需生命值变动叠 3 层',
+  '冰风迷途的勇士': '需敌人处于冰元素影响 / 冻结状态（融化流不计）',
+  '平息鸣雷的尊者': '需敌人处于雷元素影响状态',
+  '渡过烈火的贤人': '需敌人处于火元素影响状态',
+  '悠古的磐岩': '需拾取元素反应生成的晶片',
+  '昔日宗室之仪': '需施放元素爆发后（引擎只对爆发伤害计入）',
+  '沉沦之心': '需施放元素战技后',
+  '行者之心': '只加重击暴击率',
+  '勇士之心': '只对生命高于 50% 的敌人生效',
+  '战狂': '只对生命低于 70% 的敌人生效',
+  '武人': '需施放元素战技后',
+  '教官': '需触发元素反应后'
+};
+var BAG_4PC_MISSING = {
+  '海染砗磲': '4 件套治疗泡泡伤害未计入，只算 2 件套与词条'
+};
+function bagFourCond(nm){
+  if (!nm) return null;
+  if (BAG_4PC_MISSING[nm]) return { kind: 'missing', txt: BAG_4PC_MISSING[nm] };
+  if (BAG_4PC_TRIGGER[nm]) return { kind: 'trigger', txt: BAG_4PC_TRIGGER[nm] };
+  return null;
+}
+
+var BAG_USER_ALIAS = {};
+try { BAG_USER_ALIAS = JSON.parse(localStorage.getItem('sy_bag_alias') || '{}') || {}; } catch(e){ BAG_USER_ALIAS = {}; }
+
+function bagResolveSet(raw){
+  var s = String(raw == null ? '' : raw).trim();
+  if (!s) return '';
+  if (SET_BY_NAME[s]) return s;
+  var n = bagNorm(s);
+  if (BAG_USER_ALIAS[s] && SET_BY_NAME[BAG_USER_ALIAS[s]]) return BAG_USER_ALIAS[s];
+  if (BAG_USER_ALIAS[n] && SET_BY_NAME[BAG_USER_ALIAS[n]]) return BAG_USER_ALIAS[n];
+  if (BAG_SET_NORM[n]) return BAG_SET_NORM[n];
+  return '';
+}
+
+/* 主词条数值：满级（5★+20）标准值按稀有度与等级换算；4★ 及以下为近似值 */
+var BAG_RARITY = { 5:{ maxLv:20, scale:1, base:0.15 }, 4:{ maxLv:16, scale:0.7465, base:0.12 }, 3:{ maxLv:12, scale:0.53, base:0.12 }, 2:{ maxLv:4, scale:0.35, base:0.12 }, 1:{ maxLv:4, scale:0.3, base:0.12 } };
+function bagMainValue(slot, key, rarity, level){
+  var base = mainValue(slot, key);
+  if (!base) return 0;
+  var r = BAG_RARITY[rarity] || BAG_RARITY[5];
+  var t = clamp(level, 0, r.maxLv) / r.maxLv;
+  var v = base * r.scale * (r.base + (1 - r.base) * t);
+  return rarity >= 5 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000;
+}
+
+function bagAttrLabel(key, elem){
+  if (key === 'dmg') return elem ? (ELEM_CN[elem] || elem) + '伤害' : '元素伤害';
+  var m = { atk:'攻击力', hp:'生命值', def:'防御力', atkPlus:'小攻击', hpPlus:'小生命', defPlus:'小防御',
+    cpct:'暴击率', cdmg:'暴击伤害', mastery:'元素精通', recharge:'元素充能', phy:'物理伤害', heal:'治疗加成' };
+  return m[key] || (DATA.attrMap[key] || {}).title || key;
+}
+function bagValText(key, v){
+  v = Number(v) || 0;
+  if (key === 'mastery') return fmt(v, Math.round(v) === v ? 0 : 1);
+  if (key === 'atkPlus' || key === 'hpPlus' || key === 'defPlus') return fmt(v, Math.round(v * 10) % 10 === 0 ? 0 : 1);
+  return fmt(Math.round(v * 10) / 10, 1) + '%';
+}
+function bagPieceName(it){
+  var pc = ((DATA.artiPieces || {})[it.set] || {})[String(it.si + 1)];
+  if (pc) return pc;
+  return (it.set || it.setRaw || '散件') + '·' + SLOT_CN[it.slot];
+}
+
+/* ---------- 解析 GOOD / 数组格式 ---------- */
+function bagParseJson(obj){
+  var arr = null;
+  if (Array.isArray(obj)) arr = obj;
+  else if (obj && typeof obj === 'object'){
+    if (Array.isArray(obj.artifacts)) arr = obj.artifacts;
+    else if (Array.isArray(obj.items)) arr = obj.items;
+  }
+  if (!arr) throw new Error('没找到 artifacts 列表：需要 GOOD 格式的 JSON（yas / 天目 / 胡桃工具箱 / Genshin Optimizer 导出）');
+  var items = [], bad = { slot: 0, stat: 0, item: 0 };
+  arr.forEach(function(raw, i){
+    if (!raw || typeof raw !== 'object'){ bad.item++; return; }
+    var slotKey = bagNorm(raw.slot != null ? raw.slot : (raw.slotKey != null ? raw.slotKey : (raw.position != null ? raw.position : '')));
+    var si = BAG_SLOT[slotKey];
+    if (si === undefined){ bad.slot++; return; }
+    var slot = SLOTS[si];
+    var setRaw = String(raw.set != null ? raw.set : (raw.setName != null ? raw.setName : (raw.set_name != null ? raw.set_name : ''))).trim();
+    var set = bagResolveSet(setRaw);
+    var rarity = clamp(parseInt(raw.rarity != null ? raw.rarity : (raw.star != null ? raw.star : 5), 10) || 5, 1, 5);
+    var level = clamp(parseInt(raw.level != null ? raw.level : (raw.lv != null ? raw.lv : 20), 10) || 0, 0, 20);
+    var mRaw = raw.mainStat != null ? raw.mainStat : raw.main;
+    var mKeyRaw = '', mVal = null, mElem = '';
+    if (mRaw && typeof mRaw === 'object'){ mKeyRaw = mRaw.key != null ? mRaw.key : (mRaw.name || ''); if (mRaw.value != null) mVal = Number(mRaw.value); if (mRaw.elem) mElem = mRaw.elem; }
+    else mKeyRaw = String(mRaw || '');
+    var ms = BAG_STAT[bagNorm(mKeyRaw)];
+    var mKey = ms ? ms.key : '', elem = mElem || (ms ? ms.elem : '');
+    // 部位只能带固定主词条：中英文工具里「攻击力」既可能指大攻击也可能指小攻击，按部位纠正
+    if (!mKey || !mainValue(slot, mKey)){
+      var alt = ({ hpPlus: 'hp', hp: 'hpPlus', atkPlus: 'atk', atk: 'atkPlus', defPlus: 'def', def: 'defPlus' })[mKey];
+      if (alt && mainValue(slot, alt)) mKey = alt;
+    }
+    if (si === 0 && !ms && !mKey) mKey = 'hpPlus';
+    if (si === 1 && !ms && !mKey) mKey = 'atkPlus';
+    if (!mKey || !mainValue(slot, mKey)){ bad.stat++; return; }
+    if (mVal == null || !isFinite(mVal) || mVal <= 0) mVal = bagMainValue(slot, mKey, rarity, level);
+    var subs = [];
+    var sArr = raw.substats || raw.subs || raw.subStats || [];
+    if (!Array.isArray(sArr)) sArr = [];
+    sArr.forEach(function(ss){
+      if (!ss || typeof ss !== 'object') return;
+      var st = BAG_STAT[bagNorm(ss.key != null ? ss.key : ss.name)];
+      if (!st) return;
+      if (st.key === 'dmg' || st.key === 'phy' || st.key === 'heal') return;
+      var v = Number(ss.value);
+      if (!isFinite(v) || v <= 0) return;
+      for (var k = 0; k < subs.length; k++) if (subs[k].key === st.key){ subs[k].value += v; v = 0; break; }
+      if (v > 0) subs.push({ key: st.key, value: v });
+    });
+    items.push({ id: 'b' + i, slot: slot, si: si, set: set, setRaw: setRaw || '未署名套装', level: level, rarity: rarity,
+                 main: { key: mKey, value: mVal, elem: elem }, subs: subs });
+  });
+  return { items: items, bad: bad };
+}
+
+/* ---------- 背包状态与持久化 ---------- */
+var BAG = { items: [], ts: 0 };
+function bagSave(){ try { localStorage.setItem('sy_bag_v1', JSON.stringify({ ts: Date.now(), items: BAG.items })); } catch(e){} }
+function bagLoad(){
+  try {
+    var o = JSON.parse(localStorage.getItem('sy_bag_v1') || 'null');
+    if (o && Array.isArray(o.items)){ BAG.items = o.items; BAG.ts = o.ts || 0; }
+  } catch(e){ BAG.items = []; }
+  BAG.items.forEach(function(it){
+    if (!it.set && it.setRaw) it.set = bagResolveSet(it.setRaw);
+    if (it.si === undefined) it.si = slotNo(it.slot) - 1;
+  });
+}
+function bagMsg(txt, cls){
+  var el = $('bagMsg'); if (!el) return;
+  if (!txt){ el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = ''; el.className = 'qhint' + (cls ? ' ' + cls : ''); el.textContent = txt;
+}
+function bagUnknownList(){
+  var m = {};
+  BAG.items.forEach(function(it){ if (!it.set){ var k = it.setRaw || '未署名套装'; m[k] = (m[k] || 0) + 1; } });
+  return m;
+}
+function bagScrollTo(id){ var el = $(id); if (el && el.scrollIntoView){ try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){} } }
+
+function bagImportObject(obj){
+  var res;
+  try { res = bagParseJson(obj); } catch(e){ bagMsg((e && e.message) ? e.message : String(e), 'err'); return false; }
+  if (!res.items.length){
+    var why = [];
+    if (res.bad.slot) why.push(res.bad.slot + ' 条部位无法识别');
+    if (res.bad.stat) why.push(res.bad.stat + ' 条主词条无法识别');
+    if (res.bad.item) why.push(res.bad.item + ' 条不是对象');
+    bagMsg('没有识别到圣遗物' + (why.length ? '：' + why.join('，') : ''), 'err');
+    return false;
+  }
+  BAG.items = res.items; BAG.ts = Date.now();
+  bagSave();
+  BAG_RUN = null; if ($('optResult')) $('optResult').innerHTML = '';
+  if ($('optHint')) $('optHint').textContent = '数据已导入，点「分析最优搭配」开始';
+  renderBag();
+  var n5 = 0, setN = {};
+  res.items.forEach(function(it){ if (it.rarity >= 5) n5++; if (it.set) setN[it.set] = 1; });
+  var unk = Object.keys(bagUnknownList());
+  var msg = '已导入 ' + res.items.length + ' 件圣遗物（5★ ' + n5 + ' 件 · ' + Object.keys(setN).length + ' 套）';
+  if (res.bad.slot) msg += '，跳过 ' + res.bad.slot + ' 条部位无法识别的记录';
+  if (res.bad.stat) msg += '，跳过 ' + res.bad.stat + ' 条主词条无法识别的记录';
+  if (res.bad.item) msg += '，跳过 ' + res.bad.item + ' 条无效记录';
+  if (unk.length) msg += '；' + unk.length + ' 个套装名未识别，可在下方手动指认';
+  bagMsg(msg, unk.length ? 'warn' : 'ok');
+  return true;
+}
+function bagImportText(txt){
+  var obj;
+  try { obj = JSON.parse(txt); } catch(e){ bagMsg('不是合法的 JSON：' + (e && e.message ? e.message : e), 'err'); return false; }
+  return bagImportObject(obj);
+}
+function bagApplyAlias(raw, cn){
+  var n = bagNorm(raw);
+  if (cn){ BAG_USER_ALIAS[n] = cn; BAG_USER_ALIAS[raw] = cn; } else { delete BAG_USER_ALIAS[n]; delete BAG_USER_ALIAS[raw]; }
+  try { localStorage.setItem('sy_bag_alias', JSON.stringify(BAG_USER_ALIAS)); } catch(e){}
+  BAG.items.forEach(function(it){ if (it.setRaw && bagNorm(it.setRaw) === n) it.set = bagResolveSet(it.setRaw); });
+  bagSave();
+  BAG_RUN = null; if ($('optResult')) $('optResult').innerHTML = '';
+  renderBag();
+  var unk = Object.keys(bagUnknownList());
+  if (unk.length) bagMsg('还有 ' + unk.length + ' 个套装名未识别。', 'warn');
+  else bagMsg('套装名已全部识别，可以点「分析最优搭配」了。', 'ok');
+  if ($('optHint')) $('optHint').textContent = '数据有更新，点「分析最优搭配」重新计算';
+}
+
+/* ---------- 背包概览渲染 ---------- */
+function renderBag(){
+  var sum = $('bagSummary'); if (!sum) return;
+  var items = BAG.items;
+  var btn = $('btnOpt');
+  if (btn) btn.disabled = !items.length || BAG_OPT.running;
+  if ($('btnBagClear')) $('btnBagClear').disabled = !items.length;
+  if (!items.length){
+    sum.innerHTML = '';
+    if ($('optHint') && !BAG_OPT.running) $('optHint').textContent = '先在上方导入背包圣遗物';
+    return;
+  }
+  var n5 = 0, n20 = 0, sets = {}, slotCnt = [0, 0, 0, 0, 0], cover = {};
+  items.forEach(function(it){
+    if (it.rarity >= 5) n5++;
+    if (it.level >= 20) n20++;
+    slotCnt[it.si]++;
+    if (it.set){ sets[it.set] = (sets[it.set] || 0) + 1; if (!cover[it.set]) cover[it.set] = {}; cover[it.set][it.si] = 1; }
+  });
+  var unk = bagUnknownList(), unkNames = Object.keys(unk);
+  var setNames = Object.keys(sets).sort(function(a, b){ return (sets[b] - sets[a]) || a.localeCompare(b, 'zh-Hans-CN'); });
+  var html = '<div class="bag-chips">'
+    + '<span class="bag-chip">圣遗物 <i>' + items.length + '</i></span>'
+    + '<span class="bag-chip">5★ <i>' + n5 + '</i></span>'
+    + '<span class="bag-chip">+20 <i>' + n20 + '</i></span>'
+    + '<span class="bag-chip">已识别套装 <i>' + setNames.length + '</i></span>'
+    + '<span class="bag-chip' + (unkNames.length ? '' : ' dim') + '">未识别套装 <i>' + unkNames.length + '</i></span>'
+    + SLOTS.map(function(s, i){ return '<span class="bag-chip dim">' + SLOT_CN[s] + ' <i>' + slotCnt[i] + '</i></span>'; }).join('')
+    + '</div>';
+  if (unkNames.length){
+    html += '<div class="bag-unknown"><b>' + unkNames.length + ' 个套装名没认出来</b>：这些件先按散件算，可在下面手动指认一次，之后自动记住。';
+    unkNames.forEach(function(nm){
+      var cur = BAG_USER_ALIAS[nm] || BAG_USER_ALIAS[bagNorm(nm)] || '';
+      html += '<div class="row"><span>' + esc(nm) + ' × ' + unk[nm] + '</span><select data-unk="' + esc(nm) + '"><option value="">按散件处理</option>'
+        + SETS.map(function(s){ return '<option value="' + esc(s.name) + '"' + (cur === s.name ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select></div>';
+    });
+    html += '</div>';
+  }
+  html += '<div class="bag-chips" style="margin-top:12px">' + setNames.map(function(nm){
+    var c = sets[nm], cov = Object.keys(cover[nm]).length;
+    var cls = cov >= 4 ? 'can4' : (cov >= 2 ? 'can2' : 'dim');
+    var tip = cov >= 4 ? '四个以上部位都有，可组 4 件套' : (cov >= 2 ? '可组 2 件套' : '只有单件');
+    return '<span class="bag-chip ' + cls + '" title="' + tip + '">' + esc(nm) + '<i>×' + c + '</i></span>';
+  }).join('') + '</div>';
+  var groups = {};
+  items.forEach(function(it){ var g = it.set || ('~' + (it.setRaw || '未署名套装')); (groups[g] = groups[g] || []).push(it); });
+  var gkeys = Object.keys(groups).sort(function(a, b){
+    var ua = a.charAt(0) === '~', ub = b.charAt(0) === '~';
+    if (ua !== ub) return ua ? 1 : -1;
+    if (ua) return a.localeCompare(b, 'zh-Hans-CN');
+    return (sets[b] - sets[a]) || a.localeCompare(b, 'zh-Hans-CN');
+  });
+  html += '<details class="bag-list"><summary>查看背包清单（' + items.length + ' 件，按套装分组）</summary>';
+  gkeys.forEach(function(g){
+    var arr = groups[g].slice().sort(function(a, b){ return (a.si - b.si) || (b.rarity - a.rarity) || (b.level - a.level) || (b._mk || 0) - (a._mk || 0); });
+    var nm = g.charAt(0) === '~' ? (g.slice(1) + ' · 未识别') : g;
+    html += '<div class="bag-setblk"><b>' + esc(nm) + '<em>' + arr.length + ' 件</em></b>';
+    arr.forEach(function(it){
+      var subsHtml = '';
+      (it.subs || []).forEach(function(s){ subsHtml += '<i>' + esc(bagAttrLabel(s.key)) + ' +' + bagValText(s.key, s.value) + '</i>'; });
+      html += '<div class="bag-piece"><span class="p-slot">' + SLOT_CN[it.slot] + ' +' + it.level + '</span>'
+        + '<span class="p-main">' + esc(bagAttrLabel(it.main.key, it.main.elem)) + ' ' + bagValText(it.main.key, it.main.value) + '</span>'
+        + '<span class="p-subs">' + (subsHtml || '<i style="color:var(--ink3)">无副词条</i>') + '</span></div>';
+    });
+    html += '</div>';
+  });
+  html += '</details>';
+  sum.innerHTML = html;
+}
+
+/* ---------- 最优搭配：配置读取 ---------- */
+function fillOptWeapons(preferName){
+  var char = MANUAL_BY_NAME[$('optChar').value] || TRAVELER;
+  var wtype = char.weapon || 'sword';
+  var seen = {}, list = [];
+  WEAPONS.filter(function(w){ return w.type === wtype; })
+    .sort(function(a, b){ return (b.star - a.star) || a.name.localeCompare(b.name, 'zh-Hans-CN'); })
+    .forEach(function(w){ if (!seen[w.name]){ seen[w.name] = 1; list.push(w); } });
+  $('optWeapon').innerHTML = list.map(function(w){ return '<option value="' + esc(w.name) + '">' + esc(w.name) + ' · ' + w.star + ' 星</option>'; }).join('');
+  var want = preferName || DEFAULT_WEAPON[char.name] || (list[0] && list[0].name) || '';
+  if (seen[want]) $('optWeapon').value = want;
+}
+function buildBagUI(){
+  if (!$('optChar')) return;
+  $('optChar').innerHTML = CHAR_MANUAL.map(function(c){
+    return '<option value="' + esc(c.name) + '">' + esc(c.isTraveler ? '旅行者（可切换元素）' : c.name) + '</option>';
+  }).join('');
+  if (MANUAL_BY_NAME['安娜丝塔夏']) $('optChar').value = '安娜丝塔夏';
+  $('optElem').innerHTML = ['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo'].map(function(k){ return '<option value="' + k + '">' + esc(ELEM_CN[k] || k) + '</option>'; }).join('');
+  var tal = '';
+  for (var i = 1; i <= 15; i++) tal += '<option value="' + i + '">' + i + ' 级</option>';
+  $('optA').innerHTML = tal; $('optE').innerHTML = tal; $('optQ').innerHTML = tal;
+  $('optA').value = '10'; $('optE').value = '10'; $('optQ').value = '10';
+  $('optElemWrap').style.display = isTravelerChar(MANUAL_BY_NAME[$('optChar').value] || TRAVELER) ? '' : 'none';
+  fillOptWeapons('');
+}
+function bagReadConfig(){
+  var char0 = MANUAL_BY_NAME[$('optChar').value] || TRAVELER;
+  var elem = isTravelerChar(char0) ? ($('optElem').value || 'anemo') : (char0.elem || 'anemo');
+  var char = isTravelerChar(char0) ? travelerChar(elem) : char0;
+  return {
+    char: char, isTraveler: isTravelerChar(char0), elem: elem,
+    level: clamp(parseInt($('optLv').value, 10) || 90, 1, 100),
+    cons: clamp(parseInt($('optCons').value, 10) || 0, 0, 6),
+    weapon: WEAPON_BY_NAME[$('optWeapon').value] || null,
+    wlevel: clamp(parseInt($('optWlv').value, 10) || 90, 1, 90),
+    affix: clamp(parseInt($('optRef').value, 10) || 1, 1, 5),
+    fourPc: !$('opt4pc') || $('opt4pc').value !== 'off',
+    talent: { a: clamp(parseInt($('optA').value, 10) || 10, 1, 15), e: clamp(parseInt($('optE').value, 10) || 10, 1, 15), q: clamp(parseInt($('optQ').value, 10) || 10, 1, 15) }
+  };
+}
+
+/* ---------- 最优搭配：评估核心 ---------- */
+function bagSleep(ms){ return new Promise(function(r){ setTimeout(r, ms || 0); }); }
+function bagMakeState(cfg, arts, setCounts){
+  return { char: cfg.char, weapon: cfg.weapon, level: cfg.level, wlevel: cfg.wlevel, affix: cfg.affix, cons: cfg.cons, elem: cfg.elem, arts: arts, setCounts: setCounts, extra: {} };
+}
+function bagCounts(arts){
+  var c = {};
+  arts.forEach(function(a){ if (a && a.set) c[a.set] = (c[a.set] || 0) + 1; });
+  return c;
+}
+/* 引擎只认 2 / 4 件档：3 件 → 2 件档，5 件 → 4 件档（2 件效果已随 4 件档一起计入） */
+function bagNormCounts(counts){
+  var out = {};
+  Object.keys(counts || {}).forEach(function(k){
+    if (!SET_BY_NAME[k]) return;
+    var n = counts[k];
+    if (n >= 4) out[k] = 4; else if (n >= 2) out[k] = 2;
+  });
+  return out;
+}
+/* 「4 件套特效不计入」口径：4 件档降回 2 件档，只保留 2 件套效果（用于复核触发型 4 件套） */
+function bagTwoOnlyCounts(normCounts){
+  var out = {};
+  Object.keys(normCounts || {}).forEach(function(k){
+    var n = normCounts[k];
+    if (n >= 2) out[k] = 2;
+  });
+  return out;
+}
+function bagBaseEval(cfg){
+  var panel = computePanel(bagMakeState(cfg, [], {}));
+  var weaponCtx = { name: cfg.weapon ? cfg.weapon.name : '', affix: cfg.affix, bonusKey: cfg.weapon ? (cfg.weapon.bonusKey || '') : '' };
+  var ev = evaluateArtifacts([], cfg.char, weaponCtx, panel, cfg.elem, cfg.cons, {});
+  return { panel: panel, weaponCtx: weaponCtx, cfg: ev.cfg, cfgInfo: ev.cfgInfo };
+}
+function bagPreparePool(cfg, base, items){
+  var pool = [[], [], [], [], []];
+  items.forEach(function(it){
+    if (!it || it.si < 0 || it.si > 4) return;
+    if (it.main.key === 'dmg' && it.main.elem && it.main.elem !== cfg.elem) return; // 异色伤害杯对当前角色无用
+    it._mk = miaoGetMark(base.cfg, it.si + 1, it);
+    pool[it.si].push(it);
+  });
+  pool.forEach(function(arr){ arr.sort(function(a, b){ return (b._mk - a._mk) || (b.rarity - a.rarity) || (b.level - a.level); }); });
+  return pool;
+}
+/* 精修时的每个部位候选：前 3 种主词条各取前 2 件，至多 6 件 */
+function bagRefineList(pool){
+  return pool.map(function(arr){
+    var picked = [], seen = {}, mainSeen = {};
+    for (var i = 0; i < arr.length; i++){
+      var mk = arr[i].main.key + '|' + (arr[i].main.elem || '');
+      if (mainSeen[mk] === undefined){
+        if (Object.keys(mainSeen).length >= 3) continue;
+        mainSeen[mk] = 1;
+        for (var j = i, c = 0; j < arr.length && c < 2; j++){
+          if ((arr[j].main.key + '|' + (arr[j].main.elem || '')) === mk && !seen[arr[j].id]){ seen[arr[j].id] = 1; picked.push(arr[j]); c++; }
+        }
+      }
+    }
+    for (var k = 0; k < arr.length && picked.length < 6; k++){ if (!seen[arr[k].id]){ seen[arr[k].id] = 1; picked.push(arr[k]); } }
+    picked.sort(function(a, b){ return b._mk - a._mk; });
+    return picked.slice(0, 6);
+  });
+}
+function bagP2Utility(nm, w, elem){
+  var st = SET_BY_NAME[nm]; if (!st || !st.p2) return 0;
+  if (st.p2.elem && st.p2.elem !== (ELEM_CN[elem] || '')) return 0;
+  var k = ({ atkPct: 'atk', hpPct: 'hp', defPct: 'def', cpct: 'cpct', cdmg: 'cdmg', dmg: 'dmg', phy: 'phy', heal: 'heal', mastery: 'mastery', recharge: 'recharge' })[st.p2.key];
+  if (!k) return 0;
+  return (w[k] || 0) * (st.p2.val || 0) / (MIAO.VALUE[k] || 1);
+}
+function bagPlanInfo(arts){
+  var counts = bagCounts(arts);
+  var list = Object.keys(counts).map(function(nm){ return { name: nm, n: counts[nm] }; }).sort(function(a, b){ return (b.n - a.n) || a.name.localeCompare(b.name, 'zh-Hans-CN'); });
+  var four = null;
+  list.forEach(function(x){ if (!four && x.n >= 4) four = x; });
+  if (four){
+    var sub4;
+    if (four.n >= 5) sub4 = '5 件同套';
+    else {
+      var off = -1; for (var i = 0; i < 5; i++) if (arts[i].set !== four.name){ off = i; break; }
+      sub4 = '+ 1 散件（' + (off >= 0 ? SLOT_CN[SLOTS[off]] : '') + '）';
+    }
+    return { key: '4:' + four.name, main: '4 件套 · ' + four.name, sub: sub4, four: four.name };
+  }
+  var pairs = list.filter(function(x){ return x.n >= 2; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'zh-Hans-CN'); });
+  if (pairs.length){
+    var cnt = 0; pairs.forEach(function(x){ cnt += x.n; });
+    var offs = [];
+    if (cnt < 5){
+      for (var s = 0; s < 5; s++){ if (!arts[s].set || !(counts[arts[s].set] >= 2)) offs.push(SLOT_CN[SLOTS[s]]); }
+    }
+    if (pairs.length > 1){
+      return { key: '2:' + pairs.map(function(x){ return x.name; }).join('|'),
+               main: '2 + 2 · ' + pairs.map(function(x){ return x.name; }).join(' + '),
+               sub: pairs.map(function(x){ return x.name + ' ×' + x.n; }).join(' · ') + (cnt < 5 ? ' · 散件 ' + offs.join('、') : ''), four: '' };
+    }
+    return { key: '2:' + pairs[0].name, main: '2 件套 · ' + pairs[0].name + ' ×' + pairs[0].n,
+             sub: cnt < 5 ? '+ ' + (5 - cnt) + ' 散件（' + offs.join('、') + '）' : '', four: '' };
+  }
+  return { key: 'mix', main: '散搭 · 无套装效果', sub: '5 件来自 ' + Math.max(list.length, 1) + ' 种套装', four: '' };
+}
+function artsKey(arts){ return arts[0].id + '|' + arts[1].id + '|' + arts[2].id + '|' + arts[3].id + '|' + arts[4].id; }
+
+function bagEvaluate(cfg, arts){
+  var counts = bagCounts(arts);
+  var r = evaluateAll(bagMakeState(cfg, arts, counts));
+  var normCounts = bagNormCounts(counts);
+  var dmgCounts = cfg.fourPc === false ? bagTwoOnlyCounts(normCounts) : normCounts;
+  var dmg = null, dmgTotal = 0, hasDmg = false;
+  if (cfg.weapon && typeof MIAO_DMG !== 'undefined'){
+    try {
+      dmg = MIAO_DMG.calcProfileDmg({
+        name: cfg.isTraveler ? '旅行者' : cfg.char.name,
+        ruleName: cfg.isTraveler ? ('旅行者/' + cfg.elem) : cfg.char.name,
+        isTraveler: cfg.isTraveler, elem: cfg.elem, level: cfg.level, cons: cfg.cons,
+        talent: cfg.talent, uid: '', enemyLv: 103,
+        weapon: { name: cfg.weapon.name, affix: cfg.affix, level: cfg.wlevel },
+        weaponTypeName: DATA.weaponCN[cfg.char.weapon] || '', attr: r.panel, setCounts: dmgCounts
+      });
+      if (dmg && dmg.ret){
+        var sum = 0, any = false;
+        dmg.ret.forEach(function(x){ var v = +x.avg; if (isFinite(v)){ sum += v; any = true; } });
+        if (any){ dmgTotal = sum; hasDmg = true; } else { dmg = null; }
+      }
+    } catch(e){ dmg = null; hasDmg = false; dmgTotal = 0; }
+  }
+  return { key: artsKey(arts), arts: arts.slice(), counts: counts, normCounts: normCounts, total: r.artis.total, cls: r.artis.cls,
+           marks: r.artis.rows, cfgInfo: r.artis.cfgInfo, rolls: (r.rolls && r.rolls.total) || 0, panel: r.panel,
+           dmg: hasDmg ? dmg : null, dmgTotal: hasDmg ? dmgTotal : 0, hasDmg: hasDmg };
+}
+
+async function bagOptimizeAsync(cfg, items, onProgress){
+  var t0 = Date.now();
+  var prog = function(t){ if (onProgress) onProgress(t); };
+  prog('准备权重与逐件评分…');
+  await bagSleep(0);
+  var base = bagBaseEval(cfg);
+  var pool = bagPreparePool(cfg, base, items);
+  var miss = [];
+  for (var si = 0; si < 5; si++) if (!pool[si].length) miss.push(SLOT_CN[SLOTS[si]]);
+  if (miss.length) throw new Error('背包里缺少「' + miss.join('、') + '」部位的可用圣遗物；每个部位至少要有 1 件（异色伤害杯不计入对应元素角色）');
+  var refList = bagRefineList(pool);
+  var bestPerSlot = pool.map(function(a){ return a[0]; });
+
+  /* 每套在各部位的最佳单件 */
+  var covered = {};
+  pool.forEach(function(arr, si){
+    for (var i = 0; i < arr.length; i++){
+      var it = arr[i]; if (!it.set) continue;
+      if (!covered[it.set]) covered[it.set] = {};
+      if (!covered[it.set][si]) covered[it.set][si] = it;
+    }
+  });
+  var setSlots = {};
+  Object.keys(covered).forEach(function(nm){ setSlots[nm] = Object.keys(covered[nm]).length; });
+  var wBase = base.cfgInfo.attrWeight;
+  var twoPick = Object.keys(covered).filter(function(nm){ return setSlots[nm] >= 2; })
+    .map(function(nm){ return { name: nm, u: bagP2Utility(nm, wBase, cfg.elem), n: setSlots[nm] }; })
+    .sort(function(a, b){ return (b.u - a.u) || (b.n - a.n); }).slice(0, 14);
+
+  /* 枚举候选：4 件套（每个散件位各一）、2+2（前 14 套两两组合）、散搭 */
+  var cands = [], seen = {};
+  function add(arts, kind, tag){
+    for (var i = 0; i < 5; i++) if (!arts[i]) return;
+    var key = artsKey(arts);
+    if (seen[key]) return; seen[key] = 1;
+    cands.push({ arts: arts.slice(), kind: kind, tag: tag, key: key, scr: 0 });
+  }
+  var fourSets = Object.keys(covered).filter(function(nm){ return setSlots[nm] >= 4; });
+  fourSets.forEach(function(nm){
+    for (var o = 0; o < 5; o++){
+      var arts = [];
+      for (var s = 0; s < 5; s++) arts.push(s === o ? bestPerSlot[s] : (covered[nm][s] || null));
+      add(arts, '4pc', nm);
+    }
+    if (setSlots[nm] >= 5){
+      var all5 = []; for (var s2 = 0; s2 < 5; s2++) all5.push(covered[nm][s2]);
+      add(all5, '4pc', nm);
+    }
+  });
+  for (var ia = 0; ia < twoPick.length; ia++){
+    for (var ib = ia + 1; ib < twoPick.length; ib++){
+      var A = twoPick[ia].name, B = twoPick[ib].name;
+      for (var f = 0; f < 5; f++){
+        var rest = [];
+        for (var s3 = 0; s3 < 5; s3++) if (s3 !== f) rest.push(s3);
+        for (var p = 0; p < 4; p++) for (var q = p + 1; q < 4; q++){
+          var a2 = new Array(5); a2[f] = bestPerSlot[f]; var ok = true;
+          for (var t = 0; t < 4; t++){
+            var slotI = rest[t];
+            var piece = (t === p || t === q) ? covered[A][slotI] : covered[B][slotI];
+            if (!piece){ ok = false; break; }
+            a2[slotI] = piece;
+          }
+          if (ok) add(a2, '2+2', A + '|' + B);
+        }
+      }
+    }
+  }
+  add(bestPerSlot, 'mix', 'mix');
+
+  prog('筛选 ' + cands.length + ' 套候选搭配…');
+  await bagSleep(0);
+  for (var ci = 0; ci < cands.length; ci++){
+    var c = cands[ci];
+    c.scr = evaluateArtifacts(c.arts, cfg.char, base.weaponCtx, base.panel, cfg.elem, cfg.cons, bagCounts(c.arts)).total;
+    if (ci % 500 === 499) await bagSleep(0);
+  }
+
+  /* 进入伤害评估的候选：每个 4 件套前 2 个散件位方案、12 对 2+2、散搭 1 个 */
+  var shortlist = [];
+  var by4 = {};
+  cands.forEach(function(x){ if (x.kind === '4pc'){ (by4[x.tag] = by4[x.tag] || []).push(x); } });
+  Object.keys(by4).forEach(function(nm){
+    by4[nm].sort(function(a, b){ return b.scr - a.scr; });
+    shortlist.push(by4[nm][0]);
+    if (by4[nm][1]) shortlist.push(by4[nm][1]);
+  });
+  var twos = cands.filter(function(x){ return x.kind === '2+2'; }).sort(function(a, b){ return b.scr - a.scr; });
+  var seenPair = {}, nTwo = 0;
+  for (var i2 = 0; i2 < twos.length && nTwo < 12; i2++){ if (seenPair[twos[i2].tag]) continue; seenPair[twos[i2].tag] = 1; shortlist.push(twos[i2]); nTwo++; }
+  var mixC = cands.filter(function(x){ return x.kind === 'mix'; })[0];
+  if (mixC && !shortlist.some(function(x){ return x.key === mixC.key; })) shortlist.push(mixC);
+
+  var cache = {}, evalCount = 0;
+  function evalArts(arts){
+    var key = artsKey(arts);
+    if (!cache[key]){ cache[key] = bagEvaluate(cfg, arts); evalCount++; }
+    return cache[key];
+  }
+  var probe = evalArts(bestPerSlot);
+  var mode = probe.hasDmg ? 'dmg' : 'score';
+  function metric(b){ return mode === 'dmg' ? (b.hasDmg ? b.dmgTotal : (-1e15 + b.total)) : b.total; }
+
+  for (var j = 0; j < shortlist.length; j++){
+    evalArts(shortlist[j].arts);
+    prog('计算期望伤害 ' + (j + 1) + ' / ' + shortlist.length + '…');
+    if (j % 3 === 2) await bagSleep(0);
+  }
+
+  /* 精修：对每个搭配签名的最优解做坐标下降（换单件、换主词条、换散件位） */
+  var evaluated = Object.keys(cache).map(function(k){ return cache[k]; }).sort(function(a, b){ return metric(b) - metric(a); });
+  var seeds = [], seenSeed = {};
+  evaluated.forEach(function(b){
+    var key = bagPlanInfo(b.arts).key;
+    if (seenSeed[key]) return; seenSeed[key] = 1; seeds.push(b);
+  });
+  seeds = seeds.slice(0, 6);
+  prog('精修最优搭配…');
+  await bagSleep(0);
+  var refinedKeys = {};
+  for (var sd = 0; sd < seeds.length; sd++){
+    var cur = seeds[sd];
+    for (var pass = 0; pass < 2; pass++){
+      var improved = false;
+      for (var sl = 0; sl < 5; sl++){
+        var listR = refList[sl];
+        var bestNow = cur, bestM = metric(cur);
+        for (var ri = 0; ri < listR.length; ri++){
+          var pc = listR[ri];
+          if (pc.id === cur.arts[sl].id) continue;
+          var a3 = cur.arts.slice(); a3[sl] = pc;
+          var k3 = artsKey(a3);
+          if (!cache[k3]){
+            cache[k3] = bagEvaluate(cfg, a3); evalCount++;
+            if (evalCount % 8 === 0){ prog('精修最优搭配（已评估 ' + evalCount + ' 套）…'); await bagSleep(0); }
+          }
+          var res3 = cache[k3], m3 = metric(res3);
+          if (m3 > bestM + 1e-9){ bestM = m3; bestNow = res3; }
+        }
+        if (bestNow !== cur){ cur = bestNow; improved = true; }
+      }
+      if (!improved) break;
+    }
+    refinedKeys[cur.key] = 1;
+  }
+
+  var all = Object.keys(cache).map(function(k){ return cache[k]; }).sort(function(a, b){ return metric(b) - metric(a); });
+  all.forEach(function(b){ b.plan = bagPlanInfo(b.arts); });
+  // 精修结果优先保留，再补齐其余搭配签名的最高解；每个签名只留一组
+  var merged = [], used = {};
+  all.forEach(function(b){ if (refinedKeys[b.key] && !used[b.plan.key]){ used[b.plan.key] = 1; merged.push(b); } });
+  all.forEach(function(b){ if (!used[b.plan.key]){ used[b.plan.key] = 1; merged.push(b); } });
+  merged.sort(function(a, b){ return metric(b) - metric(a); });
+  merged = merged.slice(0, 10);
+
+  return { cfg: cfg, mode: mode, list: merged, allCount: all.length, evalCount: evalCount, items: items.length, cands: cands.length,
+           sets: { four: fourSets, two: twoPick.map(function(x){ return x.name; }), covered: setSlots },
+           elapsed: (Date.now() - t0) / 1000 };
+}
+
+/* ---------- 最优搭配：结果渲染 ---------- */
+var BAG_RUN = null;
+var BAG_OPT = { running: false };
+
+function optSubHtml(sub, w){
+  var wk = subWeightKey(sub.key);
+  var wt = w[wk] || 0;
+  var cls = wt > 79.9 ? 'great' : (wt > 0 ? '' : 'nouse');
+  return '<i class="' + cls + '">' + esc(bagAttrLabel(sub.key)) + ' +' + bagValText(sub.key, sub.value) + '</i>';
+}
+function optDetailHtml(b, idx, run){
+  var w = (b.cfgInfo && b.cfgInfo.attrWeight) || {};
+  var info = b.plan || bagPlanInfo(b.arts);
+  var p = b.panel || {};
+  var topM = run.mode === 'dmg' ? (run.list[0].dmgTotal || 1) : (run.list[0].total || 1);
+  var curM = run.mode === 'dmg' ? (b.dmgTotal || 0) : b.total;
+  var rel = topM > 0 ? curM / topM * 100 : 0;
+  var tier = TIER_NAMES[tierOf(b.total, MIAO_TIERS)];
+  var kpis = '';
+  if (run.mode === 'dmg'){
+    kpis += '<div class="opt-kpi hl"><div class="k">期望总伤</div><div class="v">' + fmt(b.dmgTotal, 0) + '</div><div class="s">相对最优 ' + fmt(rel, 1) + '%</div></div>';
+    kpis += '<div class="opt-kpi"><div class="k">圣遗物总评</div><div class="v">' + fmt(b.total, 1) + '</div><div class="s">' + tier + ' · 满分 350</div></div>';
+  } else {
+    kpis += '<div class="opt-kpi hl"><div class="k">圣遗物总评</div><div class="v">' + fmt(b.total, 1) + '</div><div class="s">' + tier + ' · 相对最优 ' + fmt(rel, 1) + '%</div></div>';
+    kpis += '<div class="opt-kpi"><div class="k">单件均分</div><div class="v">' + fmt(b.total / 5, 1) + '</div><div class="s">' + esc(b.cls || '—') + ' · 满分 70</div></div>';
+  }
+  kpis += '<div class="opt-kpi"><div class="k">有效词条</div><div class="v">' + fmt(b.rolls, 1) + '</div><div class="s">按角色权重折算</div></div>';
+  kpis += '<div class="opt-kpi"><div class="k">评分等级</div><div class="v">' + esc(b.cls || '—') + '</div><div class="s">五件合计 ' + fmt(b.total, 1) + ' / 350</div></div>';
+
+  var panelBits = [['生命', fmt(p.hp, 0)], ['攻击', fmt(p.atk, 0)], ['防御', fmt(p.def, 0)], ['暴击', fmt(p.cpct, 1) + '%'], ['爆伤', fmt(p.cdmg, 1) + '%'], ['充能', fmt(p.recharge, 1) + '%'], ['精通', fmt(p.mastery, 0)], ['增伤', fmt(p.dmg, 1) + '%']];
+  if ((p.phy || 0) > 0) panelBits.push(['物伤', fmt(p.phy, 1) + '%']);
+  var panelHtml = panelBits.map(function(x){ return '<span>' + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('');
+
+  var piecesHtml = '';
+  b.arts.forEach(function(it, si){
+    var mk = (b.marks || [])[si] || { mark: 0, cls: '-' };
+    var isOff = !!(info.four && it.set !== info.four);
+    var subs = (it.subs || []).map(function(s){ return optSubHtml(s, w); }).join('');
+    piecesHtml += '<div class="opt-piece' + (isOff ? ' off' : '') + '">'
+      + '<span class="sl">' + SLOT_SYM[it.slot] + '</span>'
+      + '<div class="pi"><strong>' + esc(bagPieceName(it)) + '</strong><span>' + esc(it.set || it.setRaw || '散件') + (isOff ? ' · 散件' : '') + ' · +' + it.level + ' · ' + SLOT_CN[it.slot] + '</span></div>'
+      + '<div class="pm"><b>' + esc(bagAttrLabel(it.main.key, it.main.elem)) + ' ' + bagValText(it.main.key, it.main.value) + '</b>' + (subs || '<i class="nouse">无副词条</i>') + '</div>'
+      + '<div class="mk"><b>' + fmt(mk.mark, 1) + '</b><span>' + esc(mk.cls) + '</span></div>'
+      + '</div>';
+  });
+
+  var dmgHtml = '';
+  if (b.hasDmg && b.dmg && b.dmg.ret && b.dmg.ret.length){
+    var rows = b.dmg.ret.map(function(x, i){
+      var cd = (x.dmg === undefined || x.dmg === null || isNaN(x.dmg)) ? '—' : fmt(x.dmg, 0);
+      return '<tr><td style="font-family:var(--font-mono);color:var(--ink3)">' + (i + 1) + '</td><td class="plan">' + esc(x.title) + '</td><td class="num">' + cd + '</td><td class="num">' + fmt(x.avg, 0) + '</td></tr>';
+    }).join('');
+    dmgHtml = '<details class="opt-dmg"><summary>伤害明细 · 目标 ' + b.dmg.enemyLv + ' 级 ' + esc(b.dmg.enemyName || '') + '</summary>'
+      + '<div class="qscroll"><table class="opt-table"><thead><tr><th>#</th><th>技能</th><th style="text-align:right">暴击伤害</th><th style="text-align:right">期望伤害</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+  }
+
+  var condHtml = '';
+  if (info.four){
+    var fc = bagFourCond(info.four);
+    if (run.cfg && run.cfg.fourPc === false){
+      condHtml = '<div class="opt-cond off">本次「4 件套特效」选了不计入：只算 2 件套与圣遗物词条，' + esc(info.four) + ' 的 4 件效果未加成。</div>';
+    } else if (fc){
+      condHtml = fc.kind === 'missing'
+        ? '<div class="opt-cond">' + esc(fc.txt) + '。</div>'
+        : '<div class="opt-cond">4 件套按满层 / 触发计入，前提：' + esc(fc.txt) + '。</div>';
+    }
+  }
+
+  return '<div class="opt-hero">'
+    + '<div class="opt-hero-top"><span class="opt-rank">#' + (idx + 1) + '</span>'
+    + '<div class="opt-plan">' + esc(info.main) + '<small>' + esc(info.sub) + '</small></div></div>'
+    + condHtml
+    + '<div class="opt-kpis">' + kpis + '</div>'
+    + '<div class="opt-panel">' + panelHtml + '</div>'
+    + '<div class="opt-pieces">' + piecesHtml + '</div>'
+    + dmgHtml
+    + '</div>';
+}
+function renderOptResult(){
+  var box = $('optResult'); if (!box) return;
+  var run = BAG_RUN;
+  if (!run || !run.list || !run.list.length){ box.innerHTML = ''; return; }
+  var sel = clamp(run.sel || 0, 0, run.list.length - 1);
+  run.sel = sel;
+  var top = run.list[0];
+  var topM = run.mode === 'dmg' ? (top.dmgTotal || 1) : (top.total || 1);
+  var fourOn = !(run.cfg && run.cfg.fourPc === false);
+  var rows = run.list.map(function(x, i){
+    var info = x.plan || bagPlanInfo(x.arts);
+    var m = run.mode === 'dmg' ? (x.dmgTotal || 0) : x.total;
+    var rel = topM > 0 ? m / topM * 100 : 0;
+    var barW = Math.max(2, Math.round(rel * 0.7));
+    var p = x.panel || {};
+    var fc = info.four ? bagFourCond(info.four) : null;
+    var tag = (fc && fc.kind === 'trigger' && run.mode === 'dmg' && fourOn) ? '<i class="opt-tag" title="' + esc(fc.txt) + '">需触发</i>' : '';
+    return '<tr class="row' + (i === sel ? ' sel' : '') + '" data-oi="' + i + '">'
+      + '<td class="num" style="text-align:left;color:' + (i === sel ? 'var(--accent)' : 'var(--ink3)') + '">' + (i + 1) + '</td>'
+      + '<td class="plan"><b>' + esc(info.main) + '</b>' + tag + '<br><span>' + esc(info.sub) + '</span></td>'
+      + (run.mode === 'dmg'
+          ? '<td class="num"><span class="bar" style="width:' + barW + 'px"></span>' + fmt(x.dmgTotal, 0) + '</td>'
+          : '<td class="num"><span class="bar" style="width:' + barW + 'px"></span>' + fmt(x.total, 1) + '</td>')
+      + '<td class="num">' + fmt(rel, 1) + '%</td>'
+      + (run.mode === 'dmg' ? '<td class="num">' + fmt(x.total, 1) + '</td>' : '')
+      + '<td class="num">' + fmt(x.rolls, 1) + '</td>'
+      + '<td class="num">' + fmt(p.cpct, 1) + '%</td>'
+      + '<td class="num">' + fmt(p.cdmg, 1) + '%</td>'
+      + '<td class="num">' + fmt(p.recharge, 1) + '%</td>'
+      + '</tr>';
+  }).join('');
+  var head = run.mode === 'dmg'
+    ? '<tr><th>#</th><th>搭配</th><th style="text-align:right">期望伤害</th><th style="text-align:right">相对</th><th style="text-align:right">总评</th><th style="text-align:right">有效词条</th><th style="text-align:right">暴击</th><th style="text-align:right">爆伤</th><th style="text-align:right">充能</th></tr>'
+    : '<tr><th>#</th><th>搭配</th><th style="text-align:right">总评</th><th style="text-align:right">相对</th><th style="text-align:right">有效词条</th><th style="text-align:right">暴击</th><th style="text-align:right">爆伤</th><th style="text-align:right">充能</th></tr>';
+  var notes = '';
+  if (run.mode === 'dmg'){
+    notes = fourOn
+      ? '期望总伤按单人站街面板计算：目标 103 级、天赋与精炼按上方设置；4 件套特效按满层 / 触发条件满足计入，2 件套按常驻计入，不含队友增益与元素反应。带「需触发」标记的套装实战不保证全程生效（如染血需击败敌人、逆飞需护盾），可把「4 件套特效」切到「不计入」再比一次。'
+      : '期望总伤按单人站街面板计算：目标 103 级、天赋与精炼按上方设置；本次「4 件套特效」选了不计入，只算 2 件套与圣遗物词条（偏保守），不含队友增益与元素反应。';
+  } else {
+    notes = '这个角色暂无可用的伤害计算规则，改为按圣遗物总评排序（2 件套已计入评分权重，4 件套效果未计入），仅供参考。';
+  }
+  notes += ' 同一套装搭配只显示最高的一组；本次在 ' + run.items + ' 件圣遗物里筛出 ' + run.cands + ' 套候选，共评估 ' + run.evalCount + ' 套搭配。';
+
+  box.innerHTML = '<div id="optDetail">' + optDetailHtml(run.list[sel], sel, run) + '</div>'
+    + '<div class="opt-sub">全部候选<small>点任意一行切换上方明细</small></div>'
+    + '<div class="qscroll"><table class="opt-table"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>'
+    + '<div class="opt-notes">' + notes + '</div>';
+}
+
+async function runBagOptimize(){
+  if (BAG_OPT.running) return;
+  if (!BAG.items.length){ bagMsg('先导入背包圣遗物（GOOD 格式 JSON）。', 'err'); bagScrollTo('bagCard'); return; }
+  var cfg = bagReadConfig();
+  if (!cfg.weapon){ bagMsg('没有找到可用武器，请重新选择武器。', 'err'); return; }
+  var items = BAG.items.filter(function(it){ return it.rarity >= 5 || $('opt4star').checked; });
+  if (!items.length){ bagMsg('当前范围里没有可用圣遗物（勾选「纳入 4★ 圣遗物」可把 4★ 也纳入）。', 'err'); return; }
+  BAG_OPT.running = true;
+  var btn = $('btnOpt'); btn.disabled = true; btn.textContent = '分析中…';
+  $('optHint').textContent = '正在分析，页面仍可滚动';
+  $('optResult').innerHTML = '<div class="opt-prog" id="optProg"><i></i><span>准备分析…</span></div>';
+  var setProg = function(t){ var el = document.querySelector('#optProg span'); if (el) el.textContent = t; };
+  bagScrollTo('optResult');
+  await bagSleep(30);
+  try {
+    var run = await bagOptimizeAsync(cfg, items, setProg);
+    run.sel = 0;
+    BAG_RUN = run;
+    renderOptResult();
+    btn.textContent = '重新分析';
+    $('optHint').textContent = '分析完成 · 用时 ' + run.elapsed.toFixed(1) + ' 秒 · 评估 ' + run.evalCount + ' 套搭配' + (run.mode === 'dmg' ? '' : ' · 该角色无伤害规则，按总评排序');
+  } catch(e){
+    BAG_RUN = null;
+    $('optResult').innerHTML = '<div class="opt-empty">' + esc(e && e.message ? e.message : String(e)) + '</div>';
+    $('optHint').textContent = '分析没有完成，按提示调整后再试';
+    btn.textContent = '分析最优搭配';
+  } finally {
+    BAG_OPT.running = false;
+    btn.disabled = false;
+    if (btn.textContent === '分析中…') btn.textContent = '分析最优搭配';
+  }
+}
+function bagInvalidate(){
+  if (!BAG_RUN) return;
+  BAG_RUN = null;
+  if ($('optResult')) $('optResult').innerHTML = '';
+  if ($('optHint') && BAG.items.length) $('optHint').textContent = '设置已变更，点「分析最优搭配」重新计算';
+}
+
+/* ---------- 背包配装：事件绑定（由 init 调用） ---------- */
+function initBag(){
+  if (!$('bagCard')) return;
+  buildBagUI();
+  bagLoad();
+  renderBag();
+  var drop = $('bagDrop'), file = $('bagFile');
+  drop.addEventListener('click', function(){ file.value = ''; file.click(); });
+  drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); file.value = ''; file.click(); } });
+  ['dragenter', 'dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); drop.classList.add('drag'); }); });
+  ['dragleave', 'drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); drop.classList.remove('drag'); }); });
+  drop.addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){ bagImportText(String(rd.result || '')); };
+    rd.onerror = function(){ bagMsg('文件读取失败，请重试。', 'err'); };
+    rd.readAsText(f, 'utf-8');
+  });
+  file.addEventListener('change', function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){ bagImportText(String(rd.result || '')); };
+    rd.onerror = function(){ bagMsg('文件读取失败，请重试。', 'err'); };
+    rd.readAsText(f, 'utf-8');
+    this.value = '';
+  });
+  $('btnBagPasteToggle').addEventListener('click', function(){
+    var w = $('bagPasteWrap'); w.style.display = (w.style.display === 'none') ? '' : 'none';
+    if (w.style.display === '') $('bagText').focus();
+  });
+  $('btnBagParse').addEventListener('click', function(){
+    var t = $('bagText').value.trim();
+    if (!t){ bagMsg('先把 GOOD JSON 粘贴到文本框里。', 'err'); return; }
+    if (bagImportText(t)) $('bagPasteWrap').style.display = 'none';
+  });
+  var clearArm = 0;
+  $('btnBagClear').addEventListener('click', function(){
+    if (!BAG.items.length) return;
+    var b = $('btnBagClear');
+    if (clearArm !== 1){ clearArm = 1; b.textContent = '再点一次确认清空'; setTimeout(function(){ clearArm = 0; if (b) b.textContent = '清空背包'; }, 3500); return; }
+    clearArm = 0; b.textContent = '清空背包';
+    BAG.items = []; BAG.ts = 0;
+    try { localStorage.removeItem('sy_bag_v1'); } catch(e){}
+    BAG_RUN = null; if ($('optResult')) $('optResult').innerHTML = '';
+    if ($('optHint')) $('optHint').textContent = '先在上方导入背包圣遗物';
+    bagMsg('');
+    renderBag();
+  });
+  $('bagSummary').addEventListener('change', function(e){
+    var sel = e.target && e.target.closest ? e.target.closest('select[data-unk]') : null;
+    if (!sel) return;
+    bagApplyAlias(sel.getAttribute('data-unk'), sel.value);
+  });
+  $('optChar').addEventListener('change', function(){
+    var c = MANUAL_BY_NAME[this.value] || TRAVELER;
+    $('optElemWrap').style.display = isTravelerChar(c) ? '' : 'none';
+    fillOptWeapons('');
+    bagInvalidate();
+  });
+  ['optLv', 'optCons', 'optElem', 'optWeapon', 'optWlv', 'optRef', 'opt4pc', 'optA', 'optE', 'optQ', 'opt4star'].forEach(function(id){
+    var el = $(id); if (!el) return;
+    el.addEventListener('change', bagInvalidate);
+  });
+  $('btnOpt').addEventListener('click', runBagOptimize);
+  $('optResult').addEventListener('click', function(e){
+    var tr = e.target && e.target.closest ? e.target.closest('tr.row') : null;
+    if (!tr || !BAG_RUN) return;
+    var idx = +tr.getAttribute('data-oi');
+    if (!isFinite(idx) || idx === BAG_RUN.sel || !BAG_RUN.list[idx]) return;
+    BAG_RUN.sel = idx;
+    renderOptResult();
+  });
+  /* 调试 / 自动化验证入口（页面无可见影响） */
+  try {
+    window.__bagTool = {
+      parse: bagParseJson, importObj: bagImportObject, importText: bagImportText,
+      cfg: bagReadConfig, optimize: runBagOptimize, render: renderOptResult,
+      state: function(){ return { items: BAG.items, run: BAG_RUN }; }
+    };
+  } catch(e){}
+}
+
 /* ============================================================
  * 8. 初始化与事件
  * ============================================================ */
@@ -3856,6 +5052,7 @@ function init(){
   buildSelects();
   fillCharSelDefault();
   applyPreset();
+  initBag();
 
   // 角色切换
   $('charSel').addEventListener('change', function(){
@@ -3925,8 +5122,9 @@ function init(){
     if (u && !ENKA.results.length){ $('uid').value = u; doQuery(u); }
   });
   $('modeManual').addEventListener('click', function(){ setMode('once', true); });
+  $('modeBag').addEventListener('click', function(){ setMode('bag', true); });
   var savedMode = ''; try { savedMode = localStorage.getItem('sy_mode') || ''; } catch(e){}
-  setMode(savedMode === 'manual' || savedMode === 'once' ? 'once' : 'uid', false);
+  setMode(savedMode === 'manual' || savedMode === 'once' ? 'once' : (savedMode === 'bag' ? 'bag' : 'uid'), false);
   initMotion();
   if (typeof twApply === 'function') twApply(document.body);
 
