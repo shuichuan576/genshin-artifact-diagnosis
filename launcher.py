@@ -48,7 +48,7 @@ import urllib.request
 import webbrowser
 
 APP_NAME = '查询角色面板工具'
-APP_VERSION = '1.7.0'
+APP_VERSION = '1.7.1'
 HTML_NAME = '查询角色面板工具.html'
 HOST = '127.0.0.1'
 PORT = 8765

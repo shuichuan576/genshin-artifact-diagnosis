@@ -17268,6 +17268,26 @@ bagRegStat(['dmg', 'elemental dmg bonus', 'elemental damage bonus', '元素伤�
   bagRegStat([en + ' dmg bonus', en + ' damage bonus', en + ' dmg', cn + '元素伤害加成', cn + '元素伤害', cn + '伤', cn + '伤加成'], 'dmg', en);
 });
 
+/* GOOD 标准词条键（yas / Genshin Optimizer 导出）：下划线后缀 = 百分比。
+   必须按原始字符串精确匹配——bagNorm 会删下划线，hp_ 与 hp 归一化后撞车 */
+var BAG_GOOD_STAT = {
+  'hp': { key: 'hpPlus' }, 'hp_': { key: 'hp' },
+  'atk': { key: 'atkPlus' }, 'atk_': { key: 'atk' },
+  'def': { key: 'defPlus' }, 'def_': { key: 'def' },
+  'eleMas': { key: 'mastery' }, 'enerRech_': { key: 'recharge' },
+  'critRate_': { key: 'cpct' }, 'critDMG_': { key: 'cdmg' },
+  'healing_': { key: 'heal' }, 'physical_dmg_': { key: 'phy' }
+};
+['pyro', 'electro', 'cryo', 'hydro', 'anemo', 'geo', 'dendro'].forEach(function(e){
+  BAG_GOOD_STAT[e + '_dmg_'] = { key: 'dmg', elem: e };
+});
+function bagGoodStat(k){
+  if (k == null) return null;
+  var exact = BAG_GOOD_STAT[String(k)];
+  if (exact) return exact;
+  return BAG_STAT[bagNorm(k)] || null;
+}
+
 /* GOOD（英文官方名）→ 中文套装名；未收录的新套装导入后可在页面里手动指认一次 */
 var BAG_SET_EN = {
   "Resolution of Sojourner": "行者之心", "Brave Heart": "勇士之心", "Defender's Will": "守护之心", "Tiny Miracle": "奇迹",
@@ -17285,7 +17305,13 @@ var BAG_SET_EN = {
   "Nymph's Dream": "水仙之梦", "Vourukasha's Glow": "花海甘露之光", "Marechaussee Hunter": "逐影猎人",
   "Golden Troupe": "黄金剧团", "Song of Days Past": "昔时之歌", "Nighttime Whispers in the Echoing Woods": "回声之林夜话",
   "Fragment of Harmonic Whimsy": "谐律异想断章", "Unfinished Reverie": "未竟的遐思", "Scroll of the Hero of Cinder City": "烬城勇者绘卷",
-  "Obsidian Codex": "黑曜秘典", "Long Night's Oath": "长夜之誓", "Finale of the Deep Galleries": "深廊终曲"
+  "Obsidian Codex": "黑曜秘典", "Long Night's Oath": "长夜之誓", "Finale of the Deep Galleries": "深廊终曲",
+  /* 7.x 月兆 / 星烁系列：yas 的 GOOD 导出 setKey 是英文驼峰（bagNorm 去空格撇号后与官方名对上） */
+  "Heart of the Furnace": "炉火融炼之心", "Disenchantment in Deep Shadow": "影中沉凝的幻灭",
+  "Scarlet Proof": "血红之证", "Epochal Advent": "肇史之遗",
+  "Heaven's Gift": "天之美赐", "Empyrean Sojourn": "遥天奉翠华引",
+  "Spin Moon Serenade": "纺月的夜歌", "Realm Mirror Night": "穹境示现之夜",
+  "Aubade of Morningstar and Moon": "晨星与月的晓歌", "A Day Carved from Rising Winds": "风起之日"
 };
 var BAG_SET_NORM = {};
 (function(){
@@ -17318,7 +17344,7 @@ var BAG_4PC_TRIGGER = {
   '风起之日': '需普攻 / 重击 / 战技 / 爆发命中',
   '纺月的夜歌': '按队伍月兆 / 月辉明光计算',
   '晨星与月的晓歌': '需在后台且队伍月兆满辉（只加月曜反应）',
-  '天之美赐': '需施放元素战技后（魔导效果）',
+  '天之美赐': '需施放元素战技后（引擎默认不计魔导升级加成，组 4pc 排名偏保守）',
   '影中沉凝的幻灭': '需雷 / 冰系角色打超导',
   '血红之证': '需风 / 冰系角色触发星扩散',
   '炉火融炼之心': '需雷 / 风 / 冰系角色触发星烁反应',
@@ -17414,15 +17440,15 @@ function bagParseJson(obj){
     var si = BAG_SLOT[slotKey];
     if (si === undefined){ bad.slot++; return; }
     var slot = SLOTS[si];
-    var setRaw = String(raw.set != null ? raw.set : (raw.setName != null ? raw.setName : (raw.set_name != null ? raw.set_name : ''))).trim();
+    var setRaw = String(raw.set != null ? raw.set : (raw.setKey != null ? raw.setKey : (raw.setName != null ? raw.setName : (raw.set_name != null ? raw.set_name : '')))).trim();
     var set = bagResolveSet(setRaw);
     var rarity = clamp(parseInt(raw.rarity != null ? raw.rarity : (raw.star != null ? raw.star : 5), 10) || 5, 1, 5);
     var level = clamp(parseInt(raw.level != null ? raw.level : (raw.lv != null ? raw.lv : 20), 10) || 0, 0, 20);
-    var mRaw = raw.mainStat != null ? raw.mainStat : raw.main;
+    var mRaw = raw.mainStat != null ? raw.mainStat : (raw.mainStatKey != null ? raw.mainStatKey : raw.main);
     var mKeyRaw = '', mVal = null, mElem = '';
     if (mRaw && typeof mRaw === 'object'){ mKeyRaw = mRaw.key != null ? mRaw.key : (mRaw.name || ''); if (mRaw.value != null) mVal = Number(mRaw.value); if (mRaw.elem) mElem = mRaw.elem; }
     else mKeyRaw = String(mRaw || '');
-    var ms = BAG_STAT[bagNorm(mKeyRaw)];
+    var ms = bagGoodStat(mKeyRaw);
     var mKey = ms ? ms.key : '', elem = mElem || (ms ? ms.elem : '');
     // 部位只能带固定主词条：中英文工具里「攻击力」既可能指大攻击也可能指小攻击，按部位纠正
     if (!mKey || !mainValue(slot, mKey)){
@@ -17438,7 +17464,7 @@ function bagParseJson(obj){
     if (!Array.isArray(sArr)) sArr = [];
     sArr.forEach(function(ss){
       if (!ss || typeof ss !== 'object') return;
-      var st = BAG_STAT[bagNorm(ss.key != null ? ss.key : ss.name)];
+      var st = bagGoodStat(ss.key != null ? ss.key : ss.name);
       if (!st) return;
       if (st.key === 'dmg' || st.key === 'phy' || st.key === 'heal') return;
       var v = Number(ss.value);
@@ -18400,6 +18426,7 @@ function initBag(){
   try {
     window.__bagTool = {
       parse: bagParseJson, importObj: bagImportObject, importText: bagImportText,
+      mainVal: bagMainValue,
       cfg: bagReadConfig, optimize: runBagOptimize, render: renderOptResult,
       state: function(){ return { items: BAG.items, run: BAG_RUN }; }
     };
