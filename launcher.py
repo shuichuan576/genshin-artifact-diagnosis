@@ -21,6 +21,9 @@
 - 背包一键扫描（仅本机回环地址可访问）：/__bag_scan 自动用开源扫描器 yas（github.com/1803233552/yas，
   截屏识别，不读游戏内存）：本机没有就首次从 GitHub 发布页（经国内可用的镜像）下载到 <工具目录>/tools，
   校验 sha256 后以管理员身份启动并导出 GOOD 到 <工具目录>/tools/scan/good.json，页面轮询进度并自动导入分析。
+  POST /__bag_scan 支持 {"action":"start","number":N}：N 为要扫的圣遗物总件数（游戏背包右上角「X/3000」的 X，
+  建议先在游戏里筛选品质 4★+5★ 再看数量）。yas 靠 OCR 认这个数量决定翻多少页，认错会导致一直翻页或缺件；
+  填了 N 就传 --number N（另加 --max-row 安全网），翻够即停。/__bag_launch 也接受 number。
 
 参数：--no-browser（或环境变量 TOOL_NO_BROWSER=1）不打开任何界面，只跑服务（自动化测试用）；
       --browser（或 TOOL_FORCE_BROWSER=1）跳过应用窗口，直接用默认浏览器打开。
@@ -45,7 +48,7 @@ import urllib.request
 import webbrowser
 
 APP_NAME = '查询角色面板工具'
-APP_VERSION = '1.6.0'
+APP_VERSION = '1.7.0'
 HTML_NAME = '查询角色面板工具.html'
 HOST = '127.0.0.1'
 PORT = 8765
@@ -412,13 +415,30 @@ BAG_YAS_SHA256 = 'ba4ac8d9f15fa3d85cbb5336109f002c0d8b204d7d88463502739ab6fe1d42
 # GitHub 直连在国内经常连不上，按顺序试镜像（镜像只转发 github.com 的发布包），最后才直连
 BAG_MIRRORS = ('https://ghproxy.net/', 'https://gh-proxy.com/', 'https://ghfast.top/', '')
 
-_BAG_SCAN = {'state': 'idle', 'msg': '', 'file': None, 'tool': None, 'started': 0, 'dl': None}
-_BAG_SCAN_RUN = {'gen': 0}
+_BAG_SCAN = {'state': 'idle', 'msg': '', 'file': None, 'tool': None, 'started': 0, 'dl': None, 'number': 0}
+_BAG_SCAN_RUN = {'gen': 0, 'number': 0}
 _BAG_SCAN_LOCK = threading.Lock()
 
 
 class _BagCancelled(Exception):
     pass
+
+
+def _bag_scan_number(v):
+    """把页面传来的圣遗物总件数规整成 int（1..3000），无效/留空返回 0 = yas 自动识别。"""
+    if v is None:
+        return 0
+    if isinstance(v, bool):
+        return 0
+    if isinstance(v, float):
+        v = int(v) if v.is_integer() else 0
+    try:
+        n = int(str(v).strip())
+    except (ValueError, TypeError):
+        return 0
+    if n <= 0:
+        return 0
+    return min(n, 3000)
 
 
 def _bag_base_dir():
@@ -575,18 +595,23 @@ def _bag_scanner_running(name):
         return True
 
 
-def _bag_scanner_cmd(tool, scan_dir):
-    """返回 (params, cwd)：yas 导出 GOOD 到 scan_dir；天目不带参数（cwd 用程序目录）。"""
+def _bag_scanner_cmd(tool, scan_dir, number=0):
+    """返回 (params, cwd)：yas 导出 GOOD 到 scan_dir；天目不带参数（cwd 用程序目录）。
+    number>0 时传 --number N（yas 就精确翻 N 件，不再依赖 OCR 认背包数量），
+    并加 --max-row 安全网（数量填大 / 翻页异常时最多多滚几行就会导出，不会无限翻）。"""
     name = os.path.basename(tool['path']).lower()
     if 'amenoma' in name:
         return '', tool.get('dir') or os.path.dirname(tool['path'])
     params = '--format good --output-dir "%s"' % scan_dir
+    n = _bag_scan_number(number)
+    if n > 0:
+        params += ' --number %d --max-row %d' % (n, (n + 3) // 4 + 12)
     if 'artifact' not in name:  # 整合版 yas.exe 需要 genshin 子命令
         params = 'genshin ' + params
     return params, scan_dir
 
 
-def bag_launch(tool):
+def bag_launch(tool, number=0):
     """启动本机的 yas / 天目扫描器（路径只取自 bag_find / 下载结果，不接受任意命令）。"""
     t = str(tool or '')
     if t not in ('yas', 'amenoma'):
@@ -600,7 +625,7 @@ def bag_launch(tool):
         info = bag_find().get('tools', {}).get('amenoma')
         if not info:
             return {'ok': False, 'error': '在本机没找到天目（Amenoma）：把 Amenoma.exe 放到桌面 / 下载 / 工具目录后再试'}
-    params, cwd = _bag_scanner_cmd(info, _bag_scan_dir())
+    params, cwd = _bag_scanner_cmd(info, _bag_scan_dir(), number)
     ok, err = _bag_spawn_scanner(info['path'], params, cwd)
     if not ok:
         return {'ok': False, 'error': err}
@@ -615,16 +640,20 @@ def bag_scan_status():
     return out
 
 
-def bag_scan_start():
-    """开始一键扫描（后台线程：找/下载 yas → 提权启动 → 轮询 good.json）。重复点击不会重复启动。"""
+def bag_scan_start(opts=None):
+    """开始一键扫描（后台线程：找/下载 yas → 提权启动 → 轮询 good.json）。重复点击不会重复启动。
+    opts={'number': N}：手动指定要扫的圣遗物总件数（游戏背包右上角「X/3000」的 X，
+    建议先筛选品质 4★+5★ 再看这个数）；0 / 缺省 = yas 自动 OCR 识别数量（识别错会一直翻页或缺件）。"""
+    number = _bag_scan_number(opts.get('number') if isinstance(opts, dict) else 0)
     with _BAG_SCAN_LOCK:
         if _BAG_SCAN['state'] in ('preparing', 'downloading', 'starting', 'scanning'):
             out = dict(_BAG_SCAN)
         else:
             _BAG_SCAN_RUN['gen'] += 1
             gen = _BAG_SCAN_RUN['gen']
+            _BAG_SCAN_RUN['number'] = number
             _BAG_SCAN.update(state='preparing', msg='正在查找本机扫描器…', file=None, tool=None,
-                             started=time.time(), dl=None)
+                             started=time.time(), dl=None, number=number)
             out = None
     if out is not None:
         out['ok'] = True
@@ -680,8 +709,9 @@ def _bag_scan_worker(gen):
                 return
         if not _bag_scan_alive(gen):
             return
+        num = _BAG_SCAN_RUN.get('number', 0)
         scan_dir = _bag_scan_dir()
-        params, cwd = _bag_scanner_cmd(tool, scan_dir)
+        params, cwd = _bag_scanner_cmd(tool, scan_dir, num)
         t0 = time.time()
         _bag_scan_set(gen, state='starting', tool=tool, started=t0, dl=None,
                       msg='正在启动扫描器（弹出「用户账户控制」请点「是」）…')
@@ -689,8 +719,11 @@ def _bag_scan_worker(gen):
         if not ok:
             _bag_scan_set(gen, state='error', msg=err)
             return
-        if not _bag_scan_set(gen, state='scanning',
-                             msg='扫描器已启动：在游戏里打开「背包 → 圣遗物」并拉到最顶；扫描时别动鼠标，扫完自动导入并分析…'):
+        msg = '扫描器已启动：在游戏里打开「背包 → 圣遗物」、筛选品质 4★+5★ 并拉到最顶；扫描时别动鼠标，扫完自动导入并分析…'
+        if num > 0:
+            msg = '扫描器已启动（按你填的 %d 件扫）：游戏里打开「背包 → 圣遗物」、筛选品质 4★+5★（右上角数量应为 %d）并拉到最顶；' \
+                  '翻够数量自动停并导入。若到最底还在翻，先右键中止，核对数量后再扫…' % (num, num)
+        if not _bag_scan_set(gen, state='scanning', msg=msg):
             return
         deadline = time.time() + 15 * 60
         checks = 0
@@ -725,7 +758,8 @@ def _bag_scan_worker(gen):
                     if misses >= 3:
                         _bag_scan_set(gen, state='error',
                                       msg='扫描器已退出，但没有导出 good.json：请确认游戏已打开并停在「背包 → 圣遗物」页最顶部'
-                                          '（简体中文客户端、16:9 分辨率，如 1920×1080），然后重新点一次扫描。')
+                                          '（简体中文客户端、16:9 分辨率，如 1920×1080），然后重新点一次扫描。'
+                                          '若之前一直翻页停不下来或缺件，先在游戏里筛选品质 4★+5★、把右上角「X/3000」的 X 填到上面的「总数」再扫。')
                         return
         _bag_scan_set(gen, state='timeout',
                       msg='等了 15 分钟还没出现导出的 good.json，已停止等待；扫完后点「重新查找导出文件」。')
@@ -928,8 +962,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception:  # noqa
                 obj = {}
             if u.path == '/__bag_launch':
-                return self._send_json(200, bag_launch(obj.get('tool')))
-            return self._send_json(200, bag_scan_stop() if obj.get('action') == 'stop' else bag_scan_start())
+                return self._send_json(200, bag_launch(obj.get('tool'), obj.get('number')))
+            return self._send_json(200, bag_scan_stop() if obj.get('action') == 'stop' else bag_scan_start(obj))
         if u.path not in ('/__hello', '/__heartbeat', '/__bye', '/__wake'):
             return self._send_json(404, {'ok': False, 'error': 'not found'})
         try:

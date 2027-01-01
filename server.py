@@ -223,11 +223,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception:  # noqa
                 obj = {}
             if u.path == '/__bag_launch':
-                return self._send_json(200, _bagmod.bag_launch(obj.get('tool')))
+                return self._send_json(200, _bagmod.bag_launch(obj.get('tool'), obj.get('number')))
             try:
                 if obj.get('action') == 'stop':
                     return self._send_json(200, _bagmod.bag_scan_stop())
-                return self._send_json(200, _bagmod.bag_scan_start())
+                return self._send_json(200, _bagmod.bag_scan_start(obj))
             except Exception as e:  # noqa
                 return self._send_json(500, {'ok': False, 'error': '启动扫描失败：%s' % e})
         if u.path != '/__save':

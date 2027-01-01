@@ -851,6 +851,12 @@ header .rv{transition-duration:1s}
 .bag-auto .mini-note{margin-left:auto;max-width:520px;text-align:right}
 .bag-auto.manual .mini-note{margin-left:0;max-width:none;text-align:left;font-size:13px;line-height:1.6}
 .bag-auto .ba-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bag-auto .ba-num{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);padding:6px 10px;border-radius:11px;background:#fff;border:1px solid rgba(0,113,227,.18);cursor:text;user-select:none}
+.bag-auto .ba-num:focus-within{border-color:rgba(0,113,227,.55)}
+.bag-auto .ba-num input{width:64px;border:none;outline:none;background:transparent;font:inherit;color:var(--ink);font-variant-numeric:tabular-nums;padding:0;text-align:center}
+.bag-auto .ba-num input::-webkit-outer-spin-button,.bag-auto .ba-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.bag-auto .ba-num input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.bag-auto.manual .ba-num{display:none}
 .bag-auto .ba-list:empty{display:none}
 .bag-auto .ba-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;text-align:left;padding:9px 12px;border-radius:11px;background:#fff;border:1px solid transparent;cursor:pointer;font-size:13px;color:var(--ink);transition:border-color .15s var(--ease),transform .15s var(--ease-out)}
 .bag-auto .ba-item:hover{border-color:rgba(0,113,227,.4)}
@@ -964,6 +970,8 @@ header .rv{transition-duration:1s}
 @media (max-width:700px){
   .bag-drop{padding:20px 12px}
   .bag-auto .mini-note{margin-left:0;flex-basis:100%;max-width:none;text-align:left}
+  .bag-auto .ba-num{flex:0 0 auto;padding:7px 11px}
+  .bag-auto .ba-num input{width:70px}
   .bag-auto .ba-item em{margin-left:0;flex-basis:100%;text-align:left}
   .bag-bar .mini-note{margin-left:0;flex-basis:100%;max-width:none}
   .bag-piece{grid-template-columns:64px minmax(0,1fr)}
@@ -1176,6 +1184,7 @@ header .rv{transition-duration:1s}
     <div class="bag-auto" id="bagAuto" style="display:none">
       <div class="ba-row">
         <button class="btn small primary" id="btnBagScan" type="button">一键扫描（自动下载 yas）</button>
+        <label class="ba-num" for="bagAutoNum" title="游戏圣遗物界面右上角「X/3000」里的 X（先筛选品质 4★+5★）。留空 = yas 自动识别；翻页停不下来或缺件就填它">总数<input id="bagAutoNum" type="number" inputmode="numeric" min="1" max="3000" step="1" placeholder="自动"></label>
         <button class="btn small" id="btnBagFind" type="button">重新查找导出文件</button>
         <span class="mini-note" id="bagAutoNote">在本机自动找扫描器导出的 JSON，点一下直接导入</span>
       </div>
@@ -1203,10 +1212,12 @@ header .rv{transition-duration:1s}
       <div>
         <p>游戏和 Enka 都不提供背包数据（展柜只返回已装备的 12 人），整背包要靠<b>截屏识别</b>的扫描器导出一次。用 exe（或「启动服务.bat」）打开本页面时，上面就是全自动的：</p>
         <ol>
+          <li>先在游戏里打开「背包 → 圣遗物」，点右上角筛选，<b>品质勾 4★ 和 5★</b>（扫描器只认 4★/5★，不筛选数量会统计进 3★ 以下，容易对不上），列表<b>拉到最顶</b>，记下右上角「圣遗物 <b>X</b>/3000」里的 X。</li>
           <li>点「<b>一键扫描（自动下载 yas）</b>」。首次会用开源扫描器 <b>yas</b>（GitHub：<code>1803233552/yas</code>，截屏识别 + 自动滚页，不读游戏内存、不改游戏文件），自动下载约 51 MB 到工具目录 <code>tools</code>，只下这一次；弹出「用户账户控制」点「是」。</li>
-          <li>在游戏里切到「背包 → 圣遗物」并拉到最顶（简体中文客户端、16:9 分辨率，如 1920×1080，键鼠操作）。</li>
-          <li>扫描时别动鼠标键盘（扫描器窗口里右键可中止）；扫完页面自动导入并给出最优搭配，结果同时存在 <code>tools\scan\good.json</code>。</li>
+          <li>把 X 填到上面的「<b>总数</b>」框再点扫描最稳（yas 自己认数量的 OCR 偶尔会认错，认错就会一直翻页停不下来，或者提前停导致缺件）；填了数量翻够就自动停。留空让它自动认也行，出错再填。</li>
+          <li>扫描时别动鼠标键盘（扫描器窗口里<b>右键可中止</b>）；扫完页面自动导入并给出最优搭配，结果同时存在 <code>tools\scan\good.json</code>。</li>
         </ol>
+        <p>翻到最底下还一直翻：在游戏窗口里<b>按鼠标右键</b>中止（已扫到的会导出），把右上角的 X 填进「总数」再扫一次。扫完件数比你填的少，多半是翻页出错或数量没对上，重新扫一次即可。</p>
         <p>不想自动扫描也行：在自己装的扫描工具里导出 GOOD JSON（yas / 天目 / 胡桃工具箱 / Genshin Optimizer 都可以），再用上面的框选文件、拖放或粘贴导入。</p>
       </div>
     </details>
@@ -18085,10 +18096,22 @@ function bagInvalidate(){
 }
 
 /* ---------- 本机自动读取 / 一键扫描（仅通过 exe / 本地服务打开页面时可用） ---------- */
-var BAG_AUTO = { on: false, files: [], tools: {}, busy: false, findAt: 0, takeAt: 0,
+var BAG_AUTO = { on: false, files: [], tools: {}, busy: false, findAt: 0, takeAt: 0, num: 0,
   scanPoll: null, scanState: 'idle', scanLabel: '一键扫描（自动下载 yas）', handledId: 0 };
 
 function bagAutoSetNote(t){ var el = $('bagAutoNote'); if (el) el.textContent = t; }
+
+/* 「总数」输入框：yas 靠 OCR 认游戏背包右上角「X/3000」决定翻多少页，认错就会一直翻页或缺件；
+   用户手动填 X 时启动参数带 --number N，翻够即停。0 / 空 = 自动识别。 */
+function bagAutoNumGet(){
+  var el = $('bagAutoNum'); if (!el) return 0;
+  var v = parseInt(String(el.value || '').trim(), 10);
+  if (!isFinite(v) || v <= 0) v = 0;
+  if (v > 3000) v = 3000;
+  BAG_AUTO.num = v;
+  try { localStorage.setItem('sy_bag_num', String(v)); } catch(e){}
+  return v;
+}
 
 function bagAutoIsActive(st){
   return st === 'preparing' || st === 'downloading' || st === 'starting' || st === 'scanning';
@@ -18154,7 +18177,14 @@ function bagAutoTake(file){
       return;
     }
     BAG_AUTO.busy = false;
-    bagAutoSetNote('已自动读取 ' + file.name + '（' + (file.time || '') + ' · ' + file.count + ' 件），开始分析…');
+    var note = '已自动读取 ' + file.name + '（' + (file.time || '') + ' · ' + file.count + ' 件），开始分析…';
+    if (BAG_AUTO.num > 0 && file.count !== BAG_AUTO.num){
+      note = '扫到 ' + file.count + ' 件，和你填的总数 ' + BAG_AUTO.num + ' 件对不上（差 ' + Math.abs(BAG_AUTO.num - file.count) + ' 件）。'
+        + (file.count < BAG_AUTO.num ? '多半是翻页出错或游戏里没筛选 4★+5★：把游戏列表筛选品质 4★+5★、确认右上角数量后再扫一次。'
+                                    : '游戏里右上角数量可能不是 ' + BAG_AUTO.num + '（比如没筛选 4★+5★），核对后再扫。')
+        + ' 先看下面的分析结果。';
+    }
+    bagAutoSetNote(note);
     setTimeout(function(){ if (!BAG_OPT.running) runBagOptimize(); }, 80);
   }).catch(function(e){
     BAG_AUTO.busy = false;
@@ -18203,12 +18233,17 @@ function bagAutoScanClick(){
       .catch(function(){});
     return;
   }
+  var num = bagAutoNumGet();
   var scan = $('btnBagScan'); if (scan){ scan.disabled = true; scan.textContent = '正在准备…'; }
-  fetch('/__bag_scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start' }) })
+  fetch('/__bag_scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', number: num }) })
     .then(function(r){ return r.json(); }).then(function(st){
       if (!st || !st.ok){ bagAutoSetScanBtn(); bagAutoSetNote((st && st.error) || '启动失败'); return; }
       BAG_AUTO.handledId = 0;
       bagAutoApplyScan(st);
+      if (num > 0 && !(st.number > 0)){
+        /* 服务端没认下这个数量（可能是旧版服务），yas 会退回自动识别 */
+        bagAutoSetNote('注意：本地服务没接「总数」参数（可能不是最新版），yas 会自己认数量，认错就会一直翻页或缺件；建议更新到最新版 exe。');
+      }
       if (bagAutoIsActive(st.state)) bagAutoPollScan();
     }).catch(function(e){
       bagAutoSetScanBtn();
@@ -18270,6 +18305,13 @@ function initBagAuto(){
   var box = $('bagAuto'); if (box){ box.style.display = ''; box.classList.remove('manual'); }
   $('btnBagScan').addEventListener('click', bagAutoScanClick);
   $('btnBagFind').addEventListener('click', function(){ bagAutoFind(false); });
+  var numIn = $('bagAutoNum');
+  if (numIn){
+    try { numIn.value = localStorage.getItem('sy_bag_num') || ''; } catch(e){}
+    bagAutoNumGet();
+    numIn.addEventListener('input', bagAutoNumGet);
+    numIn.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); bagAutoScanClick(); } });
+  }
   $('bagAutoList').addEventListener('click', function(e){
     var btn = e.target && e.target.closest ? e.target.closest('.ba-item') : null;
     if (!btn) return;
