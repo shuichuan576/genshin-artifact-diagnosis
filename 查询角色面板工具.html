@@ -849,6 +849,7 @@ header .rv{transition-duration:1s}
 .bag-auto{margin-bottom:12px;padding:12px 14px;border-radius:16px;background:var(--accent-l);border:1px solid rgba(0,113,227,.16)}
 .bag-auto .ba-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .bag-auto .mini-note{margin-left:auto;max-width:520px;text-align:right}
+.bag-auto.manual .mini-note{margin-left:0;max-width:none;text-align:left;font-size:13px;line-height:1.6}
 .bag-auto .ba-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .bag-auto .ba-list:empty{display:none}
 .bag-auto .ba-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;text-align:left;padding:9px 12px;border-radius:11px;background:#fff;border:1px solid transparent;cursor:pointer;font-size:13px;color:var(--ink);transition:border-color .15s var(--ease),transform .15s var(--ease-out)}
@@ -1174,7 +1175,7 @@ header .rv{transition-duration:1s}
     <h2><em>04</em>背包圣遗物<small>导入扫描文件，只在本机浏览器里解析</small></h2>
     <div class="bag-auto" id="bagAuto" style="display:none">
       <div class="ba-row">
-        <button class="btn small primary" id="btnBagScan" type="button" style="display:none">启动 yas 扫描</button>
+        <button class="btn small primary" id="btnBagScan" type="button">一键扫描（自动下载 yas）</button>
         <button class="btn small" id="btnBagFind" type="button">重新查找导出文件</button>
         <span class="mini-note" id="bagAutoNote">在本机自动找扫描器导出的 JSON，点一下直接导入</span>
       </div>
@@ -1198,15 +1199,15 @@ header .rv{transition-duration:1s}
     <div class="qhint" id="bagMsg" style="display:none"></div>
     <div id="bagSummary" class="bag-sum"></div>
     <details class="bag-howto">
-      <summary>还没有 JSON？怎么获取</summary>
+      <summary>怎么扫描背包？点「一键扫描」就行</summary>
       <div>
-        <p>游戏和 Enka 都不提供背包数据（展柜只返回已装备的 12 人），整背包只能靠「屏幕识别」的扫描器导出一次。扫描器只截图识别并自动滚页，不读游戏内存：</p>
+        <p>游戏和 Enka 都不提供背包数据（展柜只返回已装备的 12 人），整背包要靠<b>截屏识别</b>的扫描器导出一次。用 exe（或「启动服务.bat」）打开本页面时，上面就是全自动的：</p>
         <ol>
-          <li><b>yas</b>（推荐，快）：GitHub 搜 <code>benben369/yas</code> 下载 <code>yas.exe</code> 或 <code>yas_artifact.exe</code>；游戏切到「背包 → 圣遗物」并拉到最顶，双击运行 yas，扫完在运行目录生成 <code>good.json</code>。</li>
-          <li><b>天目 Amenoma</b>：GitHub 搜 <code>daydreaming666/Amenoma</code>，同样切到圣遗物背包页点开始扫描，结果在运行目录 <code>artifacts.GOOD.json</code>。</li>
-          <li><b>胡桃工具箱</b>：圣遗物页 → 导出 GOOD。</li>
+          <li>点「<b>一键扫描（自动下载 yas）</b>」。首次会用开源扫描器 <b>yas</b>（GitHub：<code>1803233552/yas</code>，截屏识别 + 自动滚页，不读游戏内存、不改游戏文件），自动下载约 51 MB 到工具目录 <code>tools</code>，只下这一次；弹出「用户账户控制」点「是」。</li>
+          <li>在游戏里切到「背包 → 圣遗物」并拉到最顶（简体中文客户端、16:9 分辨率，如 1920×1080，键鼠操作）。</li>
+          <li>扫描时别动鼠标键盘（扫描器窗口里右键可中止）；扫完页面自动导入并给出最优搭配，结果同时存在 <code>tools\scan\good.json</code>。</li>
         </ol>
-        <p>用 exe 或「启动服务.bat」打开本页面时，上方会出现「自动读取」区域：自动列出本机找到的导出文件，还能一键启动本机的 yas，扫完自动导入并分析。</p>
+        <p>不想自动扫描也行：在自己装的扫描工具里导出 GOOD JSON（yas / 天目 / 胡桃工具箱 / Genshin Optimizer 都可以），再用上面的框选文件、拖放或粘贴导入。</p>
       </div>
     </details>
   </section>
@@ -18083,10 +18084,22 @@ function bagInvalidate(){
   if ($('optHint') && BAG.items.length) $('optHint').textContent = '设置已变更，点「分析最优搭配」重新计算';
 }
 
-/* ---------- 本机自动读取（仅通过 exe / 本地服务打开页面时可用） ---------- */
-var BAG_AUTO = { on: false, files: [], tools: {}, timer: null, kill: null, busy: false, findAt: 0, takeAt: 0, scanLabel: '启动 yas 扫描' };
+/* ---------- 本机自动读取 / 一键扫描（仅通过 exe / 本地服务打开页面时可用） ---------- */
+var BAG_AUTO = { on: false, files: [], tools: {}, busy: false, findAt: 0, takeAt: 0,
+  scanPoll: null, scanState: 'idle', scanLabel: '一键扫描（自动下载 yas）', handledId: 0 };
 
 function bagAutoSetNote(t){ var el = $('bagAutoNote'); if (el) el.textContent = t; }
+
+function bagAutoIsActive(st){
+  return st === 'preparing' || st === 'downloading' || st === 'starting' || st === 'scanning';
+}
+
+function bagAutoSetScanBtn(){
+  var scan = $('btnBagScan'); if (!scan) return;
+  scan.style.display = '';
+  scan.disabled = false;
+  scan.textContent = bagAutoIsActive(BAG_AUTO.scanState) ? '停止等待扫描' : BAG_AUTO.scanLabel;
+}
 
 function bagAutoFind(silent){
   if (!BAG_AUTO.on) return;
@@ -18098,45 +18111,36 @@ function bagAutoFind(silent){
       if (!silent) bagAutoSetNote((j && j.error) || '查找失败');
       return;
     }
-    /* 查找期间用户已经点了导入 / 进入等待扫描：这次结果只更新列表，不覆盖提示文字 */
-    var stale = BAG_AUTO.busy || !!BAG_AUTO.timer || BAG_AUTO.takeAt >= reqAt;
+    /* 查找期间用户已经点了导入 / 开始扫描：这次结果只更新列表，不覆盖提示文字 */
+    var stale = BAG_AUTO.busy || bagAutoIsActive(BAG_AUTO.scanState) || BAG_AUTO.takeAt >= reqAt;
     BAG_AUTO.files = j.files || [];
     BAG_AUTO.tools = j.tools || {};
-    var scan = $('btnBagScan');
-    if (scan && !BAG_AUTO.timer){
-      if (BAG_AUTO.tools.yas || BAG_AUTO.tools.amenoma){
-        BAG_AUTO.scanLabel = BAG_AUTO.tools.yas ? '启动 yas 扫描' : '打开天目扫描';
-        scan.style.display = ''; scan.textContent = BAG_AUTO.scanLabel;
-      } else {
-        scan.style.display = 'none';
-      }
-    }
+    BAG_AUTO.scanLabel = BAG_AUTO.tools.yas ? '启动 yas 扫描'
+      : (BAG_AUTO.tools.amenoma ? '打开天目扫描' : '一键扫描（自动下载 yas）');
+    bagAutoSetScanBtn();
     if (BAG_AUTO.files.length){
       box.innerHTML = BAG_AUTO.files.map(function(f, i){
         return '<button class="ba-item" type="button" data-bi="' + i + '" title="' + esc(f.path) + '">'
           + '<b>' + esc(f.name) + '</b><span>' + esc(f.time || '') + ' · ' + f.count + ' 件</span><em>' + esc(f.dir || '') + '</em></button>';
       }).join('');
-      if (!stale) bagAutoSetNote('找到 ' + BAG_AUTO.files.length + ' 个导出文件，点一下直接导入并分析');
+      if (!stale) bagAutoSetNote('找到 ' + BAG_AUTO.files.length + ' 个导出文件，点一下直接导入并分析；也可以点左边「' + BAG_AUTO.scanLabel + '」重新扫一次');
     } else {
-      var hasTool = !!(BAG_AUTO.tools.yas || BAG_AUTO.tools.amenoma);
-      box.innerHTML = '<div class="ba-empty">本机还没找到扫描器导出的 GOOD JSON：'
-        + (hasTool ? '点「' + esc(BAG_AUTO.scanLabel) + '」，' : '')
-        + '或按下方「还没有 JSON？怎么获取」扫描一次。</div>';
+      box.innerHTML = '<div class="ba-empty">本机还没找到扫描器导出的 GOOD JSON。点左边的「' + esc(BAG_AUTO.scanLabel) + '」：'
+        + (BAG_AUTO.tools.yas || BAG_AUTO.tools.amenoma ? '' : '本机没有 yas 会先自动下载（约 51MB，只下这一次）；')
+        + '启动后在游戏里打开「背包 → 圣遗物」并拉到最顶，扫完自动导入并分析。</div>';
       if (!stale) bagAutoSetNote('自动查找已开启');
     }
   }).catch(function(){ if (!silent) bagAutoSetNote('自动查找失败'); });
 }
 
-function bagAutoStopWait(msg){
-  if (BAG_AUTO.timer){ clearInterval(BAG_AUTO.timer); BAG_AUTO.timer = null; }
-  if (BAG_AUTO.kill){ clearTimeout(BAG_AUTO.kill); BAG_AUTO.kill = null; }
-  var scan = $('btnBagScan');
-  if (scan){ scan.disabled = false; scan.textContent = BAG_AUTO.scanLabel; }
-  if (msg !== undefined) bagAutoSetNote(msg);
+function bagAutoStopPoll(){
+  if (BAG_AUTO.scanPoll){ clearInterval(BAG_AUTO.scanPoll); BAG_AUTO.scanPoll = null; }
 }
 
 function bagAutoTake(file){
-  bagAutoStopWait();
+  bagAutoStopPoll();
+  BAG_AUTO.scanState = 'idle';
+  bagAutoSetScanBtn();
   BAG_AUTO.busy = true;
   BAG_AUTO.takeAt = Date.now();
   bagAutoSetNote('正在读取 ' + file.name + '（' + file.count + ' 件）…');
@@ -18158,57 +18162,114 @@ function bagAutoTake(file){
   });
 }
 
-function bagAutoLaunch(){
-  if (BAG_AUTO.timer){ bagAutoStopWait('已停止等待扫描结果'); return; }
-  var tool = BAG_AUTO.tools.yas ? 'yas' : (BAG_AUTO.tools.amenoma ? 'amenoma' : '');
-  if (!tool) return;
-  var scan = $('btnBagScan');
-  if (scan){ scan.disabled = true; scan.textContent = '正在启动…'; }
-  fetch('/__bag_launch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: tool }) })
-    .then(function(r){ return r.json(); }).then(function(j){
-      if (!j || !j.ok){
-        if (scan){ scan.disabled = false; scan.textContent = BAG_AUTO.scanLabel; }
-        bagAutoSetNote((j && j.error) || '启动失败');
-        return;
-      }
-      var t0 = Number(j.started) || (Date.now() / 1000);
-      if (scan){ scan.disabled = false; scan.textContent = '停止等待扫描'; }
-      bagAutoSetNote((j.name || tool) + ' 已启动：把游戏切到「背包 → 圣遗物」拉到最顶，扫完会自动导入并分析。');
-      BAG_AUTO.timer = setInterval(function(){
-        fetch('/__bag_find', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(o){
-          if (!o || !o.ok || !BAG_AUTO.timer) return;
-          var hit = null;
-          (o.files || []).forEach(function(f){
-            if (f.mtime >= t0 - 1.5 && f.count > 0 && (!hit || f.mtime > hit.mtime)) hit = f;
-          });
-          if (hit) bagAutoTake(hit);
-        }).catch(function(){});
-      }, 2000);
-      BAG_AUTO.kill = setTimeout(function(){
-        bagAutoStopWait('等了 15 分钟还没出现新的导出文件，已停止等待；扫完点「重新查找导出文件」即可。');
-      }, 15 * 60 * 1000);
+function bagAutoApplyScan(st){
+  if (!st || !st.ok) return;
+  BAG_AUTO.scanState = st.state || 'idle';
+  if (st.tool && st.tool.path){
+    /* 下载好 / 找到的扫描器记下来，按钮文字马上从「自动下载」变成「启动 yas 扫描」 */
+    BAG_AUTO.tools.yas = st.tool;
+    BAG_AUTO.scanLabel = '启动 yas 扫描';
+  }
+  bagAutoSetScanBtn();
+  if (bagAutoIsActive(BAG_AUTO.scanState)){
+    if (st.msg) bagAutoSetNote(st.msg);
+  } else if (BAG_AUTO.scanState === 'done' && st.file){
+    bagAutoStopPoll();
+    if (st.started !== BAG_AUTO.handledId){
+      BAG_AUTO.handledId = st.started;
+      bagAutoTake(st.file);
+    }
+  } else if (BAG_AUTO.scanState === 'error' || BAG_AUTO.scanState === 'timeout'){
+    bagAutoStopPoll();
+    if (st.msg) bagAutoSetNote(st.msg);
+  }
+}
+
+function bagAutoPollScan(){
+  if (BAG_AUTO.scanPoll) return;
+  BAG_AUTO.scanPoll = setInterval(function(){
+    fetch('/__bag_scan', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(st){
+      if (!st || !st.ok) return;
+      if (!bagAutoIsActive(st.state) && st.state !== 'done') bagAutoStopPoll();
+      bagAutoApplyScan(st);
+    }).catch(function(){});
+  }, 600);
+}
+
+function bagAutoScanClick(){
+  if (bagAutoIsActive(BAG_AUTO.scanState)){
+    fetch('/__bag_scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'stop' }) })
+      .then(function(r){ return r.json(); }).then(function(st){ bagAutoApplyScan(st); if (st && st.msg) bagAutoSetNote(st.msg); })
+      .catch(function(){});
+    return;
+  }
+  var scan = $('btnBagScan'); if (scan){ scan.disabled = true; scan.textContent = '正在准备…'; }
+  fetch('/__bag_scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start' }) })
+    .then(function(r){ return r.json(); }).then(function(st){
+      if (!st || !st.ok){ bagAutoSetScanBtn(); bagAutoSetNote((st && st.error) || '启动失败'); return; }
+      BAG_AUTO.handledId = 0;
+      bagAutoApplyScan(st);
+      if (bagAutoIsActive(st.state)) bagAutoPollScan();
     }).catch(function(e){
-      if (scan){ scan.disabled = false; scan.textContent = BAG_AUTO.scanLabel; }
+      bagAutoSetScanBtn();
       bagAutoSetNote('启动失败：' + (e && e.message ? e.message : e));
     });
 }
 
+/* 进入背包模式 / 页面加载时接上正在进行的扫描（reload 后不重复导入已经处理过的结果） */
+function bagAutoResume(skipDone){
+  if (!BAG_AUTO.on) return;
+  fetch('/__bag_scan', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(st){
+    if (!st || !st.ok) return;
+    BAG_AUTO.scanState = st.state || 'idle';
+    bagAutoSetScanBtn();
+    if (bagAutoIsActive(BAG_AUTO.scanState)){
+      bagAutoApplyScan(st);
+      bagAutoPollScan();
+    } else if (BAG_AUTO.scanState === 'done' && st.file){
+      if (skipDone){ BAG_AUTO.handledId = st.started; return; }
+      if (st.started !== BAG_AUTO.handledId){
+        BAG_AUTO.handledId = st.started;
+        bagAutoTake(st.file);
+      }
+    } else if (st.msg && (BAG_AUTO.scanState === 'error' || BAG_AUTO.scanState === 'timeout')){
+      bagAutoSetNote(st.msg);
+    }
+  }).catch(function(){});
+}
+
+function bagAutoShowManual(){
+  if (BAG_AUTO.on) return;
+  var box = $('bagAuto'); if (!box) return;
+  box.style.display = '';
+  box.classList.add('manual');
+  var scan = $('btnBagScan'), find = $('btnBagFind'), list = $('bagAutoList');
+  if (scan) scan.style.display = 'none';
+  if (find) find.style.display = 'none';
+  if (list) list.innerHTML = '';
+  bagAutoSetNote('自动扫描 / 自动读取需要从「查询角色面板工具.exe」（或 启动服务.bat）打开页面；现在是手动模式，下面选文件、拖放、粘贴 JSON 都能用。');
+}
+
 function bagAutoEnter(){
-  if (!BAG_AUTO.on) initBagAuto();
-  if (BAG_AUTO.on && Date.now() - BAG_AUTO.findAt > 2000) bagAutoFind(true);
+  if (!BAG_AUTO.on && window.__TOOL_LOCAL_BAG__) initBagAuto();
+  if (BAG_AUTO.on){
+    if (Date.now() - BAG_AUTO.findAt > 2000) bagAutoFind(true);
+    bagAutoResume(false);
+  } else {
+    bagAutoShowManual();
+  }
 }
-function bagAutoLeave(){
-  if (BAG_AUTO.timer || BAG_AUTO.kill) bagAutoStopWait('已停止等待扫描结果');
-}
+function bagAutoLeave(){ if (BAG_AUTO.scanPoll) bagAutoStopPoll(); }
 
 function initBagAuto(){
   /* 只有 exe / 启动服务（本地 Python 服务）托管的页面才会注入这个标记；
      注入脚本在 </body> 前执行，页面初始化时可能还没设上，DOMContentLoaded / 切到背包模式时再试 */
   if (BAG_AUTO.on || !window.__TOOL_LOCAL_BAG__) return;
   BAG_AUTO.on = true;
-  var box = $('bagAuto'); if (box) box.style.display = '';
+  BAG_AUTO.handledId = 0;
+  var box = $('bagAuto'); if (box){ box.style.display = ''; box.classList.remove('manual'); }
+  $('btnBagScan').addEventListener('click', bagAutoScanClick);
   $('btnBagFind').addEventListener('click', function(){ bagAutoFind(false); });
-  $('btnBagScan').addEventListener('click', bagAutoLaunch);
   $('bagAutoList').addEventListener('click', function(e){
     var btn = e.target && e.target.closest ? e.target.closest('.ba-item') : null;
     if (!btn) return;
@@ -18216,6 +18277,7 @@ function initBagAuto(){
     if (f) bagAutoTake(f);
   });
   bagAutoFind(true);
+  bagAutoResume(true);
 }
 
 /* ---------- 背包配装：事件绑定（由 init 调用） ---------- */
@@ -18303,6 +18365,7 @@ function initBag(){
   if (!BAG_AUTO.on){
     document.addEventListener('DOMContentLoaded', initBagAuto);
     window.addEventListener('load', initBagAuto);
+    setTimeout(function(){ if (!BAG_AUTO.on) bagAutoShowManual(); }, 0);
   }
 }
 

@@ -18,6 +18,9 @@
 - 背包自动读取（仅本机回环地址可访问）：/__bag_find 在桌面 / 下载 / 文档 / 工具目录里找 yas、天目等扫描器
   导出的 GOOD JSON 和扫描器程序；/__bag_file 读取指定的导出文件（仅限搜索目录内、能识别为圣遗物 JSON 的文件）；
   /__bag_launch 启动本机的 yas / 天目扫描器，页面轮询到新导出的文件后自动导入并分析。
+- 背包一键扫描（仅本机回环地址可访问）：/__bag_scan 自动用开源扫描器 yas（github.com/1803233552/yas，
+  截屏识别，不读游戏内存）：本机没有就首次从 GitHub 发布页（经国内可用的镜像）下载到 <工具目录>/tools，
+  校验 sha256 后以管理员身份启动并导出 GOOD 到 <工具目录>/tools/scan/good.json，页面轮询进度并自动导入分析。
 
 参数：--no-browser（或环境变量 TOOL_NO_BROWSER=1）不打开任何界面，只跑服务（自动化测试用）；
       --browser（或 TOOL_FORCE_BROWSER=1）跳过应用窗口，直接用默认浏览器打开。
@@ -26,6 +29,7 @@
 日志写在 %LOCALAPPDATA%\\GenshinArtifactTool\\launcher.log。本脚本只用标准库。
 """
 import base64
+import hashlib
 import http.server
 import json
 import os
@@ -41,7 +45,7 @@ import urllib.request
 import webbrowser
 
 APP_NAME = '查询角色面板工具'
-APP_VERSION = '1.5.0'
+APP_VERSION = '1.6.0'
 HTML_NAME = '查询角色面板工具.html'
 HOST = '127.0.0.1'
 PORT = 8765
@@ -264,6 +268,9 @@ def _bag_roots():
     cands.append(resource_dir())
     cands.append(os.path.dirname(os.path.abspath(sys.executable)))
     cands.append(os.getcwd())
+    td = _bag_tool_dir(False)  # 一键扫描下载的 yas 与导出的 good.json 所在目录
+    if td:
+        cands.append(td)
     for extra in os.environ.get('TOOL_BAG_DIRS', '').split(';'):
         extra = extra.strip()
         if extra:
@@ -396,26 +403,334 @@ def bag_read_file(path):
         return f.read()
 
 
+# ---- 一键自动扫描：自动下载开源扫描器 yas（首次）→ 提权启动 → 轮询导出的 good.json ----
+# yas 开源仓库：https://github.com/1803233552/yas（截屏 OCR 识别 + 自动滚页，不读游戏内存、不改游戏文件）
+BAG_YAS_REPO = '1803233552/yas'
+BAG_YAS_VERSION = 'v0.1.30'
+BAG_YAS_ASSET = 'yas_artifact_v0.1.30.exe'
+BAG_YAS_SHA256 = 'ba4ac8d9f15fa3d85cbb5336109f002c0d8b204d7d88463502739ab6fe1d42e0'
+# GitHub 直连在国内经常连不上，按顺序试镜像（镜像只转发 github.com 的发布包），最后才直连
+BAG_MIRRORS = ('https://ghproxy.net/', 'https://gh-proxy.com/', 'https://ghfast.top/', '')
+
+_BAG_SCAN = {'state': 'idle', 'msg': '', 'file': None, 'tool': None, 'started': 0, 'dl': None}
+_BAG_SCAN_RUN = {'gen': 0}
+_BAG_SCAN_LOCK = threading.Lock()
+
+
+class _BagCancelled(Exception):
+    pass
+
+
+def _bag_base_dir():
+    """工具目录：打包后为 exe 所在目录，源码运行为 launcher.py 所在目录（放下载的扫描器 / 扫描结果）。
+    TOOL_BAG_BASE 可覆盖（测试 / 便携用法）。"""
+    custom = os.environ.get('TOOL_BAG_BASE', '').strip()
+    if custom:
+        return custom
+    if getattr(sys, 'frozen', False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def _bag_tool_dir(create=True):
+    """<工具目录>/tools；不可写时退到 %LOCALAPPDATA%\\查询角色面板工具\\tools。"""
+    cands = [os.path.join(_bag_base_dir(), 'tools')]
+    la = os.environ.get('LOCALAPPDATA')
+    if la:
+        cands.append(os.path.join(la, APP_NAME, 'tools'))
+    for d in cands:
+        if create:
+            try:
+                os.makedirs(d, exist_ok=True)
+                return d
+            except Exception:
+                continue
+        elif os.path.isdir(d):
+            return d
+    return cands[0] if create else None
+
+
+def _bag_scan_dir():
+    d = os.path.join(_bag_tool_dir(True), 'scan')
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return d
+
+
+def _bag_http_json(url, timeout=8):
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/vnd.github+json'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode('utf-8', 'ignore'))
+
+
+def _bag_yas_release():
+    """查 yas 最新发布；API 不通时用内置的 v0.1.30。返回 (version, asset, url, sha256)。"""
+    fallback = (BAG_YAS_VERSION, BAG_YAS_ASSET,
+                'https://github.com/%s/releases/download/%s/%s' % (BAG_YAS_REPO, BAG_YAS_VERSION, BAG_YAS_ASSET),
+                BAG_YAS_SHA256)
+    try:
+        j = _bag_http_json('https://api.github.com/repos/%s/releases/latest' % BAG_YAS_REPO)
+        for a in j.get('assets') or []:
+            nm = str(a.get('name') or '')
+            if nm.startswith('yas_artifact') and nm.lower().endswith('.exe') and a.get('browser_download_url'):
+                sha = str(a.get('digest') or '')
+                sha = sha.split(':', 1)[1] if sha.lower().startswith('sha256:') else ''
+                return str(j.get('tag_name') or ''), nm, a['browser_download_url'], sha
+    except Exception:
+        pass
+    return fallback
+
+
+def _bag_download(url, dest, sha, progress=None, min_size=8 * 1024 * 1024):
+    """下载到 dest.part → 校验大小与 sha256 → 原子改名。progress(done, total) 可抛 _BagCancelled 中止。"""
+    tmp = dest + '.part'
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    h = hashlib.sha256()
+    done = 0
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r, open(tmp, 'wb') as f:
+            total = int(r.headers.get('Content-Length') or 0)
+            while True:
+                chunk = r.read(1 << 18)
+                if not chunk:
+                    break
+                f.write(chunk)
+                h.update(chunk)
+                done += len(chunk)
+                if progress:
+                    progress(done, total)
+        if done < min_size:
+            raise ValueError('文件太小（%d 字节）' % done)
+        if sha and h.hexdigest().lower() != sha.lower():
+            raise ValueError('sha256 校验不通过（文件被篡改或下载不完整）')
+        os.replace(tmp, dest)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def bag_ensure_yas(progress=None):
+    """确保有 yas 扫描器：本机已有直接用；否则从 GitHub 发布页（经镜像）下载到 <工具目录>/tools。"""
+    info = bag_find().get('tools', {}).get('yas')
+    if info:
+        return info
+    d = _bag_tool_dir(True)
+    dest = os.path.join(d, 'yas_artifact.exe')
+    if os.path.isfile(dest) and os.path.getsize(dest) >= 8 * 1024 * 1024:
+        return {'path': dest, 'name': 'yas_artifact.exe', 'dir': d}
+    ver, asset, url, sha = _bag_yas_release()
+    errs = []
+    for pre in BAG_MIRRORS:
+        try:
+            _bag_download(pre + url, dest, sha, progress)
+        except _BagCancelled:
+            raise
+        except Exception as e:  # noqa
+            errs.append('%s %s' % (pre or 'GitHub 直连', str(e)[:70]))
+            continue
+        try:
+            with open(os.path.join(d, 'yas.info'), 'w', encoding='utf-8') as f:
+                json.dump({'version': ver, 'asset': asset, 'sha256': sha, 'url': url, 'at': time.time()}, f)
+        except Exception:
+            pass
+        note('已下载扫描器 yas %s：%s' % (ver, dest))
+        return {'path': dest, 'name': 'yas_artifact.exe', 'dir': d}
+    raise RuntimeError('yas 扫描器下载失败（镜像和 GitHub 直连都没成功）：' + '；'.join(errs[-2:]))
+
+
+def _bag_spawn_scanner(exe, params, cwd):
+    """以管理员身份启动扫描器（yas 要求管理员权限，会弹 UAC 窗口，用户点「是」）。返回 (ok, 错误文案)。"""
+    if os.name != 'nt':
+        try:
+            subprocess.Popen(([exe] + params.split()) if params else [exe], cwd=cwd, close_fds=True)
+            return True, ''
+        except Exception as e:  # noqa
+            return False, '启动失败：%s' % e
+    try:
+        import ctypes
+        r = ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, params, cwd, 1)
+    except Exception as e:  # noqa
+        return False, '启动失败：%s' % e
+    if int(r) > 32:
+        return True, ''
+    if int(r) in (5, 1223):
+        return False, '没拿到管理员权限：弹出的「用户账户控制」要点「是」，点取消就没法启动扫描器。'
+    return False, '启动扫描器失败（错误码 %d）' % int(r)
+
+
+def _bag_scanner_running(name):
+    """扫描器进程是否还在（tasklist 查不到就当作在运行，不误报）。"""
+    try:
+        flags = 0x08000000 if os.name == 'nt' else 0
+        r = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq %s' % name, '/NH'],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=6, creationflags=flags)
+        out = (r.stdout or b'').decode('mbcs' if os.name == 'nt' else 'utf-8', 'ignore')
+        return name.lower() in out.lower()
+    except Exception:
+        return True
+
+
+def _bag_scanner_cmd(tool, scan_dir):
+    """返回 (params, cwd)：yas 导出 GOOD 到 scan_dir；天目不带参数（cwd 用程序目录）。"""
+    name = os.path.basename(tool['path']).lower()
+    if 'amenoma' in name:
+        return '', tool.get('dir') or os.path.dirname(tool['path'])
+    params = '--format good --output-dir "%s"' % scan_dir
+    if 'artifact' not in name:  # 整合版 yas.exe 需要 genshin 子命令
+        params = 'genshin ' + params
+    return params, scan_dir
+
+
 def bag_launch(tool):
-    """启动本机的 yas / 天目扫描器（路径只取自 bag_find 的结果，不接受任意命令）。"""
+    """启动本机的 yas / 天目扫描器（路径只取自 bag_find / 下载结果，不接受任意命令）。"""
     t = str(tool or '')
     if t not in ('yas', 'amenoma'):
         return {'ok': False, 'error': '不支持的扫描器'}
-    info = bag_find().get('tools', {}).get(t)
-    if not info:
-        name = 'yas' if t == 'yas' else '天目（Amenoma）'
-        return {'ok': False, 'error': '在本机没找到 %s：把它的 exe 放到桌面 / 下载 / 工具目录后再试' % name}
-    args = [info['path']]
-    if t == 'yas' and 'artifact' not in info['name'].lower():
-        args.append('genshin')
-    try:
-        subprocess.Popen(args, cwd=os.path.dirname(info['path']), close_fds=True)
-    except PermissionError:
-        return {'ok': False, 'error': '启动被拒绝：请右键 %s →「以管理员身份运行」' % info['name']}
-    except Exception as e:  # noqa
-        return {'ok': False, 'error': '启动失败：%s' % e}
+    if t == 'yas':
+        try:
+            info = bag_ensure_yas()
+        except Exception as e:  # noqa
+            return {'ok': False, 'error': str(e)}
+    else:
+        info = bag_find().get('tools', {}).get('amenoma')
+        if not info:
+            return {'ok': False, 'error': '在本机没找到天目（Amenoma）：把 Amenoma.exe 放到桌面 / 下载 / 工具目录后再试'}
+    params, cwd = _bag_scanner_cmd(info, _bag_scan_dir())
+    ok, err = _bag_spawn_scanner(info['path'], params, cwd)
+    if not ok:
+        return {'ok': False, 'error': err}
     note('已启动扫描器：%s' % info['path'])
     return {'ok': True, 'tool': t, 'name': info['name'], 'started': time.time()}
+
+
+def bag_scan_status():
+    with _BAG_SCAN_LOCK:
+        out = dict(_BAG_SCAN)
+    out['ok'] = True
+    return out
+
+
+def bag_scan_start():
+    """开始一键扫描（后台线程：找/下载 yas → 提权启动 → 轮询 good.json）。重复点击不会重复启动。"""
+    with _BAG_SCAN_LOCK:
+        if _BAG_SCAN['state'] in ('preparing', 'downloading', 'starting', 'scanning'):
+            out = dict(_BAG_SCAN)
+        else:
+            _BAG_SCAN_RUN['gen'] += 1
+            gen = _BAG_SCAN_RUN['gen']
+            _BAG_SCAN.update(state='preparing', msg='正在查找本机扫描器…', file=None, tool=None,
+                             started=time.time(), dl=None)
+            out = None
+    if out is not None:
+        out['ok'] = True
+        return out
+    threading.Thread(target=_bag_scan_worker, args=(gen,), daemon=True).start()
+    return bag_scan_status()
+
+
+def bag_scan_stop():
+    with _BAG_SCAN_LOCK:
+        _BAG_SCAN_RUN['gen'] += 1
+        if _BAG_SCAN['state'] in ('preparing', 'downloading', 'starting', 'scanning'):
+            _BAG_SCAN.update(state='idle', msg='已停止等待扫描（扫描器窗口可以鼠标右键中止）', dl=None)
+    return bag_scan_status()
+
+
+def _bag_scan_set(gen, **kw):
+    with _BAG_SCAN_LOCK:
+        if _BAG_SCAN_RUN['gen'] != gen:
+            return False
+        _BAG_SCAN.update(**kw)
+        return True
+
+
+def _bag_scan_alive(gen):
+    with _BAG_SCAN_LOCK:
+        return _BAG_SCAN_RUN['gen'] == gen
+
+
+def _bag_dl_tracker(gen):
+    def cb(done, total):
+        with _BAG_SCAN_LOCK:
+            if _BAG_SCAN_RUN['gen'] != gen:
+                raise _BagCancelled()
+            _BAG_SCAN['dl'] = {'done': done, 'total': total}
+            _BAG_SCAN['msg'] = '正在下载开源扫描器 yas：%.0f MB%s（只下这一次，约 51 MB）…' % (
+                done / 1048576.0, (' / %.0f MB' % (total / 1048576.0)) if total else '')
+    return cb
+
+
+def _bag_scan_worker(gen):
+    try:
+        tool = bag_find().get('tools', {}).get('yas')
+        if not tool:
+            if not _bag_scan_set(gen, state='downloading', msg='本机没有 yas 扫描器，准备下载（约 51 MB，只下这一次）…'):
+                return
+            try:
+                tool = bag_ensure_yas(_bag_dl_tracker(gen))
+            except _BagCancelled:
+                return
+            except Exception as e:  # noqa
+                _bag_scan_set(gen, state='error', msg=str(e))
+                return
+        if not _bag_scan_alive(gen):
+            return
+        scan_dir = _bag_scan_dir()
+        params, cwd = _bag_scanner_cmd(tool, scan_dir)
+        t0 = time.time()
+        _bag_scan_set(gen, state='starting', tool=tool, started=t0, dl=None,
+                      msg='正在启动扫描器（弹出「用户账户控制」请点「是」）…')
+        ok, err = _bag_spawn_scanner(tool['path'], params, cwd)
+        if not ok:
+            _bag_scan_set(gen, state='error', msg=err)
+            return
+        if not _bag_scan_set(gen, state='scanning',
+                             msg='扫描器已启动：在游戏里打开「背包 → 圣遗物」并拉到最顶；扫描时别动鼠标，扫完自动导入并分析…'):
+            return
+        deadline = time.time() + 15 * 60
+        checks = 0
+        misses = 0
+        exe_name = os.path.basename(tool['path'])
+        while time.time() < deadline:
+            time.sleep(0.6)
+            if not _bag_scan_alive(gen):
+                return
+            hit = None
+            try:
+                for it in _bag_walk([scan_dir], ('.json',), 1, 200):
+                    if it['mtime'] < t0 - 2:
+                        continue
+                    n = bag_probe_json(it['path'])
+                    if n > 0 and (not hit or it['mtime'] > hit['mtime']):
+                        hit = {'path': it['path'], 'name': os.path.basename(it['path']), 'dir': scan_dir,
+                               'mtime': it['mtime'], 'time': time.strftime('%m-%d %H:%M', time.localtime(it['mtime'])),
+                               'size': it['size'], 'count': n}
+            except Exception:
+                pass
+            if hit:
+                _bag_scan_set(gen, state='done', file=hit,
+                              msg='已扫描到 %d 件圣遗物，正在导入并分析…' % hit['count'])
+                return
+            checks += 1
+            if os.name == 'nt' and checks % 3 == 0 and time.time() - t0 > 8:
+                if _bag_scanner_running(exe_name):
+                    misses = 0
+                else:
+                    misses += 1
+                    if misses >= 3:
+                        _bag_scan_set(gen, state='error',
+                                      msg='扫描器已退出，但没有导出 good.json：请确认游戏已打开并停在「背包 → 圣遗物」页最顶部'
+                                          '（简体中文客户端、16:9 分辨率，如 1920×1080），然后重新点一次扫描。')
+                        return
+        _bag_scan_set(gen, state='timeout',
+                      msg='等了 15 分钟还没出现导出的 good.json，已停止等待；扫完后点「重新查找导出文件」。')
+    except Exception as e:  # noqa
+        _bag_scan_set(gen, state='error', msg='扫描失败：%s' % e)
 
 
 # ---------------------------------------------------------------------------
@@ -546,6 +861,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception as e:  # noqa
                 return self._send_json(500, {'ok': False, 'error': '读取失败：%s' % e})
             return self._send_bytes(200, 'application/json; charset=utf-8', data)
+        if u.path == '/__bag_scan':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            return self._send_json(200, bag_scan_status())
         if u.path == '/favicon.ico':
             return self._send_favicon()
         if u.path == '/' or urllib.parse.unquote(u.path) == '/' + HTML_NAME:
@@ -597,7 +916,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path == '/__save':
             return self._save_file()
-        if u.path == '/__bag_launch':
+        if u.path in ('/__bag_launch', '/__bag_scan'):
             if not self._bag_local():
                 return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
             try:
@@ -608,7 +927,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 obj = json.loads((self.rfile.read(min(max(n, 0), 4096)) or b'{}').decode('utf-8', 'ignore'))
             except Exception:  # noqa
                 obj = {}
-            return self._send_json(200, bag_launch(obj.get('tool')))
+            if u.path == '/__bag_launch':
+                return self._send_json(200, bag_launch(obj.get('tool')))
+            return self._send_json(200, bag_scan_stop() if obj.get('action') == 'stop' else bag_scan_start())
         if u.path not in ('/__hello', '/__heartbeat', '/__bye', '/__wake'):
             return self._send_json(404, {'ok': False, 'error': 'not found'})
         try:

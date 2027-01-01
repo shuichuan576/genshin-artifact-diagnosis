@@ -187,6 +187,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception:  # noqa
                 pass
             return
+        if u.path == '/__bag_scan':
+            if not self._bag_local():
+                return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
+            if _bagmod is None:
+                return self._need_bagmod()
+            try:
+                return self._send_json(200, _bagmod.bag_scan_status())
+            except Exception as e:  # noqa
+                return self._send_json(500, {'ok': False, 'error': '查询扫描状态失败：%s' % e})
         if u.path == '/api/enka':
             qs = urllib.parse.parse_qs(u.query)
             uid = (qs.get('uid') or [''])[0].strip()
@@ -200,7 +209,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if u.path == '/__bag_launch':
+        if u.path in ('/__bag_launch', '/__bag_scan'):
             if not self._bag_local():
                 return self._send_json(403, {'ok': False, 'error': '仅限本机访问'})
             if _bagmod is None:
@@ -213,7 +222,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 obj = json.loads((self.rfile.read(min(max(n, 0), 4096)) or b'{}').decode('utf-8', 'ignore'))
             except Exception:  # noqa
                 obj = {}
-            return self._send_json(200, _bagmod.bag_launch(obj.get('tool')))
+            if u.path == '/__bag_launch':
+                return self._send_json(200, _bagmod.bag_launch(obj.get('tool')))
+            try:
+                if obj.get('action') == 'stop':
+                    return self._send_json(200, _bagmod.bag_scan_stop())
+                return self._send_json(200, _bagmod.bag_scan_start())
+            except Exception as e:  # noqa
+                return self._send_json(500, {'ok': False, 'error': '启动扫描失败：%s' % e})
         if u.path != '/__save':
             return self._send_json(404, {'ok': False, 'error': 'not found'})
         try:
