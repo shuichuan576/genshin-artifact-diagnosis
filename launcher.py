@@ -992,8 +992,11 @@ def _bag_spawn_helper(tool, scan_dir, num, gen):
         else:
             exe = sys.executable
             arg = '"%s" --bag-scan-helper' % os.path.abspath(sys.argv[0])
+        # 提权（runas）后的子进程可能不继承父进程环境变量，参数必须走命令行透传
+        import subprocess
+        args_txt = subprocess.list2cmdline([tool['path'], scan_dir, str(num), str(gen)])
         show = 1 if os.environ.get('TOOL_BAG_HELPER_SHOW') == '1' else 0
-        r = int(ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, arg,
+        r = int(ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, arg + ' ' + args_txt,
                                                     os.path.dirname(exe) or None, show))
     except Exception as e:  # noqa
         return False, '启动扫描 helper 失败：%s' % e
@@ -1122,14 +1125,26 @@ def _maybe_run_bag_helper():
         return False
     scan_dir = ''
     try:
-        yas = os.environ['TOOL_BAG_HELPER_YAS']
-        scan_dir = os.environ['TOOL_BAG_HELPER_SCAN']
-        num = int(os.environ.get('TOOL_BAG_HELPER_NUM') or 0)
-        gen = int(os.environ.get('TOOL_BAG_HELPER_GEN') or 0)
+        # 优先读命令行参数（提权进程不保证继承环境变量）；旧调用方式回退环境变量
+        i = sys.argv.index('--bag-scan-helper')
+        extra = sys.argv[i + 1:]
+        if len(extra) >= 4:
+            yas, scan_dir = extra[0], extra[1]
+            num, gen = int(extra[2]), int(extra[3])
+        else:
+            yas = os.environ['TOOL_BAG_HELPER_YAS']
+            scan_dir = os.environ['TOOL_BAG_HELPER_SCAN']
+            num = int(os.environ.get('TOOL_BAG_HELPER_NUM') or 0)
+            gen = int(os.environ.get('TOOL_BAG_HELPER_GEN') or 0)
         _bag_helper_scan(yas, scan_dir, num, gen)
     except Exception as e:  # noqa
-        if scan_dir:
-            _bag_status_write(scan_dir, {'gen': -1, 'phase': 'error', 'msg': '扫描 helper 异常：%s' % e})
+        # 必须写回状态，否则主进程只能干等 15 分钟（表现为「进游戏等半天没反应」）
+        try:
+            _bag_status_write(scan_dir or _bag_scan_dir(),
+                              {'gen': -1, 'phase': 'error',
+                               'msg': '扫描 helper 启动失败：%s' % e})
+        except Exception:
+            pass
     return True
 
 
@@ -1161,7 +1176,8 @@ def _bag_scan_worker(gen):
             # yas 走分屏 helper：每批只扫当前一屏（不翻页，绕开 yas 翻页跳屏丢件 / 尽头抽搐），
             # 批间 helper 自己滚屏并校验，合并去重后写 tools/scan/good.json。
             _bag_scan_set(gen, state='starting', tool=tool, started=t0, dl=None,
-                          msg='正在请求管理员权限（弹「用户账户控制」点「是」，全程只弹这一次）…')
+                          msg='正在请求管理员权限：先切出游戏点「用户账户控制」的「是」'
+                              '（全屏游戏可能挡住弹窗），再回游戏，全程只弹这一次…')
             ok, err = _bag_spawn_helper(tool, scan_dir, num, gen)
             if not ok:
                 _bag_scan_set(gen, state='error', msg=err)
@@ -1214,11 +1230,11 @@ def _bag_scan_worker(gen):
                               msg='已扫描到 %d 件圣遗物，正在导入并分析…' % hit['count'])
                 return
             checks += 1
-            if os.name == 'nt' and checks % 5 == 0 and time.time() - t0 > 20 and st is None:
+            if os.name == 'nt' and checks % 3 == 0 and time.time() - t0 > 9 and st is None:
                 # helper 一直没有写过状态文件（可能提权被拒 / 没起来）——提前报错，不干等
                 _bag_scan_set(gen, state='error',
-                              msg='扫描 helper 没有响应（没弹出或没通过「用户账户控制」）。重试一次，'
-                                  '弹出「用户账户控制」时请点「是」。')
+                              msg='扫描 helper 没有响应（没弹出或没通过「用户账户控制」）：'
+                                  '先 Alt+Tab 切出游戏，看有没有「用户账户控制」弹窗并点「是」，再重试一次。')
                 return
         _bag_scan_set(gen, state='timeout',
                       msg='等了 15 分钟还没出现导出的 good.json，已停止等待；扫完后点「重新查找导出文件」。')
