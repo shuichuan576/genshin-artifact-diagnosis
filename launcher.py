@@ -733,6 +733,13 @@ def _bag_key(a):
             str(a.get('mainStatKey')), subs)
 
 
+def _safe_rarity(a):
+    try:
+        return int(a.get('rarity') or 0)
+    except Exception:
+        return 0
+
+
 def _bag_status_write(scan_dir, obj):
     try:
         tmp = os.path.join(scan_dir, 'batch_status.tmp')
@@ -919,14 +926,22 @@ def _bag_slider_info(hwnd):
                                 ys = y
                             ye = y
                         else:
-                            if ys is not None and ye is not None and ye - ys > min_len:
+                            if ys is not None and ye is not None and _good_slider(ys, ye, tr_top, tr_bot, min_len):
                                 if best is None or (ye - ys) > (best[1] - best[0]):
                                     best = (ys, ye, tr_top, tr_bot)
                             ys = ye = None
-                    if ys is not None and ye is not None and ye - ys > min_len:
+                    if ys is not None and ye is not None and _good_slider(ys, ye, tr_top, tr_bot, min_len):
                         if best is None or (ye - ys) > (best[1] - best[0]):
                             best = (ys, ye, tr_top, tr_bot)
                 return best
+
+            def _good_slider(ys, ye, t_top, t_bot, min_len):
+                # 排除「整条轨道都亮」的假滑块（真机归顶瞬间实测误判过 (118,970)/(118,972)）
+                if ye - ys <= min_len:
+                    return False
+                if ys <= t_top + 6 and ye >= t_bot - 6:
+                    return False
+                return (ye - ys) < (t_bot - t_top) * 0.85
 
             fast = _scan((-6, -3, 0, 3, 6), 4, 24)
             return fast if fast else _scan(range(-14, 15, 2), 2, 24)
@@ -965,8 +980,9 @@ def _bag_scroll_to_top(hwnd, scan_dir=''):
                             (fp1 is not None and fp1 == fp2, time.time() - t0))
             return True
         top, bot, tr_top, tr_bot = s
-        if top <= tr_top + 6:
+        if top <= tr_top + 6 and (bot - top) < (tr_bot - tr_top) * 0.85:
             _bag_scroll_dbg(scan_dir, 'to-top ok slider=%s (%.1fs)' % (s, time.time() - t0))
+            time.sleep(1.5)  # 等列表异步加载/滑块尺寸稳定，避免刚归顶就开扫
             return True
         dist = top - tr_top
         n = max(12, min(90, int(dist / 5.0) + 8))
@@ -996,10 +1012,12 @@ def _bag_screen_step(s1, total=0):
     return min(phys_bottom, top1 + step), step
 
 
-def _bag_scroll_one_screen(hwnd, scan_dir='', total=0):
-    """把游戏列表向后精确翻一屏：按总件数算出一屏滑块位移 + 批量发多格闭环校准。
-    先用 4 格测出每格实际像素位移，再按剩余距离一次性发足格数，等动画停稳读滑块，
-    不足补发、过头回滚（宁欠勿过）。通常 2~3 轮、2~3 秒完成一屏。
+def _bag_scroll_one_screen(hwnd, scan_dir='', step_px=0):
+    """把游戏列表向后滚动一小步（保守步长，保证相邻两批有重叠、绝不跳过中间行）。
+    真机滚动条滑块高度/可动范围会随列表状态动态变化，按总数或滑块高推算「一屏」
+    都可能一次滚到底跳过中间一大段（v1.7.6 实测）。改为纯闭环：每次只前进固定小步
+    （默认 min(max(R*0.25,30),160) px），由调用方按相邻批重叠率自适应调整步长。
+    先用 4 格测出每格实际像素位移，再按剩余距离一次发足格数，不足补发、过头回滚。
     返回 True=滚动了 / False=已到列表尽头。"""
     t0 = time.time()
     _bag_focus_window(hwnd)
@@ -1018,9 +1036,10 @@ def _bag_scroll_one_screen(hwnd, scan_dir='', total=0):
         _bag_scroll_dbg(scan_dir, 'blind ret=%s (%.1fs)' % (ret, time.time() - t0))
         return ret
     top1 = s1[0]
-    target, step = _bag_screen_step(s1, total)
-    _bag_scroll_dbg(scan_dir, 'target=%d step=%.1f total=%d slider=%s' %
-                    (target, step, total, s1))
+    rng = max(1, s1[3] - s1[2] - (s1[1] - top1))
+    step = max(30.0, min(160.0, float(step_px) if step_px > 0 else rng * 0.25))
+    target = min(s1[3] - (s1[1] - top1), top1 + step)
+    _bag_scroll_dbg(scan_dir, 'target=%d step=%.1f slider=%s' % (target, step, s1))
 
     # 校准每格滚轮的像素位移（真机 ~6px/格，forge ~54px/格）
     cal = 4
@@ -1167,8 +1186,7 @@ def _bag_helper_scan(yas_path, scan_dir, num, gen):
     time.sleep(0.5)
     batch = 0
     merged = {}
-    k = 10        # 每批滚动的滚轮次数（按重复件数自适应）
-    r_est = None  # 估算的每次滚轮滚过行数
+    step_px = 0   # 保守小步滑块位移，按相邻批重叠率自适应（0=用默认保守值）
     while batch < _BAG_BATCH_MAX:
         if os.path.exists(os.path.join(scan_dir, 'stop.flag')):
             return
@@ -1245,9 +1263,32 @@ def _bag_helper_scan(yas_path, scan_dir, num, gen):
         batch += 1
         if num > 0 and len(merged) >= num:
             break  # 件数达标
-        # 精确翻一屏：滚动条滑块校准（滚过头自动回滚，宁欠勿过）；尽头返回 False
-        if not _bag_scroll_one_screen(hwnd, scan_dir, total=num):
+        # 滑块已贴物理底：当前批已经扫到列表最末尾，直接结束，不再多余滚轮
+        s_now = _bag_slider_info(hwnd)
+        if s_now and s_now[0] >= s_now[3] - (s_now[1] - s_now[0]) - 12:
+            _bag_scroll_dbg(scan_dir, 'already at bottom -> stop, no extra wheel')
             break
+        # 小步保守滚动 + 按相邻批重叠率自适应步长（保证不跳过中间行）
+        if not _bag_scroll_one_screen(hwnd, scan_dir, step_px=step_px):
+            break
+        valid = sum(1 for a in arts if isinstance(a, dict) and
+                    _safe_rarity(a) >= 4)
+        overlap = valid - new
+        if batch > 1 and overlap <= 0:
+            # 两屏完全没重叠 = 跳过中间行：向上回退半步，下一批补扫漏掉的行
+            if step_px > 0:
+                _bag_focus_window(hwnd)
+                _bag_move_cursor_to_list(hwnd)
+                _bag_wheel(max(4, int(step_px / 12.0)), up=True, gap=0.03)
+                time.sleep(0.7)
+            step_px = max(30, int((step_px or 100) * 0.6))
+            _bag_scroll_dbg(scan_dir, 'overlap=0 -> rollback half step, step_px=%d' % step_px)
+        elif new >= 24 and step_px > 0:
+            step_px = min(160, int(step_px * 1.15))
+        elif new <= 8 and step_px > 0:
+            step_px = min(160, int(step_px * 1.4))
+        _bag_scroll_dbg(scan_dir, 'batch%d valid=%d new=%d overlap=%d next_step=%d'
+                        % (batch, valid, new, overlap, step_px))
     # 合并导出（写 tools/scan/good.json，主进程轮询到新文件就会自动导入）
     out = {'artifacts': list(merged.values())}
     try:

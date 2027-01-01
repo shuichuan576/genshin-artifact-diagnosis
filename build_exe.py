@@ -27,7 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_NAME = '查询角色面板工具'
 HTML_NAME = '查询角色面板工具.html'
-VERSION = (1, 7, 6, 0)
+VERSION = (1, 7, 7, 0)
 
 VERSION_TEMPLATE = """# UTF-8
 VSVersionInfo(
