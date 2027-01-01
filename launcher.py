@@ -722,8 +722,13 @@ _BAG_BATCH_MAX = 30    # 最多批数
 
 
 def _bag_key(a):
-    """批次去重 key：同套装+部位+等级+主词条视为同一件（副词条 OCR 偶错不影响）。"""
-    return (str(a.get('setKey')), str(a.get('slotKey')), str(a.get('level')), str(a.get('mainStatKey')))
+    """批次去重 key：套装+部位+等级+主词条+副词条指纹。
+    只用前四项会把「同套装同部位同等级同主词条」但副词条不同的两件误合并，导致漏件；
+    加入副词条后，重复扫到同一件仍能去重，真正不同的两件不会被吃掉。"""
+    subs = tuple(sorted((str(s.get('key')), round(float(s.get('value') or 0), 1))
+                        for s in (a.get('substats') or []) if isinstance(s, dict)))
+    return (str(a.get('setKey')), str(a.get('slotKey')), str(a.get('level')),
+            str(a.get('mainStatKey')), subs)
 
 
 def _bag_status_write(scan_dir, obj):
@@ -834,8 +839,8 @@ def _bag_move_cursor_to_list(hwnd):
         pass
 
 
-def _bag_wheel(times, up=False):
-    """向焦点窗口发送鼠标滚轮（SendInput，一次一格，间隔 120ms 等动画）。"""
+def _bag_wheel(times, up=False, gap=0.12):
+    """向焦点窗口发送鼠标滚轮（SendInput，gap 可缩小以批量快速翻屏）。"""
     if os.name != 'nt':
         return
     try:
@@ -869,7 +874,7 @@ def _bag_wheel(times, up=False):
         size = ctypes.sizeof(INPUT)
         for _ in range(max(1, int(times))):
             user32.SendInput(1, ctypes.byref(inp), size)
-            time.sleep(0.12)
+            time.sleep(gap)
     except Exception:
         pass
 
@@ -895,30 +900,34 @@ def _bag_slider_info(hwnd):
         x0 = int(w * 0.667)
         hdc = user32.GetDC(hwnd)
         try:
-            best = None
-            for dx in range(-14, 15, 2):
-                x = x0 + dx
-                if x < 0 or x >= w:
-                    continue
-                ys = None
-                ye = None
-                for y in range(tr_top, tr_bot, 2):
-                    c = int(gdi32.GetPixel(hdc, x, y)) & 0xFFFFFF
-                    r, g, b = c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF
-                    if r > 165 and g > 165 and b > 165:
-                        if ys is None:
-                            ys = y
-                        ye = y
-                    else:
-                        if ys is not None and ye is not None and ye - ys > 24:
-                            if best is None or (ye - ys) > (best[1] - best[0]):
-                                best = (ys, ye, tr_top, tr_bot)
-                        ys = None
-                        ye = None
-                if ys is not None and ye is not None and ye - ys > 24:
-                    if best is None or (ye - ys) > (best[1] - best[0]):
-                        best = (ys, ye, tr_top, tr_bot)
-            return best
+            # 快速路径：中心 5 列、y 步长 4（真机滑块宽约 10px，命中率极高，GetPixel 次数降 ~6 倍）
+            # 未命中再退回全列 ±14、步长 2 精扫
+            def _scan(dxs, step, min_len):
+                best = None
+                for dx in dxs:
+                    x = x0 + dx
+                    if x < 0 or x >= w:
+                        continue
+                    ys = ye = None
+                    for y in range(tr_top, tr_bot, step):
+                        c = int(gdi32.GetPixel(hdc, x, y)) & 0xFFFFFF
+                        r, g, b = c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF
+                        if r > 165 and g > 165 and b > 165:
+                            if ys is None:
+                                ys = y
+                            ye = y
+                        else:
+                            if ys is not None and ye is not None and ye - ys > min_len:
+                                if best is None or (ye - ys) > (best[1] - best[0]):
+                                    best = (ys, ye, tr_top, tr_bot)
+                            ys = ye = None
+                    if ys is not None and ye is not None and ye - ys > min_len:
+                        if best is None or (ye - ys) > (best[1] - best[0]):
+                            best = (ys, ye, tr_top, tr_bot)
+                return best
+
+            fast = _scan((-6, -3, 0, 3, 6), 4, 24)
+            return fast if fast else _scan(range(-14, 15, 2), 2, 24)
         finally:
             user32.ReleaseDC(hwnd, hdc)
     except Exception:
@@ -937,76 +946,94 @@ def _bag_scroll_dbg(scan_dir, line):
 
 
 def _bag_scroll_one_screen(hwnd, scan_dir=''):
-    """把游戏列表向后精确翻一屏：用滚动条滑块位置校准（滑块移动一个滑块高度 = 一屏）。
-    策略：小步下滚逼近目标；滚过头就向上回滚（欠了只是重复扫，无害；过头会漏行）。
+    """把游戏列表向后精确翻一屏：滚动条滑块移动一个滑块高度 = 一屏。
+    真机原神每格滚轮只让滑块移动约 6px（一屏需 ~45 格），逐格滚轮 + 每次扫滑块会慢到
+    每屏 40 秒且永远滚不到一屏。改为「批量发多格 + 闭环校准」：
+    先用 4 格测出每格实际像素位移，再按剩余距离一次性发足格数，等动画停稳读滑块，
+    不足补发、过头回滚（宁欠勿过）。通常 2~3 轮、2~3 秒完成一屏。
     返回 True=滚动了 / False=已到列表尽头。"""
+    t0 = time.time()
+    _bag_focus_window(hwnd)
+    _bag_move_cursor_to_list(hwnd)
     s1 = _bag_slider_info(hwnd)
     _bag_scroll_dbg(scan_dir, 'start slider=%s' % (s1,))
     if not s1:
-        # 找不到滚动条（样式差异）：退回盲滚（小步，宁欠勿过）
-        _bag_focus_window(hwnd)
-        _bag_move_cursor_to_list(hwnd)
-        _bag_wheel(4)
+        # 找不到滚动条（样式差异）：退回盲滚（按批快速滚，宁欠勿过）
+        _bag_wheel(32, gap=0.03)
         time.sleep(0.8)
         fp1 = _bag_list_fingerprint(hwnd)
-        time.sleep(0.2)
-        _bag_wheel(2)
+        _bag_wheel(6, gap=0.03)
         time.sleep(0.8)
         fp2 = _bag_list_fingerprint(hwnd)
         ret = not (fp1 is not None and fp1 == fp2)
-        _bag_scroll_dbg(scan_dir, 'blind ret=%s fp1=%s fp2=%s' % (ret, fp1 is not None, fp2 is not None))
+        _bag_scroll_dbg(scan_dir, 'blind ret=%s (%.1fs)' % (ret, time.time() - t0))
         return ret
     top1, bot1, tr_top, tr_bot = s1
     slide_h = bot1 - top1
-    target = top1 + slide_h  # 一屏 = 滑块移动一个滑块高
+    target = min(top1 + slide_h, tr_bot - slide_h)  # 一屏 = 滑块高；不超过物理底
     _bag_scroll_dbg(scan_dir, 'target=%d slide_h=%d' % (target, slide_h))
-    prev = top1
-    moved = False  # 本次调用期间滑块是否移动过（刚滚到底也算有效翻屏）
-    for i in range(16):
-        _bag_focus_window(hwnd)  # 防御：游戏窗口被其他程序抢前台/最小化时拉回来
-        _bag_move_cursor_to_list(hwnd)  # 滚轮按光标投递，必须落在列表区
-        _bag_wheel(1)
-        time.sleep(0.5)
-        s2 = _bag_slider_info(hwnd)
-        if not s2:
-            time.sleep(0.4)
-            _bag_focus_window(hwnd)
-            s2 = _bag_slider_info(hwnd)
-        if not s2:
-            _bag_scroll_dbg(scan_dir, 'step%d slider lost -> True' % i)
-            return True
-        top2 = s2[0]
-        _bag_scroll_dbg(scan_dir, 'step%d top %d -> %d (target %d, moved=%s)' % (i, prev, top2, target, moved))
-        if top2 > target + 10:
+
+    # 校准每格滚轮的像素位移（真机 ~6px/格，forge ~54px/格）
+    cal = 4
+    _bag_wheel(cal, gap=0.03)
+    time.sleep(0.7)
+    s2 = _bag_slider_info(hwnd)
+    if not s2:
+        _bag_scroll_dbg(scan_dir, 'slider lost after cal -> True')
+        return True
+    px_per_tick = (s2[0] - top1) / float(cal)
+    if px_per_tick <= 0.5:
+        px_per_tick = 6.0  # 真机典型值兜底
+    cur = s2[0]
+    moved = cur > top1
+    _bag_scroll_dbg(scan_dir, 'cal %d ticks: %d -> %d (%.1f px/tick)' % (cal, top1, cur, px_per_tick))
+
+    for i in range(8):
+        # 已是前台时 _bag_focus_window 零操作；被抢走才拉回，避免反复 Alt hack 干扰
+        _bag_focus_window(hwnd)
+        _bag_move_cursor_to_list(hwnd)
+        remain = target - cur
+        if remain <= 12:
+            # 已在目标位：本次期间动过 = 有效翻屏；一格没动 = 已到尽头
+            ret = True if moved else False
+            _bag_scroll_dbg(scan_dir, 'reached target moved=%s -> %s (%.1fs)' %
+                            (moved, ret, time.time() - t0))
+            return ret
+        if cur > target + 12:
             # 滚过头：向上回滚，宁欠勿过（欠=重复扫会被去重；过=漏行）
-            for _ in range(5):
-                _bag_move_cursor_to_list(hwnd)
-                _bag_wheel(1, up=True)
-                time.sleep(0.5)
-                s3 = _bag_slider_info(hwnd)
-                if not s3 or s3[0] <= target + 10:
-                    break
-            _bag_scroll_dbg(scan_dir, 'overshoot rollback -> True top=%s' % (s3[0] if s3 else None,))
-            return True
-        if top2 >= target - 10:
-            _bag_scroll_dbg(scan_dir, 'reached target -> True')
-            return True
-        if top2 == prev:
-            # 滑块没动：已到尽头（再确认一次）。
-            # 注意：内容不足两整屏时滑块一滚就贴底——但只要本次期间滑块移动过，
-            # 视口就已显示到内容末尾的新行，本次翻屏仍算有效（交下一批去扫）；
-            # 下一批前再调用时滑块纹丝不动（moved=False）才会判尽头。
-            _bag_move_cursor_to_list(hwnd)
-            _bag_wheel(1)
-            time.sleep(0.5)
+            up_n = max(1, min(90, int((cur - target) / px_per_tick)))
+            _bag_wheel(up_n, up=True, gap=0.03)
+            time.sleep(0.7)
             s3 = _bag_slider_info(hwnd)
-            if not s3 or s3[0] == top2:
+            _bag_scroll_dbg(scan_dir, 'overshoot rollback %d up -> %s (%.1fs)' %
+                            (up_n, s3[0] if s3 else None, time.time() - t0))
+            return True
+        n = max(1, min(90, int(remain / px_per_tick * 0.9)))
+        _bag_wheel(n, gap=0.03)
+        time.sleep(0.7)
+        s3 = _bag_slider_info(hwnd)
+        if not s3:
+            _bag_scroll_dbg(scan_dir, 'round%d slider lost -> True' % i)
+            return True
+        nxt = s3[0]
+        if nxt > cur:
+            px_per_tick = max(0.5, (nxt - cur) / float(n))
+        _bag_scroll_dbg(scan_dir, 'round%d %d ticks: %d -> %d (target %d, %.1f px/tick)' %
+                        (i, n, cur, nxt, target, px_per_tick))
+        if nxt == cur:
+            # 滑块没动：再补一次确认，仍不动才判尽头（本次动过算有效翻屏，下次不动才是尽头）
+            _bag_wheel(n, gap=0.03)
+            time.sleep(0.7)
+            s4 = _bag_slider_info(hwnd)
+            if not s4 or s4[0] == cur:
                 ret = True if moved else False
-                _bag_scroll_dbg(scan_dir, 'stall moved=%s -> %s' % (moved, ret))
+                _bag_scroll_dbg(scan_dir, 'stall moved=%s -> %s (%.1fs)' % (moved, ret, time.time() - t0))
                 return ret
-        moved = moved or (top2 != prev)
-        prev = top2
-    _bag_scroll_dbg(scan_dir, 'max steps -> True')
+            s3 = s4
+            nxt = s3[0]
+        moved = True
+        cur = nxt
+    _bag_scroll_dbg(scan_dir, 'max rounds -> True (%.1fs)' % (time.time() - t0))
     return True
 
 
