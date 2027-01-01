@@ -779,24 +779,57 @@ def _bag_find_game_hwnd():
 
 
 def _bag_focus_window(hwnd):
-    """把游戏窗口拉到前台（滚轮 / 点击都要落在它上面）。"""
+    """把游戏窗口拉到前台（滚轮 / 点击都要落在它上面）。
+    Windows 前台锁会让普通后台进程的 SetForegroundWindow 静默失败，
+    所以加 Alt 键解锁 + 校验前台句柄重试，确保滚轮不会白发到别的窗口。"""
     if os.name != 'nt' or not hwnd:
-        return
+        return False
     try:
         import ctypes
         user32 = ctypes.windll.user32
         kernel32 = ctypes.windll.kernel32
         if user32.GetForegroundWindow() == hwnd:
-            return
+            return True
         cur_tid = kernel32.GetCurrentThreadId()
         tgt_tid = user32.GetWindowThreadProcessId(hwnd, None)
-        attached = False
-        if tgt_tid and tgt_tid != cur_tid:
-            attached = bool(user32.AttachThreadInput(cur_tid, tgt_tid, 1))
-        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
-        user32.SetForegroundWindow(hwnd)
-        if attached:
-            user32.AttachThreadInput(cur_tid, tgt_tid, 0)
+        for _ in range(3):
+            attached = False
+            if tgt_tid and tgt_tid != cur_tid:
+                attached = bool(user32.AttachThreadInput(cur_tid, tgt_tid, 1))
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+            user32.BringWindowToTop(hwnd)
+            user32.keybd_event(0x12, 0x38, 0, 0)  # Alt down：解除前台锁
+            user32.SetForegroundWindow(hwnd)
+            user32.keybd_event(0x12, 0x38, 2, 0)  # Alt up
+            if attached:
+                user32.AttachThreadInput(cur_tid, tgt_tid, 0)
+            if user32.GetForegroundWindow() == hwnd:
+                return True
+            time.sleep(0.15)
+        return user32.GetForegroundWindow() == hwnd
+    except Exception:
+        return False
+
+
+def _bag_move_cursor_to_list(hwnd):
+    """把鼠标光标移到游戏「圣遗物列表」区域中心。
+    SendInput 的滚轮消息按光标位置投递给窗口，不是按 GetForegroundWindow；
+    光标若停在筛选下拉菜单/任务栏/工具窗口上，滚轮就会滚错地方甚至改筛选条件。"""
+    if os.name != 'nt' or not hwnd:
+        return
+    try:
+        import ctypes
+        import ctypes.wintypes as wt
+        user32 = ctypes.windll.user32
+        cr = wt.RECT()
+        if not user32.GetClientRect(hwnd, ctypes.byref(cr)):
+            return
+        w, h = cr.right, cr.bottom
+        if w <= 0 or h <= 0:
+            return
+        pt = wt.POINT(int(w * 0.42), int(h * 0.52))
+        user32.ClientToScreen(hwnd, ctypes.byref(pt))
+        user32.SetCursorPos(pt.x, pt.y)
     except Exception:
         pass
 
@@ -830,8 +863,9 @@ def _bag_wheel(times, up=False):
         inp = INPUT()
         inp.type = 0                    # INPUT_MOUSE
         inp.u.mi.dwFlags = 0x0800       # MOUSEEVENTF_WHEEL
-        # mouseData 是 DWORD：向下 +120，向上用 2**32-120
-        inp.u.mi.mouseData = (2 ** 32 - 120) if up else 120
+        # Win32 MOUSEEVENTF_WHEEL：mouseData 正值 = 向前/向上滚，负值 = 向后/向下滚。
+        # 与 yas(enigo mouse_scroll_y(+1) = 向下) 一致：向下必须用 2**32-120。
+        inp.u.mi.mouseData = 120 if up else (2 ** 32 - 120)
         size = ctypes.sizeof(INPUT)
         for _ in range(max(1, int(times))):
             user32.SendInput(1, ctypes.byref(inp), size)
@@ -862,7 +896,7 @@ def _bag_slider_info(hwnd):
         hdc = user32.GetDC(hwnd)
         try:
             best = None
-            for dx in (-12, -8, -4, 0, 4, 8, 12):
+            for dx in range(-14, 15, 2):
                 x = x0 + dx
                 if x < 0 or x >= w:
                     continue
@@ -891,28 +925,46 @@ def _bag_slider_info(hwnd):
         return None
 
 
-def _bag_scroll_one_screen(hwnd):
+def _bag_scroll_dbg(scan_dir, line):
+    """把翻屏诊断写进 tools/scan/scroll_debug.log，方便真机排查方向/尽头判定。"""
+    if not scan_dir:
+        return
+    try:
+        with open(os.path.join(scan_dir, 'scroll_debug.log'), 'a', encoding='utf-8') as f:
+            f.write('%s %s\n' % (time.strftime('%H:%M:%S'), line))
+    except Exception:
+        pass
+
+
+def _bag_scroll_one_screen(hwnd, scan_dir=''):
     """把游戏列表向后精确翻一屏：用滚动条滑块位置校准（滑块移动一个滑块高度 = 一屏）。
     策略：小步下滚逼近目标；滚过头就向上回滚（欠了只是重复扫，无害；过头会漏行）。
     返回 True=滚动了 / False=已到列表尽头。"""
     s1 = _bag_slider_info(hwnd)
+    _bag_scroll_dbg(scan_dir, 'start slider=%s' % (s1,))
     if not s1:
-        # 找不到滚动条（样式差异）：退回盲滚
-        _bag_wheel(8)
+        # 找不到滚动条（样式差异）：退回盲滚（小步，宁欠勿过）
+        _bag_focus_window(hwnd)
+        _bag_move_cursor_to_list(hwnd)
+        _bag_wheel(4)
         time.sleep(0.8)
         fp1 = _bag_list_fingerprint(hwnd)
         time.sleep(0.2)
-        _bag_wheel(4)
+        _bag_wheel(2)
         time.sleep(0.8)
         fp2 = _bag_list_fingerprint(hwnd)
-        return not (fp1 is not None and fp1 == fp2)
+        ret = not (fp1 is not None and fp1 == fp2)
+        _bag_scroll_dbg(scan_dir, 'blind ret=%s fp1=%s fp2=%s' % (ret, fp1 is not None, fp2 is not None))
+        return ret
     top1, bot1, tr_top, tr_bot = s1
     slide_h = bot1 - top1
     target = top1 + slide_h  # 一屏 = 滑块移动一个滑块高
+    _bag_scroll_dbg(scan_dir, 'target=%d slide_h=%d' % (target, slide_h))
     prev = top1
     moved = False  # 本次调用期间滑块是否移动过（刚滚到底也算有效翻屏）
-    for _ in range(16):
+    for i in range(16):
         _bag_focus_window(hwnd)  # 防御：游戏窗口被其他程序抢前台/最小化时拉回来
+        _bag_move_cursor_to_list(hwnd)  # 滚轮按光标投递，必须落在列表区
         _bag_wheel(1)
         time.sleep(0.5)
         s2 = _bag_slider_info(hwnd)
@@ -921,31 +973,40 @@ def _bag_scroll_one_screen(hwnd):
             _bag_focus_window(hwnd)
             s2 = _bag_slider_info(hwnd)
         if not s2:
+            _bag_scroll_dbg(scan_dir, 'step%d slider lost -> True' % i)
             return True
         top2 = s2[0]
+        _bag_scroll_dbg(scan_dir, 'step%d top %d -> %d (target %d, moved=%s)' % (i, prev, top2, target, moved))
         if top2 > target + 10:
             # 滚过头：向上回滚，宁欠勿过（欠=重复扫会被去重；过=漏行）
             for _ in range(5):
+                _bag_move_cursor_to_list(hwnd)
                 _bag_wheel(1, up=True)
                 time.sleep(0.5)
                 s3 = _bag_slider_info(hwnd)
                 if not s3 or s3[0] <= target + 10:
                     break
+            _bag_scroll_dbg(scan_dir, 'overshoot rollback -> True top=%s' % (s3[0] if s3 else None,))
             return True
         if top2 >= target - 10:
+            _bag_scroll_dbg(scan_dir, 'reached target -> True')
             return True
         if top2 == prev:
             # 滑块没动：已到尽头（再确认一次）。
             # 注意：内容不足两整屏时滑块一滚就贴底——但只要本次期间滑块移动过，
             # 视口就已显示到内容末尾的新行，本次翻屏仍算有效（交下一批去扫）；
             # 下一批前再调用时滑块纹丝不动（moved=False）才会判尽头。
+            _bag_move_cursor_to_list(hwnd)
             _bag_wheel(1)
             time.sleep(0.5)
             s3 = _bag_slider_info(hwnd)
             if not s3 or s3[0] == top2:
-                return True if moved else False
+                ret = True if moved else False
+                _bag_scroll_dbg(scan_dir, 'stall moved=%s -> %s' % (moved, ret))
+                return ret
         moved = moved or (top2 != prev)
         prev = top2
+    _bag_scroll_dbg(scan_dir, 'max steps -> True')
     return True
 
 
@@ -1100,7 +1161,7 @@ def _bag_helper_scan(yas_path, scan_dir, num, gen):
         if num > 0 and len(merged) >= num:
             break  # 件数达标
         # 精确翻一屏：滚动条滑块校准（滚过头自动回滚，宁欠勿过）；尽头返回 False
-        if not _bag_scroll_one_screen(hwnd):
+        if not _bag_scroll_one_screen(hwnd, scan_dir):
             break
     # 合并导出（写 tools/scan/good.json，主进程轮询到新文件就会自动导入）
     out = {'artifacts': list(merged.values())}
